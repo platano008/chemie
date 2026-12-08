@@ -8,30 +8,36 @@
 <style>
   body{min-height:100dvh}
   #app{min-height:100dvh;display:flex;flex-direction:column}
-  .center{flex:1;display:grid;place-items:center;padding:24px 18px;text-align:center}
-  .box{width:100%;max-width:400px}
-  .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);
-    font-weight:800;background:rgba(0,0,0,.2)}
-  .timer{font-variant-numeric:tabular-nums;min-width:2.5em;text-align:center;background:var(--brand);color:var(--brand-ink);
-    border-radius:999px;padding:2px 10px}
-  .qtext{padding:16px 18px 6px;font-size:19px;font-weight:700;text-align:center}
-  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
-  .ans{border:0;border-radius:18px;color:#fff;font-weight:800;font-size:17px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:10px;padding:14px;min-height:120px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .center{flex:1;display:grid;place-items:center;padding:20px 16px;text-align:center}
+  .box{width:100%;max-width:420px}
+  .hero{background:var(--brand);color:#fff;border-radius:28px;padding:20px;text-align:left;overflow:hidden;margin-bottom:12px}
+  .hero .brand .logo{background:transparent;width:auto;height:auto}
+  .hero pre{font-size:7.5px;color:#fff;opacity:.9;margin-top:10px;text-align:center}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font:700 14px/1 var(--mono);
+    letter-spacing:.05em;text-transform:uppercase}
+  .timer{min-width:2.6em;text-align:center;background:var(--lime);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:16px}
+  .qtext{padding:4px 18px 8px;font-size:20px;font-weight:700;text-align:center;letter-spacing:-.01em}
+  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 12px}
+  .ans{border:0;border-radius:24px;font-weight:700;font-size:17px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;padding:14px;min-height:120px;transition:transform .08s}
   .ans .tag{font-size:26px}
-  .ans:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-  .big{font-size:64px;line-height:1;margin-bottom:8px}
-  h2{font-size:28px;margin:6px 0}
-  .score{font-size:22px;font-weight:900}
-  .result-ok{background:linear-gradient(180deg,rgba(34,197,94,.35),transparent 70%)}
-  .result-bad{background:linear-gradient(180deg,rgba(239,68,68,.35),transparent 70%)}
-  .namebar{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-weight:700;background:rgba(0,0,0,.2)}
+  .ans:active{transform:scale(.96)}
+  .big{font-size:56px;line-height:1;margin-bottom:10px}
+  h2{font-size:30px;margin:6px 0;letter-spacing:-.02em}
+  .score{font:700 24px/1.2 var(--mono)}
+  .state{border-radius:28px;padding:34px 22px}
+  .result-ok .state{background:var(--lime);color:var(--ink)}
+  .result-bad .state{background:var(--brand);color:#fff}
+  .result-bad .state .muted{color:rgba(255,255,255,.8)}
+  .result-bad .state b{color:#fff !important}
+  .namebar{padding:14px 16px;display:flex;justify-content:space-between;font:700 14px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="ascii.js"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -43,16 +49,17 @@ function bottom() { return `<div class="namebar"><span>${esc(P.name)}</span><spa
 
 function renderJoin(error) {
   show(`<div class="center"><div class="box">
-    <div class="brand" style="justify-content:center;margin-bottom:22px">
-      <div><div class="name">Reaktionszeit</div><div class="sub">Mitspielen</div></div></div>
+    <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name">Reaktionszeit</div>
+      <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div><pre class="ascii" id="jart"></pre></div>
     <div class="card" style="text-align:left">
       <label class="lbl" for="code">Spiel-Code</label>
       <input class="field" id="code" inputmode="numeric" maxlength="6" placeholder="123456" value="${esc(P.code)}">
       <label class="lbl" for="name">Dein Spielername</label>
       <input class="field" id="name" maxlength="20" placeholder="z. B. Radikal Rudi" value="${esc(P.name)}">
       ${error ? `<div class="err">${esc(error)}</div>` : ""}
-      <button class="btn" id="go" style="width:100%;margin-top:18px">Los geht's</button>
+      <button class="btn" id="go" style="width:100%;margin-top:18px">Los geht's →</button>
     </div></div></div>`);
+  asciiArt(document.getElementById("jart"), { cols: 48, rows: 18 });
   const go = () => {
     const code = document.getElementById("code").value.replace(/\D/g, "");
     const name = document.getElementById("name").value.trim();
@@ -131,10 +138,10 @@ function renderQuestion(m) {
 function renderResult(m) {
   P.score = m.score;
   const ok = m.correct;
-  show(`<div class="center"><div class="box pop"><div class="big">${ok ? "✅" : (m.answered ? "❌" : "⌛")}</div>
+  show(`<div class="center"><div class="box pop state"><div class="big">${ok ? "✅" : (m.answered ? "❌" : "⌛")}</div>
     <h2>${ok ? "Richtig!" : (m.answered ? "Leider falsch" : "Keine Antwort")}</h2>
     ${ok ? `<div class="score">+${m.gained} Punkte</div>` : `<p class="muted">Richtig war: <b>${esc(m.rightText)}</b></p>`}
-    <p class="muted" style="margin-top:14px">Du bist auf Platz <b style="color:var(--ink)">${m.rank}</b> von ${m.of}</p>
+    <p class="muted" style="margin-top:14px">Du bist auf Platz <b>${m.rank}</b> von ${m.of}</p>
     </div></div>${bottom()}`, ok ? "result-ok" : "result-bad");
 }
 
