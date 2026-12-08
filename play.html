@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796752048">
+<link rel="stylesheet" href="style.css?v=1796752707">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -171,13 +171,14 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796752048"></script>
-<script src="pets.js?v=1796752048"></script>
-<script src="avatar.js?v=1796752048"></script>
-<script src="ascii.js?v=1796752048"></script>
-<script src="builder.js?v=1796752048"></script>
-<script src="uebungen.js?v=1796752048"></script>
-<script src="testfragen.js?v=1796752048"></script>
+<script src="net.js?v=1796752707"></script>
+<script src="world.js?v=1796752707"></script>
+<script src="pets.js?v=1796752707"></script>
+<script src="avatar.js?v=1796752707"></script>
+<script src="ascii.js?v=1796752707"></script>
+<script src="builder.js?v=1796752707"></script>
+<script src="uebungen.js?v=1796752707"></script>
+<script src="testfragen.js?v=1796752707"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -215,31 +216,24 @@ function saveProg(k, v) { const p = prog(); p[k] = v; try { localStorage.setItem
 function renderPath() {
   const pr = prog(), u1 = !!pr.u1, u2 = !!pr.u2, qz = !!pr.quiz;
   const nodes = [
-    { k: "u1", icon: "⚗️", t: "Übung 1", sub: UEBUNGEN.u1.thema, st: u1 ? "done" : "cur", x: 30, y: 13, res: pr.u1 && `${pr.u1.correct}/${pr.u1.total} richtig` },
-    { k: "u2", icon: "🧪", t: "Übung 2", sub: UEBUNGEN.u2.thema, st: u2 ? "done" : u1 ? "cur" : "lock", x: 70, y: 47, res: pr.u2 && `${pr.u2.correct}/${pr.u2.total} richtig` },
-    { k: "quiz", icon: "🏆", t: "Quiz", sub: "mit Punkten", st: qz ? "done" : u2 ? "cur" : "lock", x: 40, y: 82, res: pr.quiz && `${pr.quiz.score} Punkte` }
+    { k: "u1", t: "Aldehyd-Labor", sub: "Übung 1", st: u1 ? "done" : "cur", x: 270, y: 945, res: pr.u1 && `Übung 1 · ${pr.u1.correct}/${pr.u1.total} richtig` },
+    { k: "u2", t: "Keton-Hütte", sub: "Übung 2", st: u2 ? "done" : u1 ? "cur" : "lock", x: 745, y: 426, res: pr.u2 && `Übung 2 · ${pr.u2.correct}/${pr.u2.total} richtig` },
+    { k: "quiz", t: "Quiz-Turm", sub: "mit Punkten", st: qz ? "done" : u2 ? "cur" : "lock", x: 500, y: 282, res: pr.quiz && `${pr.quiz.score} Punkte` }
   ];
-  const cur = nodes.find((n) => n.st === "cur");
-  app.innerHTML = `<div class="path">
-    <div class="ptop"><a class="btn ghost small back" href="${home()}">← Start</a><span></span>
-      <div class="me">${avatarHTML(P.profile, "2.4rem")}<span class="nm" style="font-weight:700">${esc(P.profile.name)}</span></div></div>
-    <h1>Dein Lernpfad</h1><p class="lead">Erst üben, dann das Quiz freischalten.</p>
-    <div class="trail">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path class="${u1 ? "ok" : "todo"}" d="M30 13 C 30 32, 70 28, 70 47"/>
-        <path class="${u2 ? "ok" : "todo"}" d="M70 47 C 70 66, 40 63, 40 82"/>
-      </svg>
-      ${nodes.map((n) => `<button class="node ${n.st}" data-k="${n.k}" style="left:${n.x}%;top:${n.y}%">
-        <span class="c">${n.st === "done" ? "✓" : n.st === "lock" ? "🔒" : n.icon}</span>
-        <span class="nl">${n.t}<small>${esc(n.res || n.sub)}</small></span></button>`).join("")}
-      ${cur ? `<span class="bubble" style="left:${cur.x}%;top:calc(${cur.y}% - 3.9rem)">${cur.k === "quiz" ? "Quiz starten" : "Start"}</span>` : ""}
-    </div>
-    <div class="pfoot"><button class="btn ghost small" id="test">Quiz testen (ohne Spielleitung)</button></div></div>`;
-  app.querySelectorAll(".node").forEach((b) => (b.onclick = () => {
-    const n = nodes.find((x) => x.k === b.dataset.k);
-    if (n.st === "lock") return toast(n.k === "u2" ? "Schaff erst Übung 1 🔒" : "Schaff erst Übung 2, dann ist das Quiz frei 🔒", 2200);
-    if (n.k === "quiz") { P.mode = "quiz"; P.test = false; connect(); } else startPractice(n.k);
-  }));
+  app.innerHTML = `<div class="path" style="position:relative;height:100dvh;overflow:hidden;display:block">
+    <div id="wroot"></div>
+    <div class="wtop"><a class="btn small back" href="${home()}">← Start</a>
+      <div class="title">Chemie-Dorf<small>Tippe auf alles – erst üben, dann Quiz!</small></div>
+      <div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div>
+    <div class="wfoot"><button class="btn small" id="test">Quiz testen</button></div></div>`;
+  renderWorld(document.getElementById("wroot"), {
+    nodes, profile: P.profile,
+    onNode(k) {
+      const n = nodes.find((x) => x.k === k);
+      if (n.st === "lock") return toast(n.k === "u2" ? "Die Keton-Hütte ist noch zu – schaff erst das Aldehyd-Labor 🔒" : "Der Quiz-Turm ist noch zu – schaff erst die Keton-Hütte 🔒", 2600);
+      if (n.k === "quiz") { P.mode = "quiz"; P.test = false; connect(); } else startPractice(n.k);
+    }
+  });
   document.getElementById("test").onclick = startTest;
 }
 function renderEditor(thenPlay, error) {

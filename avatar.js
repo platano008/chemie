@@ -8,8 +8,41 @@ const AV_FRAMES = [
   { id: "kette", label: "Kette", color: "#3a3230" },
   { id: "regenbogen", label: "Regenbogen", color: "linear-gradient(180deg,#f7a1b5,#f9d48a,#b6e38c,#8fd3f4,#b39cf2)" },
   { id: "atom", label: "Atom", color: "#55647c" },
-  { id: "schlicht", label: "Schlicht", color: "#836763" }
+  { id: "schlicht", label: "Schlicht", color: "#836763" },
+  { id: "banane", label: "Bananenschale", color: "#f2d16b" },
+  { id: "karte", label: "Rote Karte", color: "#e05a4f" },
+  { id: "engel", label: "Engel", color: "#f3dfa0" },
+  { id: "kugel", label: "Schneekugel", color: "#bcd6ee" },
+  { id: "nerd", label: "Nerd", color: "#8d8bc2" }
 ];
+// Deko-Zeichnungen um das Profilbild (Koordinaten: Profilbild = 0..100)
+const AV_DECO = {
+  banane: { front: `<g class="dk-wob"><path d="M28 -2 q-14 -2 -18 8 q10 -4 20 0z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M72 -2 q14 -2 18 8 q-10 -4 -20 0z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M50 -2 q-4 14 6 18 q-12 4 -14 -6" fill="#f7e19a" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M30 0 q20 -16 40 0 q-2 6 -20 6 q-18 0 -20 -6z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M48 -10 q2 -6 6 -6" stroke="#5e4131" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="44" cy="-3" r="1.6" fill="#5e4131"/><circle cx="56" cy="-3" r="1.6" fill="#5e4131"/><path d="M47 1 q3 2 6 0" stroke="#5e4131" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>` },
+  karte: { front: `<g class="dk-card"><rect x="86" y="30" width="26" height="36" rx="4" fill="#e05a4f" stroke="#5e4131" stroke-width="2.4"/>
+      <path d="M90 34 h8" stroke="#f6a39b" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M84 70 q-2 -10 6 -12 l8 -1 q5 0 5 5 v12 q0 10 -10 12 l-5 1 q-6 0 -6 -6z" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M88 64 h9 M88 70 h9" stroke="#5e4131" stroke-width="1.8" stroke-linecap="round"/><path d="M86 86 l-4 10 h16 l-2 -9" fill="#3a3230"/></g>` },
+  engel: { back: `<g class="dk-wingL"><path d="M6 46 q-20 -10 -26 4 q8 0 8 6 q-8 2 -6 10 q8 -2 10 2 q-4 6 2 10 q8 -8 16 -14z" fill="#fff" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8 52 q4 4 8 2 M-6 64 q4 2 8 -1" stroke="#f3b8c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+      <g class="dk-wingR"><path d="M94 46 q20 -10 26 4 q-8 0 -8 6 q8 2 6 10 q-8 -2 -10 2 q4 6 -2 10 q-8 -8 -16 -14z" fill="#fff" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/><path d="M108 52 q-4 4 -8 2 M106 64 q-4 2 -8 -1" stroke="#f3b8c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+    front: `<ellipse class="dk-halo" cx="50" cy="-12" rx="26" ry="7" fill="none" stroke="#e8c15a" stroke-width="5"/><ellipse class="dk-halo" cx="50" cy="-12" rx="26" ry="7" fill="none" stroke="#fff3c4" stroke-width="1.6"/>` },
+  kugel: { front: `<circle cx="50" cy="46" r="66" fill="rgba(220,236,250,.16)" stroke="#bcd6ee" stroke-width="2.4"/>
+      <path d="M8 30 q6 -26 34 -36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M98 70 q-4 14 -16 22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+      <g class="dk-snow"><circle cx="14" cy="10" r="2.4" fill="#fff"/><circle cx="84" cy="0" r="2" fill="#fff"/><circle cx="30" cy="-12" r="1.8" fill="#fff"/><circle cx="96" cy="30" r="2.2" fill="#fff"/><circle cx="66" cy="-14" r="2" fill="#fff"/><circle cx="2" cy="50" r="1.8" fill="#fff"/></g>
+      <path d="M-6 100 q56 18 112 0 l6 14 q-62 18 -124 0z" fill="#bcd6ee" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-12 118 q62 18 124 0 l2 10 q-64 18 -128 0z" fill="#9fc0e2" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-4 104 q54 14 108 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>` },
+  nerd: { front: `<g><rect x="8" y="34" width="36" height="24" rx="8" fill="rgba(255,255,255,.18)" stroke="#8d8bc2" stroke-width="6"/>
+      <rect x="56" y="34" width="36" height="24" rx="8" fill="rgba(255,255,255,.18)" stroke="#8d8bc2" stroke-width="6"/>
+      <rect x="43" y="36" width="14" height="8" rx="2" fill="#f6e3c8" stroke="#5e4131" stroke-width="1.6"/>
+      <path d="M8 40 l-10 -4 M92 40 l10 -4" stroke="#8d8bc2" stroke-width="6" stroke-linecap="round"/></g>
+      <g class="dk-finger"><path d="M-14 112 q-10 -2 -10 -14 q0 -10 8 -12 l2 -24 q0 -7 6 -7 q6 0 6 7 l0 22 q10 0 12 8 q2 12 -6 18z" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-16 92 q6 -2 10 2 M-14 100 q6 -2 10 2" stroke="#5e4131" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>` }
+};
 const AV_FRAME_IDS = AV_FRAMES.map((f) => f.id);
 const AV_COLORS = AV_FRAMES.map((f) => f.color); // (für ältere Stellen)
 const AV_KEY = "chemiequiz-profil";
@@ -36,7 +69,9 @@ function initials(name) {
 function avatarHTML(p, size) {
   const c = cleanProfile(p || {});
   const inner = c.photo ? `<img src="${c.photo}" alt="">` : esc(initials(c.name));
-  return `<span class="av f-${c.frame}" style="--avs:${size || "2.4em"}"><span class="in">${inner}</span></span>`;
+  const d = AV_DECO[c.frame];
+  const svg = (s, cls) => `<span class="${cls}"><svg viewBox="-35 -35 170 170" aria-hidden="true">${s}</svg></span>`;
+  return `<span class="av f-${c.frame}" style="--avs:${size || "2.4em"}">${d && d.back ? svg(d.back, "dkb") : ""}<span class="in">${inner}</span>${d && d.front ? svg(d.front, "dk") : ""}</span>`;
 }
 
 // Foto verkleinern und quadratisch zuschneiden
@@ -70,8 +105,8 @@ function avatarEditor(el, opts) {
       <input class="field" id="avName" maxlength="20" placeholder="z. B. Radikal Rudi" value="${esc(p.name)}" autocomplete="off">
       <label class="lbl">Rahmen</label>
       <div class="frames">${AV_FRAMES.map((f) => `<button type="button" class="fr" data-f="${f.id}" aria-label="${esc(f.label)}">
-        <span class="av f-${f.id}" style="--avs:2.6rem"><span class="in"></span></span><small>${esc(f.label)}</small></button>`).join("")}</div>
-      ${typeof PETS !== "undefined" ? `<label class="lbl">Dein Pet</label>
+        ${avatarHTML({ name: p.name || "?", frame: f.id, photo: p.photo }, "2.3rem")}<small>${esc(f.label)}</small></button>`).join("")}</div>
+      ${typeof PETS !== "undefined" ? `<label class="lbl">Dein Begleiter</label>
       <div class="pets">${PETS.map((x) => `<button type="button" class="pt" data-p="${x.id}">${x.id === "keins" ? `<span class="none">✕</span>` : petEl(x.id, "idle")}<small>${esc(x.label)}</small></button>`).join("")}</div>` : ""}
       <label class="lbl">Foto</label>
       <div class="photo-row">
