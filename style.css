@@ -219,7 +219,7 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .pt small{font:600 .62rem/1.1 var(--mono)}
 .pt.on{background:#fff;box-shadow:0 0 0 2px var(--ink)}
 @media (max-width:420px){.pets{grid-template-columns:repeat(3,1fr)}}
-@media (prefers-reduced-motion:reduce){.pet,.pet *{animation:none !important}}
+
 .pet-wrap.mini .pet-say{bottom:auto;top:105%}
 .pet-wrap.tiny{transform:scale(.46);transform-origin:0 0}
 .pet-wrap.tiny .pet-say{font-size:1.4rem;padding:.6rem .8rem;bottom:auto;top:105%}
@@ -275,6 +275,72 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .step.lock .card{background:#ebe4e0;box-shadow:inset 0 0 0 2px #cdbfb9}
 .step.lock .num{background:#cdbfb9;color:#fff}
 .step.lock:active .card{transform:none;box-shadow:inset 0 0 0 2px #cdbfb9}
-.spet{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none}
-.spet .pet{pointer-events:auto;cursor:pointer;width:3.6rem;height:3.95rem}
 .fr .av.f-kugel{margin-bottom:.5rem}
+
+/* ---------- Weitere Begleiter-Animationen ---------- */
+.pet .sleep-eyes,.pet .m-o,.pet .p-fx > g{display:none}
+.pet .look{animation:none}
+/* Hüpfen */
+.pet.a-hop .p-all{animation:phop 1.3s ease-in-out infinite}
+@keyframes phop{0%,64%,100%{transform:translateY(0) scale(1,1)}6%{transform:translateY(0) scale(1.08,.9)}14%{transform:translateY(-11px) scale(.96,1.05)}22%{transform:translateY(0) scale(1.08,.9)}30%{transform:translateY(-9px) scale(.97,1.04)}38%{transform:translateY(0) scale(1.06,.92)}46%{transform:translateY(-7px) scale(.98,1.03)}54%{transform:translateY(0) scale(1.04,.95)}}
+.pet.a-hop .p-ears{animation:phopear 1.3s ease-in-out infinite}
+@keyframes phopear{0%,64%,100%{transform:rotate(0)}14%,30%,46%{transform:rotate(-6deg)}22%,38%,54%{transform:rotate(5deg)}}
+.pet.a-hop .m-neutral{display:none}.pet.a-hop .m-happy{display:inline}
+/* Tanzen */
+.pet.a-dance .p-all{animation:pdance .8s ease-in-out infinite}
+@keyframes pdance{0%,100%{transform:translateX(-3px) translateY(0) rotate(-6deg)}25%{transform:translateX(0) translateY(-4px) rotate(0)}50%{transform:translateX(3px) translateY(0) rotate(6deg)}75%{transform:translateX(0) translateY(-4px) rotate(0)}}
+.pet.a-dance .p-upL,.pet.a-dance .p-upR{display:inline}.pet.a-dance .p-armL,.pet.a-dance .p-armR{visibility:hidden}
+.pet.a-dance .p-upL{animation:pcheerL .4s ease-in-out infinite alternate}.pet.a-dance .p-upR{animation:pcheerR .4s ease-in-out infinite alternate-reverse}
+.pet.a-dance .p-legL{animation:pkickL .8s ease-in-out infinite}.pet.a-dance .p-legR{animation:pkickR .8s ease-in-out infinite;animation-delay:-.4s}
+.pet.a-dance .eyes,.pet.a-dance .m-neutral{display:none}.pet.a-dance .joy-eyes,.pet.a-dance .m-happy{display:inline}
+.pet.a-dance .fx-note{display:inline;animation:pfx 1.6s ease-out infinite}.pet.a-dance .fx-note.n2{animation-delay:-.8s}
+/* Schlafen */
+.pet.a-sleep .p-all{animation:psleep 3.2s ease-in-out infinite}
+@keyframes psleep{0%,100%{transform:translateY(3px) scale(1.04,.93)}50%{transform:translateY(2px) scale(1.06,.9)}}
+.pet.a-sleep .p-head{animation:psleephead 3.2s ease-in-out infinite}
+@keyframes psleephead{0%,100%{transform:translateY(3px) rotate(7deg)}50%{transform:translateY(4px) rotate(9deg)}}
+.pet.a-sleep .eyes,.pet.a-sleep .m-neutral{display:none}.pet.a-sleep .sleep-eyes{display:inline}
+.pet.a-sleep .fx-z{display:inline}
+.pet.a-sleep .fx-z text{animation:pzz 3s ease-in-out infinite;opacity:0}
+.pet.a-sleep .fx-z text:nth-child(2){animation-delay:.5s}.pet.a-sleep .fx-z text:nth-child(3){animation-delay:1s}
+@keyframes pzz{0%{opacity:0;transform:translateY(4px)}25%,70%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.pet.a-sleep .p-ears,.pet.a-sleep .p-tail{animation:none}
+/* Gähnen */
+.pet.a-yawn .p-all{animation:pyawn 3s ease-in-out infinite}
+@keyframes pyawn{0%,100%{transform:scale(1,1)}30%,60%{transform:translateY(-2px) scale(.97,1.06)}}
+.pet.a-yawn .p-upL,.pet.a-yawn .p-upR{display:inline}.pet.a-yawn .p-armL,.pet.a-yawn .p-armR{visibility:hidden}
+.pet.a-yawn .p-upL{animation:pstretchL 3s ease-in-out infinite}.pet.a-yawn .p-upR{animation:pstretchR 3s ease-in-out infinite}
+@keyframes pstretchL{0%,100%{transform:rotate(-30deg)}30%,60%{transform:rotate(14deg)}}
+@keyframes pstretchR{0%,100%{transform:rotate(30deg)}30%,60%{transform:rotate(-14deg)}}
+.pet.a-yawn .eyes,.pet.a-yawn .m-neutral{display:none}.pet.a-yawn .sleep-eyes,.pet.a-yawn .m-o{display:inline}
+.pet.a-yawn .m-o{transform-box:fill-box;transform-origin:center;animation:pyawnm 3s ease-in-out infinite}
+@keyframes pyawnm{0%,100%{transform:scale(.4,.3)}30%,60%{transform:scale(1,1.1)}}
+/* Nachdenken */
+.pet.a-think .p-head{animation:pthink 3.5s ease-in-out infinite}
+@keyframes pthink{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-4deg)}}
+.pet.a-think .look{animation:plookup 3.5s ease-in-out infinite}
+@keyframes plookup{0%,100%{transform:translate(2px,-2px)}50%{transform:translate(3px,-3px)}}
+.pet.a-think .p-legR{animation:ptap .5s ease-in-out infinite}
+@keyframes ptap{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.pet.a-think .fx-q{display:inline;transform-box:fill-box;transform-origin:center;animation:pq 1.4s ease-in-out infinite}
+@keyframes pq{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.06)}}
+.pet.a-think .p-all{animation:pbreathe 2.8s ease-in-out infinite}
+/* Umschauen */
+.pet.a-look .look{animation:plook 3.2s ease-in-out infinite}
+@keyframes plook{0%,10%,90%,100%{transform:translateX(0)}22%,42%{transform:translateX(-4px)}58%,78%{transform:translateX(4px)}}
+.pet.a-look .p-head{animation:plookhead 3.2s ease-in-out infinite}
+@keyframes plookhead{0%,10%,90%,100%{transform:rotate(0)}22%,42%{transform:rotate(-5deg)}58%,78%{transform:rotate(5deg)}}
+.pet.a-look .p-all{animation:pbreathe 2.8s ease-in-out infinite}
+/* Verliebt */
+.pet.a-love .p-all{animation:plove 1.2s ease-in-out infinite}
+@keyframes plove{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+.pet.a-love .eyes,.pet.a-love .m-neutral{display:none}.pet.a-love .joy-eyes,.pet.a-love .m-happy{display:inline}
+.pet.a-love .fx-h{display:inline;animation:pfx 1.8s ease-out infinite}.pet.a-love .fx-h.h2{animation-delay:-.9s}
+.pet.a-love .p-armL{animation:pcheerR .6s ease-in-out infinite alternate}.pet.a-love .p-armR{animation:pcheerL .6s ease-in-out infinite alternate}
+@keyframes pfx{0%{opacity:0;transform:translateY(8px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-14px) scale(1)}}
+/* frei herumlaufende Begleiter */
+.roamlayer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.roam{position:absolute;left:0;top:0;transform:translate(-50%,-100%)}
+.roam .pet{width:4.2rem;height:4.6rem;pointer-events:auto;cursor:pointer}
+.roam .me-tag{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:var(--ink);color:var(--c2);font:700 .7rem/1 var(--mono);padding:.25rem .45rem;border-radius:.45rem;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pet,.pet *{animation:none !important}}

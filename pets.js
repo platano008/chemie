@@ -26,7 +26,8 @@
       : `<ellipse cx="0" cy="4.2" rx="2.3" ry="1.6" fill="${nc}" stroke="${LN}" stroke-width="1.2"/>`;
     const drops = (x) => [0, 1, 2].map((k) => `<path class="drop d${k}" d="M${x} 3 q2 3.2 0 4.6 q-2 -1.4 0 -4.6z" fill="#8fc4ef"/>`).join("");
     return `<g class="pet-face" transform="translate(50 45)">
-      <g class="eyes"><ellipse cx="-16" cy="0" rx="2.6" ry="3.5" fill="${LN}"/><ellipse cx="16" cy="0" rx="2.6" ry="3.5" fill="${LN}"/></g>
+      <g class="look"><g class="eyes"><ellipse cx="-16" cy="0" rx="2.6" ry="3.5" fill="${LN}"/><ellipse cx="16" cy="0" rx="2.6" ry="3.5" fill="${LN}"/></g></g>
+      <g class="sleep-eyes"><path d="M-19.5 0 q3.5 3.4 7 0 M12.5 0 q3.5 3.4 7 0" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round"/></g>
       <g class="joy-eyes"><path d="M-19.5 1.5 q3.5 -5 7 0 M12.5 1.5 q3.5 -5 7 0" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round"/></g>
       <g class="cry-eyes"><path d="M-19.5 -2.2 l5.5 2.2 l-5.5 2.2 M19.5 -2.2 l-5.5 2.2 l5.5 2.2" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
       <ellipse cx="-24" cy="6.5" rx="4" ry="2.4" fill="#f6b8c2" opacity=".75"/><ellipse cx="24" cy="6.5" rx="4" ry="2.4" fill="#f6b8c2" opacity=".75"/>
@@ -34,6 +35,7 @@
       <path class="m-neutral" d="M-2.5 8.4 q2.5 2 5 0" stroke="${LN}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
       <path class="m-happy" d="M-3.6 7.8 q3.6 5.6 7.2 0 z" fill="${LN}"/>
       <ellipse class="m-cry" cx="0" cy="10" rx="2.4" ry="1.8" fill="${LN}"/>
+      <ellipse class="m-o" cx="0" cy="10.5" rx="3" ry="3.8" fill="${LN}"/>
       <g class="tears">${drops(-16)}${drops(16)}</g>
     </g>`;
   }
@@ -137,6 +139,14 @@
       ${g("p-head", 50, 64, `${g("p-ears", 50, 24, earsFront(c))}<path d="${HEAD}" fill="${c.head}" ${S}/>${headExtrasFront(c)}${faceFront(c)}`)}
       ${g("p-rubL", 33, 69, rubL)}${g("p-rubR", 67, 69, rubR)}
       ${g("p-upL", 34, 70, upL)}${g("p-upR", 66, 70, upR)}
+      <g class="p-fx">
+        <g class="fx-z"><text x="70" y="8" font-family="Archivo Black,Inter Tight,sans-serif" font-size="11" fill="${LN}">z</text><text x="78" y="-2" font-family="Archivo Black,Inter Tight,sans-serif" font-size="14" fill="${LN}">z</text><text x="88" y="-14" font-family="Archivo Black,Inter Tight,sans-serif" font-size="17" fill="${LN}">Z</text></g>
+        <g class="fx-note"><path d="M16 4 v-12 l8 -2 v12" fill="none" ${S}/><circle cx="14" cy="5" r="3" fill="${LN}"/><circle cx="22" cy="3" r="3" fill="${LN}"/></g>
+        <g class="fx-note n2"><path d="M80 0 v-11" fill="none" ${S}/><path d="M80 -11 q5 2 5 7" fill="none" ${S}/><circle cx="78" cy="1" r="3" fill="${LN}"/></g>
+        <g class="fx-q"><circle cx="80" cy="-4" r="11" fill="#fff" ${S}/><path d="M76.4 -7.5 q0 -4 3.8 -4 q3.8 0 3.8 3.6 q0 2.4 -3.8 3.8 v2" fill="none" stroke="${LN}" stroke-width="2.4" stroke-linecap="round"/><circle cx="80.2" cy="3" r="1.4" fill="${LN}"/></g>
+        <g class="fx-h"><path d="M20 2 c-3 -4 -9 -1 -6 4 l6 6 l6 -6 c3 -5 -3 -8 -6 -4z" fill="#f08aa3" ${S1}/></g>
+        <g class="fx-h h2"><path d="M80 -4 c-2.4 -3.2 -7.2 -.8 -4.8 3.2 l4.8 4.8 l4.8 -4.8 c2.4 -4 -2.4 -6.4 -4.8 -3.2z" fill="#f08aa3" ${S1}/></g>
+      </g>
     </g>`;
   }
   // ---------- Seitenansicht (schaut nach rechts) ----------
@@ -188,7 +198,9 @@
   window.PET_ANIMS = [
     { id: "idle", label: "Stehen" }, { id: "wave", label: "Winken" }, { id: "cheer", label: "Jubeln" },
     { id: "cry", label: "Weinen" }, { id: "side", label: "Seitlich" }, { id: "walk", label: "Laufen (Seite)" },
-    { id: "walkdown", label: "Laufen (nach vorne)" }, { id: "walkup", label: "Laufen (nach hinten)" }
+    { id: "walkdown", label: "Laufen (nach vorne)" }, { id: "walkup", label: "Laufen (nach hinten)" },
+    { id: "hop", label: "Hüpfen" }, { id: "dance", label: "Tanzen" }, { id: "sleep", label: "Schlafen" }, { id: "yawn", label: "Gähnen" },
+    { id: "think", label: "Nachdenken" }, { id: "look", label: "Umschauen" }, { id: "love", label: "Verliebt" }
   ];
   window.petSVG = (id, view) => (C[id] ? `<svg viewBox="0 -8 100 110" aria-hidden="true">${view === "side" ? side(C[id]) : view === "back" ? back(C[id]) : front(C[id])}</svg>` : "");
 
@@ -209,6 +221,72 @@
   window.petEl = function (id, anim, extraClass) {
     const v = viewOf(anim);
     return `<div class="pet ${extraClass || ""} a-${anim || "idle"}" data-pet="${id}" data-view="${v}">${petSVG(id, v)}<div class="pet-say"></div></div>`;
+  };
+
+  // Begleiter laufen frei über eine Fläche und weichen Elementen aus (avoid = Selektor)
+  // list: [{ id, name? }] – mit name bekommt der Begleiter ein Namensschild
+  window.petRoam = function (box, list, avoid) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const IDLE = ["idle", "idle", "side", "side", "look", "look", "hop", "dance", "think", "yawn", "love", "wave", "cheer", "sleep"];
+    const HOLD = { sleep: 6500, dance: 3800, yawn: 3000, think: 3500, love: 3000, hop: 2600, look: 3200 };
+    const area = () => { const r = box.getBoundingClientRect(); return { w: r.width, h: r.height }; };
+    const walkers = list.map((m) => {
+      const el = document.createElement("div"); el.className = "roam";
+      el.innerHTML = petEl(m.id, "idle") + (m.name ? `<span class="me-tag">${String(m.name).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>` : "");
+      box.appendChild(el);
+      const o = { el, pe: el.querySelector(".pet"), x: 0, y: 0, t: 0, own: !!m.name };
+      o.pe.onclick = (e) => {
+        e.stopPropagation(); clearTimeout(o.t);
+        const cs = getComputedStyle(o.el); o.x = parseFloat(cs.left); o.y = parseFloat(cs.top);
+        o.el.style.transition = "none"; put(o); o.pe.classList.remove("flip");
+        petPlay(o.pe, ["wave", "cheer", "love", "dance", "hop"][Math.floor(Math.random() * 5)]);
+        o.t = setTimeout(() => { petPlay(o.pe, "idle"); o.t = setTimeout(() => go(o), 1500); }, 2200);
+      };
+      return o;
+    });
+    const pw = () => (walkers[0] ? walkers[0].pe.offsetWidth : 60), ph = () => (walkers[0] ? walkers[0].pe.offsetHeight : 66);
+    const blocks = () => { const b = box.getBoundingClientRect(), pad = 8; return [...document.querySelectorAll(avoid)].map((e) => { const m = e.getBoundingClientRect(); return { l: m.left - b.left - pad, r: m.right - b.left + pad, t: m.top - b.top - pad, b: m.bottom - b.top + pad }; }); };
+    const hit1 = (x, y, k) => { const w = pw() / 2, h = ph(); return x + w > k.l && x - w < k.r && y > k.t && y - h < k.b; };
+    const hits = (x, y, ks) => ks.some((k) => hit1(x, y, k));
+    const free = (x0, y0, x1, y1, ks) => { const n = Math.max(8, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12)); for (let i = 1; i <= n; i++) { const t = i / n; if (hits(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, ks)) return false; } return true; };
+    const randAny = () => { const a = area(), m = pw() / 2 + 6; return [m + Math.random() * Math.max(1, a.w - 2 * m), ph() + 10 + Math.random() * Math.max(1, a.h - ph() - 16)]; };
+    const rand = (o) => {
+      const ks = blocks();
+      for (let i = 0; i < 80; i++) { const [x, y] = randAny(); if (!hits(x, y, ks) && (!o || free(o.x, o.y, x, y, ks))) return [x, y]; }
+      return o ? [o.x, o.y] : randAny();
+    };
+    function put(o) { o.el.style.left = o.x + "px"; o.el.style.top = o.y + "px"; o.el.style.zIndex = Math.round(o.y) + (o.own ? 2000 : 0); }
+    function rest(o) {
+      o.pe.classList.remove("flip");
+      const a = IDLE[Math.floor(Math.random() * IDLE.length)];
+      petPlay(o.pe, a);
+      if (a === "side" && Math.random() < 0.5) o.pe.classList.add("flip");
+      o.t = setTimeout(() => { if (HOLD[a]) petPlay(o.pe, "idle"); o.t = setTimeout(() => go(o), HOLD[a] ? 600 : 0); }, HOLD[a] || 1500 + Math.random() * 3000);
+    }
+    function go(o) {
+      if (!document.body.contains(o.el)) return;
+      const [tx, ty] = rand(o), dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy);
+      if (d < 20) return rest(o);
+      const dur = Math.max(0.8, d / 60);
+      if (Math.abs(dx) > Math.abs(dy) * 0.9) { petPlay(o.pe, "walk"); o.pe.classList.toggle("flip", dx < 0); }
+      else { o.pe.classList.remove("flip"); petPlay(o.pe, dy > 0 ? "walkdown" : "walkup"); }
+      o.el.style.transition = `left ${dur}s linear, top ${dur}s linear`;
+      o.x = tx; o.y = ty; put(o);
+      o.t = setTimeout(() => rest(o), dur * 1000);
+    }
+    requestAnimationFrame(() => walkers.forEach((o, i) => {
+      [o.x, o.y] = rand(); o.el.style.transition = "none"; put(o);
+      if (o.own) { petPlay(o.pe, "wave"); o.t = setTimeout(() => { petPlay(o.pe, "idle"); if (!reduce) o.t = setTimeout(() => go(o), 800); }, 2000); }
+      else if (!reduce) o.t = setTimeout(() => go(o), 400 + i * 500);
+    }));
+    let last = area();
+    const ro = new ResizeObserver(() => {
+      if (!document.body.contains(box)) { walkers.forEach((o) => clearTimeout(o.t)); return ro.disconnect(); }
+      const a = area(); if (Math.abs(a.w - last.w) + Math.abs(a.h - last.h) < 4) return; last = a;
+      walkers.forEach((o) => { clearTimeout(o.t); [o.x, o.y] = rand(); o.el.style.transition = "none"; o.pe.classList.remove("flip"); petPlay(o.pe, "idle"); put(o); if (!reduce) o.t = setTimeout(() => go(o), 800 + Math.random() * 1500); });
+    });
+    ro.observe(box);
+    return { stop() { walkers.forEach((o) => clearTimeout(o.t)); ro.disconnect(); } };
   };
 
   const SAY_OK = ["Super!", "Yay! 🎉", "Richtig!", "Stark!", "Weiter so!"];
