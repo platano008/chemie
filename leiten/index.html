@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796745051">
+<link rel="stylesheet" href="../style.css?v=1796745581">
 <style>
   /* Alles skaliert mit der Bildschirmgröße */
   html{font-size:clamp(12px,min(1.45vw,2vh),26px)}
@@ -27,7 +27,8 @@
     display:flex;flex-direction:column;gap:.4rem;container-type:inline-size}
   .codebox > *{position:relative}
   .codebox .bgart{position:absolute;inset:0;opacity:.13}
-  .codebox .bgart pre{font-size:min(calc(100cqw / 34), calc(100cqh / 33))}
+  .codebox .bgart{opacity:.22}
+  .codebox .bgart pre{color:var(--c2);font-size:min(calc(100cqw / 34), calc(100cqh / 33))}
   .codebox .lbl2{font:500 1rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
   .code{font:700 min(8.5rem, calc((100cqw - 3.6rem) / 4.4))/1 var(--mono);letter-spacing:.02em;margin:auto 0 0;white-space:nowrap}
   .qrrow{display:flex;align-items:flex-end;gap:1rem;margin-top:1rem}
@@ -68,14 +69,14 @@
   .meter i{display:block;height:100%}
   .flag{font:700 .9rem/1 var(--mono);padding:.35rem .65rem;border-radius:999px;white-space:nowrap}
   .flag.rep{background:#fde4e4;color:#8a1c20}
-  .flag.okk{background:#e3f6c4;color:#2b4a06}
+  .flag.okk{background:#e2e6ee;color:#2f3a4d}
   .report{display:grid;gap:1.2rem;font-size:1.15rem}
   .center{margin:auto;text-align:center;max-width:44rem}
   .players .pill{padding:.35em .9em .35em .35em}
   .step .av{margin-bottom:.7rem}
   .gate{min-height:100dvh;display:grid;place-items:center;padding:1.5rem}
   .gatecard{width:100%;max-width:30rem}
-  .gatecard h1{font-size:2.6rem;margin:1.2rem 0 .3rem}
+  .gatecard h1{font:400 2.6rem/.95 var(--display);text-transform:uppercase;margin:1.2rem 0 .5rem}
   .remember{display:flex;align-items:center;gap:.6rem;margin-top:1rem;font-size:1rem;color:var(--muted)}
   .remember input{width:1.2rem;height:1.2rem;accent-color:var(--brand)}
   .hdr-btn{font:700 .8rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none;border:0;color:var(--muted);padding:.5rem}
@@ -93,10 +94,10 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="../net.js?v=1796745051"></script>
-<script src="../avatar.js?v=1796745051"></script>
-<script src="../ascii.js?v=1796745051"></script>
-<script src="fragen.enc.js?v=1796745051"></script>
+<script src="../net.js?v=1796745581"></script>
+<script src="../avatar.js?v=1796745581"></script>
+<script src="../ascii.js?v=1796745581"></script>
+<script src="fragen.enc.js?v=1796745581"></script>
 <script>
 let QZ = null, TIME = 20;
 const KEY_STORE = "chemiequiz-leiten-key";
@@ -227,7 +228,7 @@ function renderLobby() {
       </div>
       <div class="card" style="display:flex;flex-direction:column">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:1rem">
-          <h1 style="font-size:2.2rem">Spieler</h1><span class="pill" style="background:var(--lime);box-shadow:none">${online().length} dabei</span></div>
+          <h1 class="display" style="font-size:2.2rem">Spieler</h1><span class="pill" style="background:var(--lime);box-shadow:none">${online().length} dabei</span></div>
         <div class="players">${list.length ? list.map(p => `<span class="pill pop" style="box-shadow:inset 0 0 0 2px ${p.color};opacity:${p.online ? 1 : .45}">${avatarHTML(p, "1.9em")}${esc(p.name)}</span>`).join("")
           : `<p class="muted mono" style="font-size:1.05rem">Noch niemand da.<br>Scannt den QR-Code oder gebt den Code ein.</p>`}</div>
       </div></div>`,
@@ -306,7 +307,7 @@ function renderBoard() {
   S.phase = "board";
   const top = ranked().slice(0, 5);
   const last = S.qi >= QZ.fragen.length - 1;
-  frame(`<h1 style="text-align:center">Rangliste</h1><div class="board">${top.map((p, i) => `<div class="row pop" style="animation-delay:${i * 80}ms">
+  frame(`<h1 class="display" style="text-align:center;font-size:3.6rem">Rangliste</h1><div class="board">${top.map((p, i) => `<div class="row pop" style="animation-delay:${i * 80}ms">
       <span class="pl">${i + 1}.</span>${avatarHTML(p, "2.2em")}<span>${esc(p.name)}</span><span class="pts">${p.score}</span></div>`).join("")}</div>`,
     `<span class="muted">${S.players.size} Spieler</span><button class="btn" id="nx">${last ? "Endergebnis →" : "Nächste Frage"}</button>`);
   document.getElementById("nx").onclick = nextQuestion;
@@ -323,7 +324,7 @@ function renderPodium() {
   const r = ranked();
   const slot = (p, place, h, color) => p ? `<div class="step pop" style="animation-delay:${(3 - place) * 250}ms">${avatarHTML(p, place === 1 ? "6rem" : "4.6rem")}<div class="nm">${esc(p.name)}</div>
       <div class="sc">${p.score} Punkte</div><div class="blk" style="height:${h}rem;background:${color};color:${place === 2 ? "var(--ink)" : "#fff"}">${place}</div></div>` : `<div class="step"></div>`;
-  frame(`<h1 style="text-align:center">Siegerehrung</h1>
+  frame(`<h1 class="display" style="text-align:center;font-size:3.6rem">Siegerehrung</h1>
       <div class="podium">${slot(r[1], 2, 12, "var(--c3)")}${slot(r[0], 1, 17, "var(--grad)")}${slot(r[2], 3, 9, "var(--c10)")}</div>`,
     `<span class="muted">Danke fürs Mitspielen!</span><button class="btn" id="rep">Auswertung ansehen</button>`);
   document.getElementById("rep").onclick = renderReport;
@@ -339,7 +340,7 @@ function renderReport() {
     return { i, q, pct, wrong, wc };
   });
   const weak = qs.filter(x => x.pct < 60).sort((a, b) => a.pct - b.pct);
-  const color = (p) => p >= 80 ? "var(--c5)" : p >= 60 ? "var(--c2)" : "var(--bad)";
+  const color = (p) => p >= 80 ? "var(--c7)" : p >= 60 ? "var(--c3)" : "var(--bad)";
   frame(`<div class="report">
       <div class="card" style="background:var(--grad);color:#fff"><div class="kicker" style="color:rgba(255,255,255,.7)">Auswertung</div><h1 style="font-size:2.2rem;margin:.4rem 0 .6rem">Wiederholungsbedarf</h1>
         ${weak.length ? `<p style="opacity:.85">Diese Fragen hat weniger als 60 % der Klasse richtig beantwortet:</p><ul>${weak.map(x =>

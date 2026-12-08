@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796745051">
+<link rel="stylesheet" href="style.css?v=1796745581">
 <style>
   /* Skaliert vom Handy bis zum iPad */
   html{font-size:clamp(15px,min(4.3vw,2.6vh),26px)}
@@ -16,7 +16,7 @@
   .hero{background:var(--grad);color:#fff;border-radius:1.75rem;padding:1.25rem;text-align:left;overflow:hidden;margin-bottom:.75rem}
   .hero .brand .logo{background:transparent;width:auto;height:auto}
   .heroart{height:clamp(6rem,18vh,13rem);container-type:size;display:grid;place-items:center;margin-top:.6rem}
-  .heroart pre{font-size:min(calc(100cqw / 29.5), calc(100cqh / 19));color:#fff;opacity:.9}
+  .heroart pre{font-size:min(calc(100cqw / 29.5), calc(100cqh / 19));color:var(--c2)}
   .coderow{display:flex;gap:.6rem}
   .coderow .field{flex:1;min-width:0}
   .testbtn{flex:none;border:0;border-radius:1rem;padding:0 1rem;font:700 .85rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
@@ -35,7 +35,7 @@
   h2{font-size:1.9rem;margin:.4rem 0;letter-spacing:-.02em}
   .score{font:700 1.5rem/1.2 var(--mono)}
   .state{border-radius:1.75rem;padding:2.1rem 1.4rem}
-  .result-ok .state{background:linear-gradient(150deg,var(--c1),var(--c3));color:var(--ink)}
+  .result-ok .state{background:var(--c2);color:var(--ink)}
   .result-bad .state{background:var(--grad);color:#fff}
   .result-bad .state .muted{color:rgba(255,255,255,.8)}
   .result-bad .state b{color:#fff !important}
@@ -53,10 +53,10 @@
 <body>
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="net.js?v=1796745051"></script>
-<script src="avatar.js?v=1796745051"></script>
-<script src="ascii.js?v=1796745051"></script>
-<script src="testfragen.js?v=1796745051"></script>
+<script src="net.js?v=1796745581"></script>
+<script src="avatar.js?v=1796745581"></script>
+<script src="ascii.js?v=1796745581"></script>
+<script src="testfragen.js?v=1796745581"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -76,7 +76,7 @@ function bottom() {
 function renderCode(error) {
   P.test = false; P.run = null;
   show(`<div class="center"><div class="box">
-    <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name">Chemie Quiz</div>
+    <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name" style="color:var(--c2)">Chemie Quiz</div>
       <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div>
       <div class="heroart"><pre class="ascii" id="art"></pre></div></div>
     <div class="card" style="text-align:left">

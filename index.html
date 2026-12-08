@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796745051">
+<link rel="stylesheet" href="style.css?v=1796745581">
 <style>
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
   main{min-height:100dvh;max-width:1700px;margin:0 auto;padding:1.25rem;display:grid;gap:1.1rem;
@@ -13,19 +13,19 @@
     min-height:0;overflow:hidden}
   .poster .brand .logo{background:transparent;width:auto;height:auto}
   .poster .brand .logo svg{width:2rem;height:2rem}
-  .poster .brand .name{font-size:1.4rem}
+  .poster .brand .name{font-size:1.4rem;color:var(--c2)}
   .art{flex:1;min-height:14rem;container-type:size;display:grid;place-items:center;margin:1rem 0}
-  .art pre{font-size:min(calc(100cqw / 32), calc(100cqh / 31));color:#fff}
-  .poem{font:400 .8rem/1.8 var(--mono);opacity:.85}
+  .art pre{font-size:min(calc(100cqw / 32), calc(100cqh / 31));color:var(--c2)}
+  .poem{font:400 .8rem/1.8 var(--mono);color:var(--c1);opacity:.9}
   .side{display:grid;gap:1.1rem;grid-template-rows:1.7fr 1fr}
   .panel{border-radius:2rem;padding:1.75rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem}
-  .panel h2{font-size:3.2rem;line-height:1;margin:.4rem 0 0;letter-spacing:-.03em}
+  .panel h2{font:400 3.2rem/.92 var(--display);text-transform:uppercase;margin:.4rem 0 0;letter-spacing:-.01em}
   .panel p{margin:.6rem 0 0;font-size:1.05rem}
-  .panel.play{background:linear-gradient(150deg,var(--c1),var(--c3) 70%,var(--c4))}
-  .panel.play h2{font-size:4.4rem}
+  .panel.play{background:var(--c2)}
+  .panel.play h2{font-size:4.6rem;color:var(--c10)}
   .panel.play .btn{font-size:1.1rem;padding:1.1rem 1.6rem}
   .panel.avatar .row{display:flex;align-items:center;gap:1.1rem}
-  .avh{font-size:2.4rem !important}
+  .avh{font-size:2.1rem !important}
   .panel.avatar{background:var(--card)}
   .panel .btn{align-self:flex-start}
   .foot{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;font:500 .75rem/1 var(--mono);
@@ -38,7 +38,7 @@
     .panel{min-height:16rem}
     .side{grid-template-columns:1.4fr 1fr}
     .panel.avatar .row{flex-direction:column;align-items:flex-start;gap:.8rem}
-    .avh{font-size:1.9rem !important}
+    .avh{font-size:1.6rem !important}
   }
   @media (max-width:600px){
     .side{grid-template-columns:1fr}
@@ -73,9 +73,9 @@
 
   <div class="foot"><span>Chemie Quiz</span><a href="lernen.html">Zur Lernseite</a></div>
 </main>
-<script src="net.js?v=1796745051"></script>
-<script src="avatar.js?v=1796745051"></script>
-<script src="ascii.js?v=1796745051"></script>
+<script src="net.js?v=1796745581"></script>
+<script src="avatar.js?v=1796745581"></script>
+<script src="ascii.js?v=1796745581"></script>
 <script>
   document.getElementById("lg").innerHTML = LOGO_SVG;
   asciiArt(document.getElementById("art"), { cols: 52, rows: 30 });

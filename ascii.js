@@ -43,5 +43,5 @@
     }, 90);
   };
 
-  window.LOGO_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><circle cx="50" cy="50" r="20" fill="none" stroke="#d9ed92" stroke-width="7" stroke-dasharray="12 6"/></svg>`;
+  window.LOGO_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="none" stroke="#eeb6b7" stroke-width="8" stroke-linejoin="round"/><circle cx="50" cy="50" r="20" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="12 6"/></svg>`;
 })();

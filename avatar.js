@@ -1,6 +1,6 @@
 // Avatare: Profil speichern, anzeigen und bearbeiten.
-const AV_COLORS = ["#184e77", "#1e6091", "#1a759f", "#168aad", "#34a0a4", "#52b69a", "#76c893", "#99d98c", "#b5e48c", "#d9ed92"];
-const AV_LIGHT = new Set(["#76c893", "#99d98c", "#b5e48c", "#d9ed92"]);
+const AV_COLORS = ["#29201b", "#3a3230", "#836763", "#a8817c", "#c29d9a", "#eeb6b7", "#f6d3d3", "#475469", "#55647c", "#7d8ca5"];
+const AV_LIGHT = new Set(["#c29d9a", "#eeb6b7", "#f6d3d3"]);
 const AV_KEY = "chemiequiz-profil";
 
 function loadProfile() {
