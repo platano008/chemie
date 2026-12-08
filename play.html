@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796754370">
+<link rel="stylesheet" href="style.css?v=1796754519">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -171,13 +171,13 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796754370"></script>
-<script src="pets.js?v=1796754370"></script>
-<script src="avatar.js?v=1796754370"></script>
-<script src="ascii.js?v=1796754370"></script>
-<script src="builder.js?v=1796754370"></script>
-<script src="uebungen.js?v=1796754370"></script>
-<script src="testfragen.js?v=1796754370"></script>
+<script src="net.js?v=1796754499"></script>
+<script src="pets.js?v=1796754499"></script>
+<script src="avatar.js?v=1796754499"></script>
+<script src="ascii.js?v=1796754499"></script>
+<script src="builder.js?v=1796754499"></script>
+<script src="uebungen.js?v=1796754499"></script>
+<script src="testfragen.js?v=1796754499"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -223,16 +223,50 @@ function renderPath() {
     <div class="wtop"><a class="btn ghost small back" href="${home()}">← Start</a>
       <div class="title">Chemie Quiz</div>
       <div class="right"><button class="btn ghost small" id="test">Test</button><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
-    <ol class="steps">${nodes.map((n, i) => `<li><button class="step ${n.st}" data-k="${n.k}">
+    <div class="stepsw"><ol class="steps">${nodes.map((n, i) => `<li><button class="step ${n.st}" data-k="${n.k}">
       <span class="num">${n.st === "done" ? "✓" : n.st === "lock" ? "🔒" : i + 1}</span>
-      <span class="txt">${esc(n.sub === "mit Punkten" ? "Quiz" : n.sub)}<small>${esc(n.res || n.t)}</small></span>
-      <span class="go">${n.st === "lock" ? "" : "→"}</span></button></li>`).join("")}</ol></div>`;
+      <span class="card"><span class="txt">${esc(n.sub === "mit Punkten" ? "Quiz" : n.sub)}<small>${esc(n.res || n.t)}</small></span>
+      <span class="go">${n.st === "lock" ? "" : "→"}</span></span></button></li>`).join("")}</ol>
+      ${P.profile.pet && petSVG(P.profile.pet) ? `<div class="spet" id="spet">${petEl(P.profile.pet, "wave")}</div>` : ""}</div></div>`;
   app.querySelectorAll(".step").forEach((b) => (b.onclick = () => {
     const n = nodes.find((x) => x.k === b.dataset.k);
     if (n.st === "lock") return toast(n.k === "u2" ? "Schaff erst Übung 1 🔒" : "Schaff erst Übung 2 🔒", 2400);
+    clearTimeout(P.spetT);
     if (n.k === "quiz") { P.mode = "quiz"; P.test = false; connect(); } else startPractice(n.k);
   }));
-  document.getElementById("test").onclick = startTest;
+  stepPet(nodes.findIndex((n) => n.st === "cur"));
+  document.getElementById("test").onclick = () => { clearTimeout(P.spetT); startTest(); };
+}
+// Begleiter läuft auf der Linie zwischen den Stationen
+function stepPet(cur) {
+  const w = document.getElementById("spet"); if (!w) return;
+  const box = w.parentElement, pe = w.querySelector(".pet"), nums = [...box.querySelectorAll(".num")];
+  const spots = () => {
+    const br = box.getBoundingClientRect(), r = nums.map((n) => n.getBoundingClientRect());
+    const out = [];
+    for (let i = 0; i < r.length - 1; i++) out.push((r[i].bottom + r[i + 1].top) / 2 - br.top);
+    return { x: r[0].left + r[0].width / 2 - br.left, ys: out };
+  };
+  let at = Math.max(0, Math.min(1, cur < 0 ? 1 : cur === 0 ? 0 : cur - 1));
+  const place = (anim) => { const s = spots(); w.style.left = s.x + "px"; w.style.top = s.ys[at] + "px"; };
+  w.style.transition = "none"; place(); void w.offsetWidth;
+  const ro = new ResizeObserver(() => { if (!document.body.contains(w)) return ro.disconnect(); w.style.transition = "none"; place(); });
+  ro.observe(box);
+  const later = (ms) => { clearTimeout(P.spetT); P.spetT = setTimeout(walk, ms); };
+  function walk() {
+    if (!document.body.contains(w)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = spots(), from = s.ys[at];
+    at = at ? 0 : 1;
+    const dur = Math.max(1.2, Math.abs(s.ys[at] - from) / 45);
+    petPlay(pe, "walk"); pe.classList.toggle("flip", s.ys[at] < from);
+    w.style.transition = `top ${dur}s linear`; w.style.top = s.ys[at] + "px";
+    P.spetT = setTimeout(() => { pe.classList.remove("flip"); petPlay(pe, Math.random() < 0.5 ? "idle" : "side"); later(4000 + Math.random() * 5000); }, dur * 1000);
+  }
+  pe.onclick = (e) => { e.stopPropagation(); clearTimeout(P.spetT); w.style.top = getComputedStyle(w).top; w.style.transition = "none"; pe.classList.remove("flip"); petPlay(pe, "wave");
+    const s = spots(); at = s.ys.reduce((b, y, i) => (Math.abs(y - parseFloat(w.style.top)) < Math.abs(s.ys[b] - parseFloat(w.style.top)) ? i : b), 0);
+    P.spetT = setTimeout(() => { petPlay(pe, "idle"); later(2500); }, 2000); };
+  P.spetT = setTimeout(() => { petPlay(pe, "idle"); later(3500); }, 2200);
 }
 function renderEditor(thenPlay, error) {
   split(`<div id="ed"></div>`);
