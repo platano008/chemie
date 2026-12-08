@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796754519">
+<link rel="stylesheet" href="style.css?v=1796755179">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -171,13 +171,13 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796754499"></script>
-<script src="pets.js?v=1796754499"></script>
-<script src="avatar.js?v=1796754499"></script>
-<script src="ascii.js?v=1796754499"></script>
-<script src="builder.js?v=1796754499"></script>
-<script src="uebungen.js?v=1796754499"></script>
-<script src="testfragen.js?v=1796754499"></script>
+<script src="net.js?v=1796755179"></script>
+<script src="pets.js?v=1796755179"></script>
+<script src="avatar.js?v=1796755179"></script>
+<script src="ascii.js?v=1796755179"></script>
+<script src="builder.js?v=1796755179"></script>
+<script src="uebungen.js?v=1796755179"></script>
+<script src="testfragen.js?v=1796755179"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -259,7 +259,7 @@ function stepPet(cur) {
     const s = spots(), from = s.ys[at];
     at = at ? 0 : 1;
     const dur = Math.max(1.2, Math.abs(s.ys[at] - from) / 45);
-    petPlay(pe, "walk"); pe.classList.toggle("flip", s.ys[at] < from);
+    pe.classList.remove("flip"); petPlay(pe, s.ys[at] > from ? "walkdown" : "walkup");
     w.style.transition = `top ${dur}s linear`; w.style.top = s.ys[at] + "px";
     P.spetT = setTimeout(() => { pe.classList.remove("flip"); petPlay(pe, Math.random() < 0.5 ? "idle" : "side"); later(4000 + Math.random() * 5000); }, dur * 1000);
   }

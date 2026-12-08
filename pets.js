@@ -128,7 +128,7 @@
     const rubR = `<path d="M69 69 q2.6 -10 2.4 -17 q-0.2 -5.6 -5.4 -5.6 q-5 0 -4.8 5.6 q0.4 8 2.2 17z" fill="${c.fur}" ${S}/>`;
     const upL = `<path d="M37 71 q-9 -3 -15 -12 q-3 -5 -7.5 -2 q-3.5 3 0 7.5 q6 8.5 17 11z" fill="${c.fur}" ${S}/>`;
     const upR = `<path d="M63 71 q9 -3 15 -12 q3 -5 7.5 -2 q3.5 3 0 7.5 q-6 8.5 -17 11z" fill="${c.fur}" ${S}/>`;
-    return `<g class="p-all v-front" style="transform-origin:50px 99px">
+    return `<ellipse class="p-shadow" cx="50" cy="99.6" rx="22" ry="2.8" fill="#000" opacity=".08"/><g class="p-all v-front" style="transform-origin:50px 99px">
       ${tail}
       ${g("p-legL", 42, 86, `<path d="M34 86 v9 q0 4 4 4 h12 v-13z" fill="${c.fur}" ${S}/>${feet(42)}`)}
       ${g("p-legR", 58, 86, `<path d="M66 86 v9 q0 4 -4 4 h-12 v-13z" fill="${c.fur}" ${S}/>${feet(58)}`)}
@@ -141,10 +141,10 @@
   }
   // ---------- Seitenansicht (schaut nach rechts) ----------
   function side(c) {
-    const leg = (cls, shade) => g(cls, 50, 86, `<path d="M43 85 v11 q0 3 3 3 h8 q4 0 4 -3 v-11z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.9)"' : ""}/>${c.feet ? `<path d="M44 97.5 q0 2 2 2 h10 q4 0 4 -2.4 q-1 -1.6 -4 -1.6 h-10 q-2 0 -2 2z" fill="${c.feet}" ${S1}/>` : ""}`);
+    const leg = (cls, shade) => `<g transform="translate(${shade ? -4 : 1} 0)">` + g(cls, 50, 86, `<path d="M44 85 v11 q0 3 3 3 h7 q4 0 4 -3 v-11z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.88)"' : ""}/>${c.feet ? `<path d="M45 97.5 q0 2 2 2 h9 q4 0 4 -2.4 q-1 -1.6 -4 -1.6 h-9 q-2 0 -2 2z" fill="${c.feet}" ${S1}/>` : ""}<path d="M47 96 h7" stroke="${LN}" stroke-width="1" opacity=".35"/>`) + `</g>`;
     const arm = (cls, shade) => g(cls, 51, 68, `<path d="M48 66.5 q-3.4 7.5 -1.6 14.5 q1.8 3.4 5 1.2 q1.4 -7.6 -0.6 -15.7z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.9)"' : ""}/>`);
     const tail = c.tail ? g("p-tail", 37, 84, `<path d="M38 84 q-17 2 -16 -12 q1 -8 7 -5" fill="none" stroke="${LN}" stroke-width="6.4" stroke-linecap="round"/><path d="M38 84 q-17 2 -16 -12 q1 -8 7 -5" fill="none" stroke="${c.fur}" stroke-width="3" stroke-linecap="round"/>`) : "";
-    return `<g class="p-all v-side" style="transform-origin:50px 99px">
+    return `<ellipse class="p-shadow" cx="50" cy="99.6" rx="22" ry="2.8" fill="#000" opacity=".08"/><g class="p-all v-side" style="transform-origin:50px 99px">
       ${tail}
       ${arm("p-armB", true)}${leg("p-legB", true)}${leg("p-legF")}
       ${g("p-torso", 50, 86, `<path d="M41 63.5 q-6 1 -6 7 v16.5 h30 v-16.5 q0 -6 -6 -7z" fill="${c.shirt}" ${S}/><path d="M51 64 q5 3.4 10 0.6" fill="none" ${S}/>${decoSide(c)}`)}
@@ -152,6 +152,28 @@
       ${g("p-head", 50, 64, `${g("p-ears", 45, 24, earsSide(c))}<path d="${HEAD}" fill="${c.head}" ${S}/>${headExtrasSide(c)}${faceSide(c)}`)}
       ${g("p-rubF", 51, 68, `<path d="M49 68 q5 -12 12.5 -19.5 q4 -4 7 -1 q2.6 3 -0.6 6.4 q-7 7 -11 16z" fill="${c.fur}" ${S}/>`)}
       ${g("p-upF", 51, 68, `<path d="M49 67 q8 -6 12 -16 q2.4 -5 6.6 -3.4 q3.6 2 1.6 6.6 q-4.6 10 -14 16z" fill="${c.fur}" ${S}/>`)}
+    </g>`;
+  }
+
+  // ---------- Rückansicht (läuft vom Betrachter weg) ----------
+  function back(c) {
+    const feet = (x) => (c.feet ? `<ellipse cx="${x}" cy="98" rx="6.6" ry="2.6" fill="${c.feet}" ${S1}/>` : "");
+    const armL = `<path d="M29 72 q-5 3 -4 9 q1 4 5 3 l4 -2" fill="${c.fur}" ${S}/>`;
+    const armR = `<path d="M71 72 q5 3 4 9 q-1 4 -5 3 l-4 -2" fill="${c.fur}" ${S}/>`;
+    let hx = "";
+    if (c.extra === "goggles") hx += `<path d="M14 40 q36 12 72 0" stroke="#7d8ca5" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if (c.extra === "wool") hx += `<path d="M16 40 q-6 -14 6 -20 q4 -10 14 -7 q6 -6 14 -2 q8 -4 14 2 q10 -3 14 7 q12 6 6 20 q-6 8 -16 6 q-8 6 -18 4 q-10 2 -18 -4 q-10 2 -16 -6z" fill="#fffdfb" ${S}/>`;
+    if (c.extra === "stripes") hx += `<path d="M40 18 q2 8 0 14 M50 16 v16 M60 18 q-2 8 0 14 M30 30 q4 4 3 9 M70 30 q-4 4 -3 9" stroke="#a57c76" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    if (c.mask) hx += `<path d="M46 60 q4 3 8 0" stroke="${LN}" stroke-width="1.4" fill="none" opacity=".4"/>`;
+    const tail = c.tail ? g("p-tail", 50, 86, `<path d="M50 86 q16 -2 15 -18 q-1 -9 -8 -6" fill="none" stroke="${LN}" stroke-width="6.4" stroke-linecap="round"/><path d="M50 86 q16 -2 15 -18 q-1 -9 -8 -6" fill="none" stroke="${c.fur}" stroke-width="3" stroke-linecap="round"/>`)
+      : c.ears === "bunny" || c.ears === "sheep" ? g("p-tail", 50, 84, `<circle cx="50" cy="84" r="5" fill="${c.fur}" ${S}/>`) : "";
+    return `<ellipse class="p-shadow" cx="50" cy="99.6" rx="22" ry="2.8" fill="#000" opacity=".08"/><g class="p-all v-back" style="transform-origin:50px 99px">
+      ${g("p-legL", 42, 86, `<path d="M34 86 v9 q0 4 4 4 h12 v-13z" fill="${c.fur}" ${S}/>${feet(42)}`)}
+      ${g("p-legR", 58, 86, `<path d="M66 86 v9 q0 4 -4 4 h-12 v-13z" fill="${c.fur}" ${S}/>${feet(58)}`)}
+      ${g("p-armL", 33, 71, armL)}${g("p-armR", 67, 71, armR)}
+      ${g("p-torso", 50, 86, `<path d="M36 64 q-6 2 -7 8 l3 6 l3 -2 v12 h30 v-12 l3 2 l3 -6 q-1 -6 -7 -8 z" fill="${c.shirt}" ${S}/><path d="M44 64.5 q6 -2 12 0" fill="none" ${S1}/><path d="M50 68 v16" stroke="${LN}" stroke-width="1.2" opacity=".3"/>`)}
+      ${tail}
+      ${g("p-head", 50, 64, `${g("p-ears", 50, 24, earsFront(c))}<path d="${HEAD}" fill="${c.mask ? c.fur : c.head}" ${S}/>${hx}`)}
     </g>`;
   }
 
@@ -165,26 +187,28 @@
   ];
   window.PET_ANIMS = [
     { id: "idle", label: "Stehen" }, { id: "wave", label: "Winken" }, { id: "cheer", label: "Jubeln" },
-    { id: "cry", label: "Weinen" }, { id: "side", label: "Seitlich" }, { id: "walk", label: "Laufen" }
+    { id: "cry", label: "Weinen" }, { id: "side", label: "Seitlich" }, { id: "walk", label: "Laufen (Seite)" },
+    { id: "walkdown", label: "Laufen (nach vorne)" }, { id: "walkup", label: "Laufen (nach hinten)" }
   ];
-  window.petSVG = (id, view) => (C[id] ? `<svg viewBox="0 -8 100 110" aria-hidden="true">${view === "side" ? side(C[id]) : front(C[id])}</svg>` : "");
+  window.petSVG = (id, view) => (C[id] ? `<svg viewBox="0 -8 100 110" aria-hidden="true">${view === "side" ? side(C[id]) : view === "back" ? back(C[id]) : front(C[id])}</svg>` : "");
 
+  const viewOf = (a) => (a === "side" || a === "walk" ? "side" : a === "walkup" ? "back" : "front");
   // Animation setzen: el = .pet (mit data-pet), name aus PET_ANIMS
   window.petPlay = function (el, name) {
     const id = el.dataset.pet;
-    const wantSide = name === "side" || name === "walk";
-    if (id && (el.dataset.view === "side") !== wantSide) {
+    const view = viewOf(name);
+    if (id && el.dataset.view !== view) {
       const old = el.querySelector("svg"); if (old) old.remove();
-      el.insertAdjacentHTML("afterbegin", petSVG(id, wantSide ? "side" : "front"));
-      el.dataset.view = wantSide ? "side" : "front";
+      el.insertAdjacentHTML("afterbegin", petSVG(id, view));
+      el.dataset.view = view;
     }
     PET_ANIMS.forEach((a) => el.classList.remove("a-" + a.id));
     el.classList.add("a-" + name);
   };
   // fertiges Pet-Element als HTML
   window.petEl = function (id, anim, extraClass) {
-    const sideV = anim === "side" || anim === "walk";
-    return `<div class="pet ${extraClass || ""} a-${anim || "idle"}" data-pet="${id}" data-view="${sideV ? "side" : "front"}">${petSVG(id, sideV ? "side" : "front")}<div class="pet-say"></div></div>`;
+    const v = viewOf(anim);
+    return `<div class="pet ${extraClass || ""} a-${anim || "idle"}" data-pet="${id}" data-view="${v}">${petSVG(id, v)}<div class="pet-say"></div></div>`;
   };
 
   const SAY_OK = ["Super!", "Yay! 🎉", "Richtig!", "Stark!", "Weiter so!"];

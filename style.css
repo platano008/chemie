@@ -188,20 +188,35 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 @keyframes pdrop{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--tx,-1.5px),16px) scale(1);opacity:0}}
 .pet .tears > :nth-child(n+4){--tx:1.5px}
 /* Laufen (Seitenansicht) */
-.pet.a-walk .p-all{animation:pbob .36s ease-in-out infinite alternate}
-@keyframes pbob{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
-.pet.a-walk .p-legF{animation:pleg .72s ease-in-out infinite}
-.pet.a-walk .p-legB{animation:pleg .72s ease-in-out infinite reverse}
-@keyframes pleg{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
-.pet.a-walk .p-armF{animation:parm .72s ease-in-out infinite}
-.pet.a-walk .p-armB{animation:parm .72s ease-in-out infinite reverse}
-@keyframes parm{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
-.pet.a-walk .p-head{animation:pwalkhead .36s ease-in-out infinite alternate}
-@keyframes pwalkhead{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
-.pet.a-walk .p-ears{animation:pwalkear .36s ease-in-out infinite alternate}
-@keyframes pwalkear{from{transform:rotate(-4deg)}to{transform:rotate(3deg)}}
-.pet.a-walk .p-tail{animation:ptail .36s ease-in-out infinite alternate}
-/* Seitlich stehen: Arm schwingt leicht */
+/* Laufen seitlich: Kontakt – Durchschwung (Bein angehoben) – Kontakt, Körper federt zweimal pro Schritt */
+.pet.a-walk .p-all{animation:pbob .7s ease-in-out infinite}
+@keyframes pbob{0%,50%,100%{transform:translateY(0) rotate(2deg) scale(1.02,.98)}25%,75%{transform:translateY(-3.5px) rotate(2deg) scale(.99,1.02)}}
+.pet.a-walk .p-legF,.pet.a-walk .p-legB{animation:pleg .7s linear infinite}
+.pet.a-walk .p-legB{animation-delay:-.35s}
+@keyframes pleg{0%{transform:rotate(-30deg)}10%{transform:rotate(-24deg)}50%{transform:rotate(28deg)}62%{transform:translateY(-5px) rotate(16deg)}80%{transform:translateY(-4px) rotate(-14deg)}100%{transform:rotate(-30deg)}}
+.pet.a-walk .p-armF,.pet.a-walk .p-armB{animation:parm .7s ease-in-out infinite}
+.pet.a-walk .p-armF{animation-delay:-.35s}
+@keyframes parm{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(26deg)}}
+.pet.a-walk .p-head{animation:pwalkhead .7s ease-in-out infinite}
+@keyframes pwalkhead{0%,50%,100%{transform:translateY(.6px) rotate(-1.5deg)}25%,75%{transform:translateY(-.4px) rotate(1.2deg)}}
+.pet.a-walk .p-ears,.pet.a-walkdown .p-ears,.pet.a-walkup .p-ears{animation:pwalkear .35s ease-in-out infinite alternate}
+@keyframes pwalkear{from{transform:rotate(-5deg)}to{transform:rotate(4deg)}}
+.pet.a-walk .p-tail,.pet.a-walkdown .p-tail,.pet.a-walkup .p-tail{animation:ptail .35s ease-in-out infinite alternate}
+.pet.a-walk .p-torso{animation:ptorso .35s ease-in-out infinite alternate}
+@keyframes ptorso{from{transform:rotate(-1deg)}to{transform:rotate(1.5deg)}}
+/* Laufen nach vorne / nach hinten: Beine heben sich abwechselnd, Körper wiegt hin und her */
+.pet.a-walkdown .p-all,.pet.a-walkup .p-all{animation:pwaddle .7s ease-in-out infinite}
+@keyframes pwaddle{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-3px) rotate(0)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-3px) rotate(0)}}
+.pet.a-walkdown .p-legL,.pet.a-walkup .p-legL,.pet.a-walkdown .p-legR,.pet.a-walkup .p-legR{animation:pstep .7s ease-in-out infinite}
+.pet.a-walkdown .p-legR,.pet.a-walkup .p-legR{animation-delay:-.35s}
+@keyframes pstep{0%,50%,100%{transform:translateY(0) scale(1,1)}22%{transform:translateY(-6px) scale(1.05,.78)}}
+.pet.a-walkdown .p-armL,.pet.a-walkup .p-armL,.pet.a-walkdown .p-armR,.pet.a-walkup .p-armR{animation:parmfb .7s ease-in-out infinite}
+.pet.a-walkdown .p-armL,.pet.a-walkup .p-armL{animation-delay:-.35s}
+@keyframes parmfb{0%,100%{transform:rotate(-12deg) translateY(-1px)}50%{transform:rotate(10deg) translateY(1px)}}
+.pet.a-walkdown .p-head,.pet.a-walkup .p-head{animation:pheadfb .7s ease-in-out infinite}
+@keyframes pheadfb{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-2deg)}}
+.pet.a-walkdown .p-torso,.pet.a-walkup .p-torso{animation:ptorsofb .35s ease-in-out infinite alternate}
+@keyframes ptorsofb{from{transform:scale(1,1)}to{transform:scale(1.02,.97)}}
 .pet.a-side .p-armF{animation:pswing 2.8s ease-in-out infinite}
 @keyframes pswing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
 /* Laufen über eine Fläche (Wrapper) */
