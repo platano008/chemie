@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mitspielen – Reaktionszeit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{min-height:100dvh}
+  #app{min-height:100dvh;display:flex;flex-direction:column}
+  .center{flex:1;display:grid;place-items:center;padding:24px 18px;text-align:center}
+  .box{width:100%;max-width:400px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);
+    font-weight:800;background:rgba(0,0,0,.2)}
+  .timer{font-variant-numeric:tabular-nums;min-width:2.5em;text-align:center;background:var(--brand);color:var(--brand-ink);
+    border-radius:999px;padding:2px 10px}
+  .qtext{padding:16px 18px 6px;font-size:19px;font-weight:700;text-align:center}
+  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  .ans{border:0;border-radius:18px;color:#fff;font-weight:800;font-size:17px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:10px;padding:14px;min-height:120px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .ans .tag{font-size:26px}
+  .ans:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .big{font-size:64px;line-height:1;margin-bottom:8px}
+  h2{font-size:28px;margin:6px 0}
+  .score{font-size:22px;font-weight:900}
+  .result-ok{background:linear-gradient(180deg,rgba(34,197,94,.35),transparent 70%)}
+  .result-bad{background:linear-gradient(180deg,rgba(239,68,68,.35),transparent 70%)}
+  .namebar{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-weight:700;background:rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="net.js"></script>
+<script>
+const app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const P = { code: params.get("code") || "", name: "", conn: null, score: 0, answered: false, timerId: null };
+try { const s = JSON.parse(sessionStorage.getItem("rz") || "null"); if (s && (!P.code || s.code === P.code)) { P.code = s.code; P.name = s.name; } } catch (e) {}
+
+function show(html, cls) { clearInterval(P.timerId); app.className = cls || ""; app.innerHTML = html; }
+function bottom() { return `<div class="namebar"><span>${esc(P.name)}</span><span>${P.score} Punkte</span></div>`; }
+
+function renderJoin(error) {
+  show(`<div class="center"><div class="box">
+    <div class="brand" style="justify-content:center;margin-bottom:22px">
+      <div><div class="name">Reaktionszeit</div><div class="sub">Mitspielen</div></div></div>
+    <div class="card" style="text-align:left">
+      <label class="lbl" for="code">Spiel-Code</label>
+      <input class="field" id="code" inputmode="numeric" maxlength="6" placeholder="123456" value="${esc(P.code)}">
+      <label class="lbl" for="name">Dein Spielername</label>
+      <input class="field" id="name" maxlength="20" placeholder="z. B. Radikal Rudi" value="${esc(P.name)}">
+      ${error ? `<div class="err">${esc(error)}</div>` : ""}
+      <button class="btn" id="go" style="width:100%;margin-top:18px">Los geht's</button>
+    </div></div></div>`);
+  const go = () => {
+    const code = document.getElementById("code").value.replace(/\D/g, "");
+    const name = document.getElementById("name").value.trim();
+    if (code.length !== 6) return renderJoin("Der Code hat 6 Ziffern. Er steht groß am Beamer.");
+    if (!name) return renderJoin("Gib dir einen Spielernamen.");
+    P.code = code; P.name = name; connect();
+  };
+  document.getElementById("go").onclick = go;
+  app.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") go(); }));
+}
+
+function waiting(title, text, emoji) {
+  show(`<div class="center"><div class="box pop"><div class="big">${emoji || "⏳"}</div><h2>${esc(title)}</h2>
+    <p class="muted">${esc(text || "")}</p></div></div>${bottom()}`);
+}
+
+function connect() {
+  waiting("Verbinde …", "Einen Moment, du wirst mit dem Beamer verbunden.", "🔌");
+  joinHost(P.code, {
+    open(c) {
+      P.conn = c;
+      c.on("data", onMsg);
+      c.on("close", () => renderLost());
+      c.send({ t: "join", name: P.name });
+    },
+    error(e) {
+      const t = e && e.type;
+      if (t === "peer-unavailable") renderJoin("Zu diesem Code läuft gerade kein Quiz. Prüf den Code am Beamer.");
+      else if (t === "no-peerjs") renderJoin("Die Verbindung konnte nicht geladen werden. Hast du Internet?");
+      else renderJoin("Keine Verbindung möglich. Probier es nochmal – oder wechsle zwischen WLAN und mobilen Daten.");
+    }
+  });
+}
+
+function renderLost() {
+  show(`<div class="center"><div class="box"><div class="big">📡</div><h2>Verbindung weg</h2>
+    <p class="muted">Keine Sorge, deine Punkte bleiben gespeichert.</p>
+    <button class="btn" id="re" style="margin-top:14px">Neu verbinden</button></div></div>`);
+  document.getElementById("re").onclick = connect;
+}
+
+function onMsg(m) {
+  if (!m || !m.t) return;
+  if (m.t === "error") { P.conn = null; return renderJoin(m.msg); }
+  if (m.t === "joined") {
+    P.name = m.name; P.score = m.score || 0;
+    try { sessionStorage.setItem("rz", JSON.stringify({ code: P.code, name: P.name })); } catch (e) {}
+    return;
+  }
+  if (m.t === "wait") return waiting(m.title, m.text, m.emoji);
+  if (m.t === "question") return renderQuestion(m);
+  if (m.t === "result") return renderResult(m);
+  if (m.t === "end") return renderEnd(m);
+}
+
+function renderQuestion(m) {
+  P.answered = false;
+  const end = Date.now() + m.left * 1000;
+  show(`<div class="top"><span>Frage ${m.qi + 1} / ${m.total}</span><span class="timer" id="tm">${Math.ceil(m.left)}</span></div>
+    <div class="qtext">${esc(m.text)}</div>
+    <div class="grid">${m.answers.map((a, i) => `<button class="ans ${ANSWER_TAGS[i].cls}" data-i="${i}">
+      <span class="tag">${ANSWER_TAGS[i].sym}</span><span>${esc(a)}</span></button>`).join("")}</div>${bottom()}`);
+  app.querySelectorAll(".ans").forEach(b => b.onclick = () => {
+    if (P.answered) return;
+    P.answered = true;
+    P.conn && P.conn.send({ t: "answer", qi: m.qi, choice: +b.dataset.i });
+    waiting("Antwort gespeichert", "Mal sehen, ob du richtig liegst …", "🧪");
+  });
+  P.timerId = setInterval(() => {
+    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    const el = document.getElementById("tm"); if (el) el.textContent = s;
+    if (s <= 0) { clearInterval(P.timerId); if (!P.answered) waiting("Zeit ist um!", "Diesmal warst du zu langsam.", "⌛"); }
+  }, 200);
+}
+
+function renderResult(m) {
+  P.score = m.score;
+  const ok = m.correct;
+  show(`<div class="center"><div class="box pop"><div class="big">${ok ? "✅" : (m.answered ? "❌" : "⌛")}</div>
+    <h2>${ok ? "Richtig!" : (m.answered ? "Leider falsch" : "Keine Antwort")}</h2>
+    ${ok ? `<div class="score">+${m.gained} Punkte</div>` : `<p class="muted">Richtig war: <b>${esc(m.rightText)}</b></p>`}
+    <p class="muted" style="margin-top:14px">Du bist auf Platz <b style="color:var(--ink)">${m.rank}</b> von ${m.of}</p>
+    </div></div>${bottom()}`, ok ? "result-ok" : "result-bad");
+}
+
+function renderEnd(m) {
+  P.score = m.score;
+  const medal = m.rank === 1 ? "🥇" : m.rank === 2 ? "🥈" : m.rank === 3 ? "🥉" : "🏁";
+  show(`<div class="center"><div class="box pop"><div class="big">${medal}</div><h2>Platz ${m.rank} von ${m.of}</h2>
+    <div class="score">${m.score} Punkte</div>
+    <p class="muted">${m.correct} von ${m.total} Fragen richtig</p>
+    <p class="muted" style="margin-top:16px">Danke fürs Mitspielen!</p></div></div>${bottom()}`);
+  try { sessionStorage.removeItem("rz"); } catch (e) {}
+}
+
+if (P.code && P.name) connect(); else renderJoin();
+</script>
+</body>
+</html>
