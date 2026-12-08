@@ -272,7 +272,7 @@
       const o = { el, pe: el.querySelector(".pet"), x: 0, y: 0, t: 0, own: !!m.name };
       o.pe.onclick = (e) => {
         e.stopPropagation(); clearTimeout(o.t);
-        const cs = getComputedStyle(o.el); o.x = parseFloat(cs.left); o.y = parseFloat(cs.top);
+        const cs = getComputedStyle(o.el); o.x = parseFloat(cs.left); o.y = parseFloat(cs.top); o.moving = false;
         o.el.style.transition = "none"; put(o); o.pe.classList.remove("flip");
         petPlay(o.pe, ["wave", "cheer", "love", "dance", "hop"][Math.floor(Math.random() * 5)]);
         o.t = setTimeout(() => { petPlay(o.pe, "idle"); o.t = setTimeout(() => go(o), 1500); }, 2200);
@@ -285,10 +285,27 @@
     const hits = (x, y, ks) => ks.some((k) => hit1(x, y, k));
     const free = (x0, y0, x1, y1, ks) => { const n = Math.max(8, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12)); for (let i = 1; i <= n; i++) { const t = i / n; if (hits(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, ks)) return false; } return true; };
     const randAny = () => { const a = area(), m = pw() / 2 + 6; return [m + Math.random() * Math.max(1, a.w - 2 * m), ph() + 10 + Math.random() * Math.max(1, a.h - ph() - 16)]; };
+    // Abstand halten: Ziele weit weg von den anderen, Wege kreuzen sich nicht
+    const segDist = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy || 1; const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l)); return Math.hypot(px - ax - t * vx, py - ay - t * vy); };
+    const cross = (a, b, c, d) => { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b); };
     const rand = (o) => {
-      const ks = blocks();
-      for (let i = 0; i < 80; i++) { const [x, y] = randAny(); if (!hits(x, y, ks) && (!o || free(o.x, o.y, x, y, ks))) return [x, y]; }
-      return o ? [o.x, o.y] : randAny();
+      const ks = blocks(), others = walkers.filter((q) => q !== o && q.placed);
+      let best = null, bestScore = -1;
+      for (let i = 0; i < 90; i++) {
+        const [x, y] = randAny();
+        if (hits(x, y, ks) || (o && o.placed && !free(o.x, o.y, x, y, ks))) continue;
+        let score = 9999;
+        for (const q of others) {
+          score = Math.min(score, Math.hypot(x - q.x, (y - q.y) * 1.4));
+          if (o && o.placed) {
+            score = Math.min(score, segDist(q.x, q.y, o.x, o.y, x, y) * 1.2);
+            if (q.moving && cross([o.x, o.y], [x, y], [q.sx, q.sy], [q.x, q.y])) score = Math.min(score, 1);
+          }
+        }
+        if (score > bestScore) { bestScore = score; best = [x, y]; }
+        if (score > pw() * 3) break;
+      }
+      return best || (o && o.placed ? [o.x, o.y] : randAny());
     };
     function put(o) { o.el.style.left = o.x + "px"; o.el.style.top = o.y + "px"; o.el.style.zIndex = Math.round(o.y) + (o.own ? 2000 : 0); }
     function rest(o) {
@@ -307,11 +324,12 @@
       if (Math.abs(dx) > Math.abs(dy) * 0.9) { petPlay(o.pe, "walk"); o.pe.classList.toggle("flip", dx < 0); }
       else { o.pe.classList.remove("flip"); petPlay(o.pe, dy > 0 ? "walkdown" : "walkup"); }
       o.el.style.transition = `left ${dur}s linear, top ${dur}s linear`;
+      o.sx = o.x; o.sy = o.y; o.moving = true;
       o.x = tx; o.y = ty; put(o);
-      o.t = setTimeout(() => rest(o), dur * 1000);
+      o.t = setTimeout(() => { o.moving = false; rest(o); }, dur * 1000);
     }
     requestAnimationFrame(() => walkers.forEach((o, i) => {
-      [o.x, o.y] = rand(); o.el.style.transition = "none"; put(o);
+      [o.x, o.y] = rand(); o.placed = true; o.el.style.transition = "none"; put(o);
       if (o.own) { petPlay(o.pe, "wave"); o.t = setTimeout(() => { petPlay(o.pe, "idle"); if (!reduce) o.t = setTimeout(() => go(o), 800); }, 2000); }
       else if (!reduce) o.t = setTimeout(() => go(o), 400 + i * 500);
     }));
@@ -319,7 +337,8 @@
     const ro = new ResizeObserver(() => {
       if (!document.body.contains(box)) { walkers.forEach((o) => clearTimeout(o.t)); return ro.disconnect(); }
       const a = area(); if (Math.abs(a.w - last.w) + Math.abs(a.h - last.h) < 4) return; last = a;
-      walkers.forEach((o) => { clearTimeout(o.t); [o.x, o.y] = rand(); o.el.style.transition = "none"; o.pe.classList.remove("flip"); petPlay(o.pe, "idle"); put(o); if (!reduce) o.t = setTimeout(() => go(o), 800 + Math.random() * 1500); });
+      walkers.forEach((o) => (o.placed = false));
+      walkers.forEach((o) => { clearTimeout(o.t); o.moving = false; [o.x, o.y] = rand(); o.placed = true; o.el.style.transition = "none"; o.pe.classList.remove("flip"); petPlay(o.pe, "idle"); put(o); if (!reduce) o.t = setTimeout(() => go(o), 800 + Math.random() * 1500); });
     });
     ro.observe(box);
     return { stop() { walkers.forEach((o) => clearTimeout(o.t)); ro.disconnect(); } };
