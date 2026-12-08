@@ -4,52 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796755179">
+<link rel="stylesheet" href="style.css?v=1796771536">
 <style>
   html,body{height:100%;overflow:hidden}
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
-  .split{height:100dvh;display:grid;grid-template-columns:47fr 53fr}
-  .art{position:relative;overflow:hidden;background:var(--grad)}
-  .art pre{position:absolute;inset:0;margin:0;font:500 clamp(9px,1.1vmin,15px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
-  .side{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:clamp(.8rem,2.4vh,1.4rem);padding:clamp(1rem,3.5vh,2.6rem) clamp(1rem,3.5vw,2.6rem);min-height:0}
-  .side .step{text-decoration:none}
-  .side .step .txt{font-size:clamp(1.2rem,min(2.6vw,4vh),2rem)}
-  .side .step .card{padding:clamp(.9rem,2.4vh,1.4rem) 1.3rem}
-  .side .step .num{width:3.4rem;height:3.4rem;font-size:1.3rem}
-  .side .step .num .av{--avs:3.4rem !important}
-  .side .step.avatar .num{background:none;box-shadow:none}
-  .meadow{position:relative;min-height:9rem;border-radius:1.6rem;background:var(--c1);box-shadow:inset 0 0 0 2px rgba(41,32,27,.12);overflow:hidden}
-  .roam{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none}
+  .start{position:relative;height:100dvh;display:grid;place-items:center;padding:1.5rem}
+  .menu{position:relative;z-index:1;width:min(34rem,100%);display:flex;flex-direction:column;gap:clamp(1rem,3vh,1.6rem)}
+  .menu h1{margin:0 0 .4rem;text-align:center;font:400 clamp(2.4rem,min(9vw,9vh),4.6rem)/.9 var(--display);text-transform:uppercase;color:var(--ink)}
+  .menu .step{text-decoration:none}
+  .menu .step .txt{font-size:clamp(1.2rem,min(4vw,4vh),1.9rem)}
+  .menu .step .card{padding:clamp(1rem,2.6vh,1.4rem) 1.3rem}
+  .menu .step .num{width:3.4rem;height:3.4rem;font-size:1.3rem}
+  .menu .step.avatar .num{background:none;box-shadow:none}
+  .roamlayer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .roam{position:absolute;left:0;top:0;transform:translate(-50%,-100%)}
   .roam .pet{width:4.2rem;height:4.6rem;pointer-events:auto;cursor:pointer}
   .roam .me-tag{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:var(--ink);color:var(--c2);font:700 .7rem/1 var(--mono);padding:.25rem .45rem;border-radius:.45rem;white-space:nowrap}
-  @media (orientation:portrait){
-    .split{grid-template-columns:1fr;grid-template-rows:38fr 62fr}
-    .art pre{font-size:clamp(7px,1.5vmin,13px)}
-  }
-  @media (orientation:portrait) and (min-width:700px){
-    .side{grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr 1fr}
-    .meadow{grid-column:1 / -1}
-  }
 </style>
 </head>
 <body>
-<div class="split">
-  <div class="art"><pre id="art" aria-hidden="true"></pre></div>
-  <div class="side">
+<div class="start">
+  <div class="menu">
+    <h1>Chemie Quiz</h1>
     <a class="step cur" href="play.html"><span class="num">▶</span>
       <span class="card"><span class="txt">Mitspielen<small>Übungen, Molekül-Baukasten &amp; Quiz</small></span><span class="go">→</span></span></a>
     <a class="step avatar" href="play.html?avatar"><span class="num" id="myav"></span>
       <span class="card"><span class="txt">Avatar bearbeiten<small id="avtxt">Foto, Name, Rahmen &amp; Begleiter</small></span><span class="go">→</span></span></a>
-    <div class="meadow" id="meadow"></div>
   </div>
+  <div class="roamlayer" id="meadow"></div>
 </div>
-<script src="net.js?v=1796755179"></script>
-<script src="avatar.js?v=1796755179"></script>
-<script src="pets.js?v=1796755179"></script>
-<script src="ascii.js?v=1796755179"></script>
+<script src="net.js?v=1796771536"></script>
+<script src="avatar.js?v=1796771536"></script>
+<script src="pets.js?v=1796771536"></script>
 <script>
   if (LOCAL_MODE) document.querySelectorAll("a.step").forEach((a) => { const u = new URL(a.href); u.searchParams.set("local", "1"); a.href = u.href; });
-  moleculeArt(document.getElementById("art"), { scale: 0.92 });
   const me = loadProfile();
   document.getElementById("myav").innerHTML = avatarHTML(me || { name: "?", color: AV_COLORS[8] }, "3.4rem");
   if (me) document.getElementById("avtxt").textContent = "Du spielst als " + me.name + ".";
@@ -73,7 +61,7 @@
     function put(o) { o.el.style.left = o.x + "px"; o.el.style.top = o.y + "px"; o.el.style.zIndex = Math.round(o.y) + (o.el.querySelector(".me-tag") ? 2000 : 0); }
     function go(o) {
       if (!document.body.contains(o.el)) return;
-      const [tx, ty] = rand(), dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy), dur = Math.max(0.8, d / 42);
+      const [tx, ty] = rand(), dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy), dur = Math.max(0.8, d / 60);
       if (Math.abs(dx) > Math.abs(dy) * 0.9) { petPlay(o.pe, "walk"); o.pe.classList.toggle("flip", dx < 0); }
       else { o.pe.classList.remove("flip"); petPlay(o.pe, dy > 0 ? "walkdown" : "walkup"); }
       o.el.style.transition = `left ${dur}s linear, top ${dur}s linear`;
