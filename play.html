@@ -6,31 +6,40 @@
 <title>Mitspielen – Reaktionszeit</title>
 <link rel="stylesheet" href="style.css">
 <style>
+  /* Skaliert vom Handy bis zum iPad */
+  html{font-size:clamp(15px,min(4.3vw,2.6vh),26px)}
   body{min-height:100dvh}
   #app{min-height:100dvh;display:flex;flex-direction:column}
-  .center{flex:1;display:grid;place-items:center;padding:20px 16px;text-align:center}
-  .box{width:100%;max-width:420px}
-  .hero{background:var(--brand);color:#fff;border-radius:28px;padding:20px;text-align:left;overflow:hidden;margin-bottom:12px}
+  .ans{min-width:0;overflow-wrap:break-word;hyphens:auto}
+  .center{flex:1;display:grid;place-items:center;padding:1.2rem 1rem;text-align:center}
+  .box{width:100%;max-width:26rem}
+  .hero{background:var(--brand);color:#fff;border-radius:1.75rem;padding:1.25rem;text-align:left;overflow:hidden;margin-bottom:.75rem}
   .hero .brand .logo{background:transparent;width:auto;height:auto}
-  .hero pre{font-size:7.5px;color:#fff;opacity:.9;margin-top:10px;text-align:center}
-  .top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font:700 14px/1 var(--mono);
+  .heroart{height:clamp(7rem,22vh,15rem);container-type:size;display:grid;place-items:center;margin-top:.6rem}
+  .heroart pre{font-size:min(calc(100cqw / 29.5), calc(100cqh / 19));color:#fff;opacity:.9}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;font:700 .85rem/1 var(--mono);
     letter-spacing:.05em;text-transform:uppercase}
-  .timer{min-width:2.6em;text-align:center;background:var(--lime);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:16px}
-  .qtext{padding:4px 18px 8px;font-size:20px;font-weight:700;text-align:center;letter-spacing:-.01em}
-  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 12px}
-  .ans{border:0;border-radius:24px;font-weight:700;font-size:17px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:12px;padding:14px;min-height:120px;transition:transform .08s}
-  .ans .tag{font-size:26px}
+  .timer{min-width:2.6em;text-align:center;background:var(--lime);color:var(--ink);border-radius:.6rem;padding:.35rem .6rem;font-size:1rem}
+  .qtext{padding:.25rem 1.1rem .5rem;font-size:1.25rem;font-weight:700;text-align:center;letter-spacing:-.01em}
+  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.6rem;padding:.6rem .75rem .75rem}
+  .ans{border:0;border-radius:1.5rem;font-weight:700;font-size:1.1rem;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:.75rem;padding:.9rem;min-height:7rem;transition:transform .08s}
+  .ans .tag{font-size:1.6rem}
   .ans:active{transform:scale(.96)}
-  .big{font-size:56px;line-height:1;margin-bottom:10px}
-  h2{font-size:30px;margin:6px 0;letter-spacing:-.02em}
-  .score{font:700 24px/1.2 var(--mono)}
-  .state{border-radius:28px;padding:34px 22px}
+  .big{font-size:3.5rem;line-height:1;margin-bottom:.6rem}
+  h2{font-size:1.9rem;margin:.4rem 0;letter-spacing:-.02em}
+  .score{font:700 1.5rem/1.2 var(--mono)}
+  .state{border-radius:1.75rem;padding:2.1rem 1.4rem}
   .result-ok .state{background:var(--lime);color:var(--ink)}
   .result-bad .state{background:var(--brand);color:#fff}
   .result-bad .state .muted{color:rgba(255,255,255,.8)}
   .result-bad .state b{color:#fff !important}
-  .namebar{padding:14px 16px;display:flex;justify-content:space-between;font:700 14px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  .namebar{padding:.9rem 1rem;display:flex;justify-content:space-between;font:700 .85rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  /* Querformat (iPad quer, Handy quer): Antworten nebeneinander in einer Reihe */
+  @media (orientation:landscape) and (max-height:560px){
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .ans{min-height:0}
+  }
 </style>
 </head>
 <body>
@@ -50,7 +59,7 @@ function bottom() { return `<div class="namebar"><span>${esc(P.name)}</span><spa
 function renderJoin(error) {
   show(`<div class="center"><div class="box">
     <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name">Reaktionszeit</div>
-      <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div><pre class="ascii" id="jart"></pre></div>
+      <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div><div class="heroart"><pre class="ascii" id="jart"></pre></div></div>
     <div class="card" style="text-align:left">
       <label class="lbl" for="code">Spiel-Code</label>
       <input class="field" id="code" inputmode="numeric" maxlength="6" placeholder="123456" value="${esc(P.code)}">
