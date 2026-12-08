@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Mitspielen – Reaktionszeit</title>
-<link rel="stylesheet" href="style.css?v=1796740704">
+<title>Mitspielen – Chemie Quiz</title>
+<link rel="stylesheet" href="style.css?v=1796745051">
 <style>
   /* Skaliert vom Handy bis zum iPad */
   html{font-size:clamp(15px,min(4.3vw,2.6vh),26px)}
@@ -13,10 +13,15 @@
   .ans{min-width:0;overflow-wrap:break-word;hyphens:auto}
   .center{flex:1;display:grid;place-items:center;padding:1.2rem 1rem;text-align:center}
   .box{width:100%;max-width:26rem}
-  .hero{background:var(--brand);color:#fff;border-radius:1.75rem;padding:1.25rem;text-align:left;overflow:hidden;margin-bottom:.75rem}
+  .hero{background:var(--grad);color:#fff;border-radius:1.75rem;padding:1.25rem;text-align:left;overflow:hidden;margin-bottom:.75rem}
   .hero .brand .logo{background:transparent;width:auto;height:auto}
-  .heroart{height:clamp(7rem,22vh,15rem);container-type:size;display:grid;place-items:center;margin-top:.6rem}
+  .heroart{height:clamp(6rem,18vh,13rem);container-type:size;display:grid;place-items:center;margin-top:.6rem}
   .heroart pre{font-size:min(calc(100cqw / 29.5), calc(100cqh / 19));color:#fff;opacity:.9}
+  .coderow{display:flex;gap:.6rem}
+  .coderow .field{flex:1;min-width:0}
+  .testbtn{flex:none;border:0;border-radius:1rem;padding:0 1rem;font:700 .85rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+    background:var(--c1);color:var(--ink)}
+  .testbtn:active{transform:scale(.96)}
   .top{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;font:700 .85rem/1 var(--mono);
     letter-spacing:.05em;text-transform:uppercase}
   .timer{min-width:2.6em;text-align:center;background:var(--lime);color:var(--ink);border-radius:.6rem;padding:.35rem .6rem;font-size:1rem}
@@ -30,12 +35,15 @@
   h2{font-size:1.9rem;margin:.4rem 0;letter-spacing:-.02em}
   .score{font:700 1.5rem/1.2 var(--mono)}
   .state{border-radius:1.75rem;padding:2.1rem 1.4rem}
-  .result-ok .state{background:var(--lime);color:var(--ink)}
-  .result-bad .state{background:var(--brand);color:#fff}
+  .result-ok .state{background:linear-gradient(150deg,var(--c1),var(--c3));color:var(--ink)}
+  .result-bad .state{background:var(--grad);color:#fff}
   .result-bad .state .muted{color:rgba(255,255,255,.8)}
   .result-bad .state b{color:#fff !important}
-  .namebar{padding:.9rem 1rem;display:flex;justify-content:space-between;font:700 .85rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
-  /* Querformat (iPad quer, Handy quer): Antworten nebeneinander in einer Reihe */
+  .namebar{padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;font:700 .85rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  .namebar .me{display:flex;align-items:center;gap:.6rem}
+  .testflag{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);background:var(--c1);color:var(--ink);font:700 .7rem/1 var(--mono);
+    letter-spacing:.08em;text-transform:uppercase;padding:.4rem .7rem;border-radius:999px;z-index:5}
+  .links{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
   @media (orientation:landscape) and (max-height:560px){
     .grid{grid-template-columns:repeat(4,1fr)}
     .ans{min-height:0}
@@ -45,79 +53,106 @@
 <body>
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="net.js?v=1796740704"></script>
-<script src="ascii.js?v=1796740704"></script>
+<script src="net.js?v=1796745051"></script>
+<script src="avatar.js?v=1796745051"></script>
+<script src="ascii.js?v=1796745051"></script>
+<script src="testfragen.js?v=1796745051"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
-const P = { code: params.get("code") || "", name: "", conn: null, score: 0, answered: false, timerId: null };
-try { const s = JSON.parse(sessionStorage.getItem("rz") || "null"); if (s && (!P.code || s.code === P.code)) { P.code = s.code; P.name = s.name; } } catch (e) {}
+const P = { code: params.get("code") || "", conn: null, profile: loadProfile(), score: 0, answered: false, timerId: null, test: false, joined: false };
 
-function show(html, cls) { clearInterval(P.timerId); app.className = cls || ""; app.innerHTML = html; }
-function bottom() { return `<div class="namebar"><span>${esc(P.name)}</span><span>${P.score} Punkte</span></div>`; }
+function show(html, cls) {
+  clearInterval(P.timerId);
+  app.className = cls || "";
+  app.innerHTML = (P.test ? `<div class="testflag">Testmodus</div>` : "") + html;
+}
+function bottom() {
+  const p = P.profile || { name: "?" };
+  return `<div class="namebar"><span class="me">${avatarHTML(p, "1.8rem")}${esc(p.name)}</span><span>${P.score} Punkte</span></div>`;
+}
 
-function renderJoin(error) {
+// ---------- 1. Code eingeben ----------
+function renderCode(error) {
+  P.test = false; P.run = null;
   show(`<div class="center"><div class="box">
-    <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name">Reaktionszeit</div>
-      <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div><div class="heroart"><pre class="ascii" id="jart"></pre></div></div>
+    <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name">Chemie Quiz</div>
+      <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div>
+      <div class="heroart"><pre class="ascii" id="art"></pre></div></div>
     <div class="card" style="text-align:left">
       <label class="lbl" for="code">Spiel-Code</label>
-      <input class="field" id="code" inputmode="numeric" maxlength="6" placeholder="123456" value="${esc(P.code)}">
-      <label class="lbl" for="name">Dein Spielername</label>
-      <input class="field" id="name" maxlength="20" placeholder="z. B. Radikal Rudi" value="${esc(P.name)}">
+      <div class="coderow">
+        <button class="testbtn" id="test" title="Spiel ohne Code ausprobieren">Test</button>
+        <input class="field" id="code" inputmode="numeric" maxlength="7" placeholder="123 456" value="${esc(P.code)}" autocomplete="off">
+      </div>
       ${error ? `<div class="err">${esc(error)}</div>` : ""}
-      <button class="btn" id="go" style="width:100%;margin-top:18px">Los geht's →</button>
-    </div></div></div>`);
-  asciiArt(document.getElementById("jart"), { cols: 48, rows: 18 });
+      <button class="btn" id="go" style="width:100%;margin-top:1.1rem">Weiter →</button>
+    </div>
+    <div class="links"><a class="muted mono" href="index.html" style="font-size:.8rem">← Startseite</a></div></div></div>`);
+  asciiArt(document.getElementById("art"), { cols: 48, rows: 18 });
   const go = () => {
     const code = document.getElementById("code").value.replace(/\D/g, "");
-    const name = document.getElementById("name").value.trim();
-    if (code.length !== 6) return renderJoin("Der Code hat 6 Ziffern. Er steht groß am Beamer.");
-    if (!name) return renderJoin("Gib dir einen Spielernamen.");
-    P.code = code; P.name = name; connect();
+    if (code.length !== 6) return renderCode("Der Code hat 6 Ziffern. Er steht groß am Beamer.");
+    P.code = code; connect(false);
   };
   document.getElementById("go").onclick = go;
-  app.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") go(); }));
+  document.getElementById("code").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  document.getElementById("test").onclick = startTest;
 }
 
 function waiting(title, text, emoji) {
   show(`<div class="center"><div class="box pop"><div class="big">${emoji || "⏳"}</div><h2>${esc(title)}</h2>
-    <p class="muted">${esc(text || "")}</p></div></div>${bottom()}`);
+    <p class="muted">${esc(text || "")}</p></div></div>${P.joined ? bottom() : ""}`);
 }
 
-function connect() {
-  waiting("Verbinde …", "Einen Moment, du wirst mit dem Beamer verbunden.", "🔌");
+// ---------- 2. Verbinden (prüft, ob der Code stimmt) ----------
+function connect(autoJoin) {
+  waiting("Verbinde …", "Einen Moment, ich suche das Spiel.", "🔌");
   joinHost(P.code, {
     open(c) {
       P.conn = c;
       c.on("data", onMsg);
-      c.on("close", () => renderLost());
-      c.send({ t: "join", name: P.name });
+      c.on("close", () => { if (!P.test) renderLost(); });
+      try { sessionStorage.setItem("chemiequiz-code", P.code); } catch (e) {}
+      if (autoJoin && P.profile) sendJoin(); else renderAvatar();
     },
     error(e) {
       const t = e && e.type;
-      if (t === "peer-unavailable") renderJoin("Zu diesem Code läuft gerade kein Quiz. Prüf den Code am Beamer.");
-      else if (t === "no-peerjs") renderJoin("Die Verbindung konnte nicht geladen werden. Hast du Internet?");
-      else renderJoin("Keine Verbindung möglich. Probier es nochmal – oder wechsle zwischen WLAN und mobilen Daten.");
+      if (t === "peer-unavailable") renderCode("Zu diesem Code läuft gerade kein Quiz. Prüf den Code am Beamer.");
+      else if (t === "no-peerjs") renderCode("Die Verbindung konnte nicht geladen werden. Hast du Internet?");
+      else renderCode("Keine Verbindung möglich. Probier es nochmal – oder wechsle zwischen WLAN und mobilen Daten.");
     }
   });
+}
+
+// ---------- 3. Avatar ----------
+function renderAvatar(error) {
+  show(`<div class="center"><div class="box"><div class="card" id="ed"></div></div></div>`);
+  avatarEditor(document.getElementById("ed"), {
+    kicker: "Code " + P.code.slice(0, 3) + " " + P.code.slice(3) + " ✓",
+    title: "Wer spielt mit?",
+    button: "Beitreten →",
+    error,
+    onDone(p) { P.profile = p; sendJoin(); }
+  });
+}
+function sendJoin() {
+  waiting("Gleich bist du drin …", "", "🧪");
+  P.conn.send({ t: "join", name: P.profile.name, color: P.profile.color, photo: P.profile.photo });
 }
 
 function renderLost() {
   show(`<div class="center"><div class="box"><div class="big">📡</div><h2>Verbindung weg</h2>
     <p class="muted">Keine Sorge, deine Punkte bleiben gespeichert.</p>
-    <button class="btn" id="re" style="margin-top:14px">Neu verbinden</button></div></div>`);
-  document.getElementById("re").onclick = connect;
+    <button class="btn" id="re" style="margin-top:1rem">Neu verbinden</button></div></div>`);
+  document.getElementById("re").onclick = () => connect(true);
 }
 
+// ---------- Nachrichten vom Beamer ----------
 function onMsg(m) {
   if (!m || !m.t) return;
-  if (m.t === "error") { P.conn = null; return renderJoin(m.msg); }
-  if (m.t === "joined") {
-    P.name = m.name; P.score = m.score || 0;
-    try { sessionStorage.setItem("rz", JSON.stringify({ code: P.code, name: P.name })); } catch (e) {}
-    return;
-  }
+  if (m.t === "error") return renderAvatar(m.msg);
+  if (m.t === "joined") { P.joined = true; P.score = m.score || 0; return; }
   if (m.t === "wait") return waiting(m.title, m.text, m.emoji);
   if (m.t === "question") return renderQuestion(m);
   if (m.t === "result") return renderResult(m);
@@ -131,12 +166,12 @@ function renderQuestion(m) {
     <div class="qtext">${esc(m.text)}</div>
     <div class="grid">${m.answers.map((a, i) => `<button class="ans ${ANSWER_TAGS[i].cls}" data-i="${i}">
       <span class="tag">${ANSWER_TAGS[i].sym}</span><span>${esc(a)}</span></button>`).join("")}</div>${bottom()}`);
-  app.querySelectorAll(".ans").forEach(b => b.onclick = () => {
+  app.querySelectorAll(".ans").forEach((b) => (b.onclick = () => {
     if (P.answered) return;
     P.answered = true;
     P.conn && P.conn.send({ t: "answer", qi: m.qi, choice: +b.dataset.i });
     waiting("Antwort gespeichert", "Mal sehen, ob du richtig liegst …", "🧪");
-  });
+  }));
   P.timerId = setInterval(() => {
     const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     const el = document.getElementById("tm"); if (el) el.textContent = s;
@@ -150,21 +185,69 @@ function renderResult(m) {
   show(`<div class="center"><div class="box pop state"><div class="big">${ok ? "✅" : (m.answered ? "❌" : "⌛")}</div>
     <h2>${ok ? "Richtig!" : (m.answered ? "Leider falsch" : "Keine Antwort")}</h2>
     ${ok ? `<div class="score">+${m.gained} Punkte</div>` : `<p class="muted">Richtig war: <b>${esc(m.rightText)}</b></p>`}
-    <p class="muted" style="margin-top:14px">Du bist auf Platz <b>${m.rank}</b> von ${m.of}</p>
+    <p class="muted" style="margin-top:.9rem">Du bist auf Platz <b>${m.rank}</b> von ${m.of}</p>
     </div></div>${bottom()}`, ok ? "result-ok" : "result-bad");
 }
 
 function renderEnd(m) {
   P.score = m.score;
   const medal = m.rank === 1 ? "🥇" : m.rank === 2 ? "🥈" : m.rank === 3 ? "🥉" : "🏁";
-  show(`<div class="center"><div class="box pop"><div class="big">${medal}</div><h2>Platz ${m.rank} von ${m.of}</h2>
+  show(`<div class="center"><div class="box pop">${avatarHTML(P.profile, "5rem")}<div class="big" style="margin-top:.8rem">${medal}</div>
+    <h2>Platz ${m.rank} von ${m.of}</h2>
     <div class="score">${m.score} Punkte</div>
     <p class="muted">${m.correct} von ${m.total} Fragen richtig</p>
-    <p class="muted" style="margin-top:16px">Danke fürs Mitspielen!</p></div></div>${bottom()}`);
-  try { sessionStorage.removeItem("rz"); } catch (e) {}
+    <div class="links">${P.test ? `<button class="btn" id="again">Nochmal testen</button>` : ""}<a class="btn ghost" href="index.html">Startseite</a></div>
+    </div></div>${bottom()}`);
+  if (P.test) document.getElementById("again").onclick = startTest;
+  try { sessionStorage.removeItem("chemiequiz-code"); } catch (e) {}
 }
 
-if (P.code && P.name) connect(); else renderJoin();
+// ---------- Testmodus: simuliertes Spiel ohne Beamer ----------
+function startTest() {
+  const Q = window.TESTQUIZ, T = Q.zeitProFrage;
+  P.test = true; P.joined = true; P.score = 0;
+  P.profile = loadProfile() || { name: "Testspieler", color: AV_COLORS[2], photo: null };
+  let qi = -1, correct = 0, t0 = 0, timer = null, answered = false;
+  const run = P.run = {};
+  const later = (f, ms) => setTimeout(() => { if (P.run === run) f(); }, ms);
+  P.conn = { send(m) {
+    if (m.t !== "answer" || m.qi !== qi || answered) return;
+    answered = true; clearTimeout(timer);
+    const ok = m.choice === Q.fragen[qi].richtig;
+    const g = ok ? Math.round(1000 * (1 - Math.min(Date.now() - t0, T * 1000) / (T * 1000) / 2)) : 0;
+    later(() => result(ok, true, g), 800);
+  } };
+  function next() {
+    qi++;
+    if (qi >= Q.fragen.length) return onMsg({ t: "end", score: P.score, rank: Math.max(1, 4 - correct), of: 8, correct, total: Q.fragen.length });
+    answered = false; t0 = Date.now();
+    const q = Q.fragen[qi];
+    onMsg({ t: "question", qi, total: Q.fragen.length, text: q.frage, answers: q.antworten, left: T });
+    timer = setTimeout(() => { if (P.run === run && !answered) { answered = true; result(false, false, 0); } }, T * 1000 + 300);
+  }
+  function result(ok, ans, g) {
+    if (ok) correct++;
+    const q = Q.fragen[qi];
+    onMsg({ t: "result", correct: ok, answered: ans, gained: g, score: P.score + g, rank: Math.max(1, 5 - correct), of: 8, rightText: q.antworten[q.richtig] });
+    later(next, 2600);
+  }
+  onMsg({ t: "wait", title: "Du bist drin!", text: "Testmodus: So sieht es aus, bevor das Quiz startet. Gleich kommt die erste Frage.", emoji: "🎉" });
+  later(next, 2500);
+}
+
+// ---------- Start ----------
+if (params.has("avatar")) {
+  show(`<div class="center"><div class="box"><div class="card" id="ed"></div></div></div>`);
+  avatarEditor(document.getElementById("ed"), {
+    title: "Avatar bearbeiten", button: "Speichern", backLabel: "Zur Startseite",
+    onDone() { location.href = "index.html"; }, onBack() { location.href = "index.html"; }
+  });
+} else {
+  let saved = null;
+  try { saved = sessionStorage.getItem("chemiequiz-code"); } catch (e) {}
+  if (saved && P.profile && (!P.code || P.code === saved)) { P.code = saved; connect(true); }
+  else renderCode();
+}
 </script>
 </body>
 </html>

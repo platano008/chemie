@@ -1,7 +1,7 @@
 // Verbindung zwischen Beamer (Host) und Handys (Spieler).
 // Normal: PeerJS (WebRTC). Testmodus mit ?local=1: BroadcastChannel (mehrere Tabs im selben Browser).
 
-const PEER_PREFIX = "reaktionszeit-pw-";
+const PEER_PREFIX = "chemiequiz-pw-";
 const PEER_OPTS = {
   config: {
     iceServers: [
