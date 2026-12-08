@@ -139,6 +139,17 @@
       ${g("p-head", 50, 64, `${g("p-ears", 50, 24, earsFront(c))}<path d="${HEAD}" fill="${c.head}" ${S}/>${headExtrasFront(c)}${faceFront(c)}`)}
       ${g("p-rubL", 33, 69, rubL)}${g("p-rubR", 67, 69, rubR)}
       ${g("p-upL", 34, 70, upL)}${g("p-upR", 66, 70, upR)}
+      ${g("p-sit", 50, 97, `<ellipse cx="38.5" cy="96.6" rx="8.4" ry="5.6" fill="${c.feet || c.fur}" ${S}/><ellipse cx="61.5" cy="96.6" rx="8.4" ry="5.6" fill="${c.feet || c.fur}" ${S}/>${c.feet ? "" : `<ellipse cx="38.5" cy="97.4" rx="3.8" ry="2.6" fill="${c.inner || "#f6c2cc"}"/><ellipse cx="61.5" cy="97.4" rx="3.8" ry="2.6" fill="${c.inner || "#f6c2cc"}"/>`}`)}
+      <g class="p-gift">
+        ${g("p-prize", 50, 86, `<path d="M50 79 l2.5 5.2 l5.7 .7 l-4.2 3.9 l1.1 5.6 l-5.1 -2.7 l-5.1 2.7 l1.1 -5.6 l-4.2 -3.9 l5.7 -.7z" fill="#f6c65b" ${S1}/><path d="M48.2 84.6 l1.2 -2.4" stroke="#fff6d6" stroke-width="1.3" stroke-linecap="round"/>`)}
+        <rect x="31" y="84" width="38" height="17" rx="2" fill="#c7d4ea" ${S}/><path d="M31.6 92.5 h36.8" stroke="#aebfdc" stroke-width="1.2"/><rect x="47" y="84" width="6" height="17" fill="#e0607e" ${S1}/>
+        <path d="M33.5 87 h11" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+        ${g("p-lid", 50, 82, `<rect x="29" y="78.4" width="42" height="7" rx="1.6" fill="#d6e1f2" ${S}/><rect x="47" y="78.4" width="6" height="7" fill="#e0607e" ${S1}/><path d="M31.5 80.6 h12" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+          <path d="M50 78.6 c-3.4 -7.6 -13 -7.2 -10.2 -1.4 c1.2 2.2 6 2.2 10.2 1.4z M50 78.6 c3.4 -7.6 13 -7.2 10.2 -1.4 c-1.2 2.2 -6 2.2 -10.2 1.4z" fill="#e0607e" ${S1}/>
+          <path d="M48 78.6 l-4 6 M52 78.6 l4 6" stroke="#e0607e" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="78" r="2.4" fill="#e9798f" ${S1}/>`)}
+      <g class="p-spark">${[[30, 74, 3.2], [70, 72, 3.6], [38, 66, 2.4], [63, 64, 2.8]].map(([x, y, k]) => `<path d="M${x} ${y - k} Q${x + k * 0.2} ${y - k * 0.2} ${x + k} ${y} Q${x + k * 0.2} ${y + k * 0.2} ${x} ${y + k} Q${x - k * 0.2} ${y + k * 0.2} ${x - k} ${y} Q${x - k * 0.2} ${y - k * 0.2} ${x} ${y - k}Z" fill="#f6c65b"/>`).join("")}</g>
+      </g>
+
       <g class="p-fx">
         <g class="fx-z"><text x="70" y="8" font-family="Archivo Black,Inter Tight,sans-serif" font-size="11" fill="${LN}">z</text><text x="78" y="-2" font-family="Archivo Black,Inter Tight,sans-serif" font-size="14" fill="${LN}">z</text><text x="88" y="-14" font-family="Archivo Black,Inter Tight,sans-serif" font-size="17" fill="${LN}">Z</text></g>
         <g class="fx-note"><path d="M16 4 v-12 l8 -2 v12" fill="none" ${S}/><circle cx="14" cy="5" r="3" fill="${LN}"/><circle cx="22" cy="3" r="3" fill="${LN}"/></g>
@@ -154,7 +165,13 @@
     const leg = (cls, shade) => `<g transform="translate(${shade ? -4 : 1} 0)">` + g(cls, 50, 86, `<path d="M44 85 v11 q0 3 3 3 h7 q4 0 4 -3 v-11z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.88)"' : ""}/>${c.feet ? `<path d="M45 97.5 q0 2 2 2 h9 q4 0 4 -2.4 q-1 -1.6 -4 -1.6 h-9 q-2 0 -2 2z" fill="${c.feet}" ${S1}/>` : ""}<path d="M47 96 h7" stroke="${LN}" stroke-width="1" opacity=".35"/>`) + `</g>`;
     const arm = (cls, shade) => g(cls, 51, 68, `<path d="M48 66.5 q-3.4 7.5 -1.6 14.5 q1.8 3.4 5 1.2 q1.4 -7.6 -0.6 -15.7z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.9)"' : ""}/>`);
     const tail = c.tail ? g("p-tail", 37, 84, `<path d="M38 84 q-17 2 -16 -12 q1 -8 7 -5" fill="none" stroke="${LN}" stroke-width="6.4" stroke-linecap="round"/><path d="M38 84 q-17 2 -16 -12 q1 -8 7 -5" fill="none" stroke="${c.fur}" stroke-width="3" stroke-linecap="round"/>`) : "";
-    return `<ellipse class="p-shadow" cx="50" cy="99.6" rx="22" ry="2.8" fill="#000" opacity=".08"/><g class="p-all v-side" style="transform-origin:50px 99px">
+    return `<ellipse class="p-shadow" cx="50" cy="99.6" rx="22" ry="2.8" fill="#000" opacity=".08"/><g class="p-pond" style="transform-origin:131px 99px">
+        <ellipse cx="131" cy="99" rx="27" ry="7.6" fill="#c3eef4" ${S}/>
+        <path d="M113 98.6 q3 -1.6 6 0 M135 101.6 q3 -1.6 6 0 M126 96.4 q2.4 -1.3 4.8 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M151 95 q1 -6 -1 -10 M154 96 q0 -4 2 -7" stroke="#738650" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <ellipse class="p-ring r1" cx="126" cy="97" rx="5" ry="1.6" fill="none" stroke="#fff" stroke-width="1.3"/>
+        <ellipse class="p-ring r2" cx="126" cy="97" rx="5" ry="1.6" fill="none" stroke="#fff" stroke-width="1.3"/>
+      </g><g class="p-all v-side" style="transform-origin:50px 99px">
       ${tail}
       ${arm("p-armB", true)}${leg("p-legB", true)}${leg("p-legF")}
       ${g("p-torso", 50, 86, `<path d="M41 63.5 q-6 1 -6 7 v16.5 h30 v-16.5 q0 -6 -6 -7z" fill="${c.shirt}" ${S}/><path d="M51 64 q5 3.4 10 0.6" fill="none" ${S}/>${decoSide(c)}`)}
@@ -162,7 +179,24 @@
       ${g("p-head", 50, 64, `${g("p-ears", 45, 24, earsSide(c))}<path d="${HEAD}" fill="${c.head}" ${S}/>${headExtrasSide(c)}${faceSide(c)}`)}
       ${g("p-rubF", 51, 68, `<path d="M49 68 q5 -12 12.5 -19.5 q4 -4 7 -1 q2.6 3 -0.6 6.4 q-7 7 -11 16z" fill="${c.fur}" ${S}/>`)}
       ${g("p-upF", 51, 68, `<path d="M49 67 q8 -6 12 -16 q2.4 -5 6.6 -3.4 q3.6 2 1.6 6.6 q-4.6 10 -14 16z" fill="${c.fur}" ${S}/>`)}
-    </g>`;
+    </g><g class="p-fishing">
+        <g class="p-rod" style="transform-origin:64px 74px">
+          <path d="M64 74 L126 34" stroke="${LN}" stroke-width="3.6" stroke-linecap="round"/><path d="M64 74 L126 34" stroke="#a16854" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M64 74 L74 67.6" stroke="${LN}" stroke-width="4.6" stroke-linecap="round"/>
+          <circle cx="70" cy="70.2" r="2.6" fill="#d9cfae" ${S1}/>
+          <path class="p-line1" d="M126 34 V96" stroke="${LN}" stroke-width=".9" fill="none" pathLength="1" stroke-dasharray="1 1"/>
+          <g class="p-bob"><path d="M126 92 a3 3 0 0 1 0 6 a3 3 0 0 1 0 -6z" fill="#fff" ${S1}/><path d="M123 95 a3 3 0 0 1 6 0z" fill="#e0607e"/><path d="M123 95 h6" stroke="${LN}" stroke-width="1"/></g>
+        </g>
+        <path class="p-line2" d="M111.6 11.8 V49" stroke="${LN}" stroke-width=".9"/>
+        <g class="p-fish" style="transform-origin:111.6px 49px">
+          <path d="M111.6 49 q5.4 5 0 15.6 q-5.4 -10.6 0 -15.6z" fill="#ff9a6b" ${S1}/>
+          <path d="M111.6 63.4 l-4 5 h8z" fill="#ff9a6b" ${S1}/>
+          <path d="M109 57 q2.6 1.6 5.2 0" stroke="${LN}" stroke-width=".9" fill="none" opacity=".6"/>
+          <circle cx="110" cy="52.4" r=".9" fill="${LN}"/>
+          <g class="p-fspark"><path d="M121 50 l1 -3 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1z" fill="#f6c65b"/><path d="M100 58 l.7 -2 l.7 2 l2 .7 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7z" fill="#f6c65b"/></g>
+        </g>
+        <g class="p-alert"><circle cx="72" cy="-6" r="7.4" fill="#fff" ${S}/><path d="M72 -10.2 v4.6" stroke="${LN}" stroke-width="2.4" stroke-linecap="round"/><circle cx="72" cy="-1.8" r="1.3" fill="${LN}"/></g>
+      </g>`;
   }
 
   // ---------- Rückansicht (läuft vom Betrachter weg) ----------
@@ -200,11 +234,12 @@
     { id: "cry", label: "Weinen" }, { id: "side", label: "Seitlich" }, { id: "walk", label: "Laufen (Seite)" },
     { id: "walkdown", label: "Laufen (nach vorne)" }, { id: "walkup", label: "Laufen (nach hinten)" },
     { id: "hop", label: "Hüpfen" }, { id: "dance", label: "Tanzen" }, { id: "sleep", label: "Schlafen" }, { id: "yawn", label: "Gähnen" },
-    { id: "think", label: "Nachdenken" }, { id: "look", label: "Umschauen" }, { id: "love", label: "Verliebt" }
+    { id: "think", label: "Nachdenken" }, { id: "look", label: "Umschauen" }, { id: "love", label: "Verliebt" },
+    { id: "gift", label: "Geschenk auspacken" }, { id: "fish", label: "Angeln" }
   ];
   window.petSVG = (id, view) => (C[id] ? `<svg viewBox="0 -8 100 110" aria-hidden="true">${view === "side" ? side(C[id]) : view === "back" ? back(C[id]) : front(C[id])}</svg>` : "");
 
-  const viewOf = (a) => (a === "side" || a === "walk" ? "side" : a === "walkup" ? "back" : "front");
+  const viewOf = (a) => (a === "side" || a === "walk" || a === "fish" ? "side" : a === "walkup" ? "back" : "front");
   // Animation setzen: el = .pet (mit data-pet), name aus PET_ANIMS
   window.petPlay = function (el, name) {
     const id = el.dataset.pet;
@@ -227,8 +262,8 @@
   // list: [{ id, name? }] – mit name bekommt der Begleiter ein Namensschild
   window.petRoam = function (box, list, avoid) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const IDLE = ["idle", "idle", "side", "side", "look", "look", "hop", "dance", "think", "yawn", "love", "wave", "cheer", "sleep"];
-    const HOLD = { sleep: 6500, dance: 3800, yawn: 3000, think: 3500, love: 3000, hop: 2600, look: 3200 };
+    const IDLE = ["idle", "idle", "side", "side", "look", "look", "hop", "dance", "think", "yawn", "love", "wave", "cheer", "sleep", "gift", "fish"];
+    const HOLD = { sleep: 6500, dance: 3800, yawn: 3000, think: 3500, love: 3000, hop: 2600, look: 3200, gift: 6000, fish: 8000 };
     const area = () => { const r = box.getBoundingClientRect(); return { w: r.width, h: r.height }; };
     const walkers = list.map((m) => {
       const el = document.createElement("div"); el.className = "roam";
@@ -261,6 +296,7 @@
       const a = IDLE[Math.floor(Math.random() * IDLE.length)];
       petPlay(o.pe, a);
       if (a === "side" && Math.random() < 0.5) o.pe.classList.add("flip");
+      if (a === "fish" && o.x + pw() * 1.15 > area().w) o.pe.classList.add("flip");
       o.t = setTimeout(() => { if (HOLD[a]) petPlay(o.pe, "idle"); o.t = setTimeout(() => go(o), HOLD[a] ? 600 : 0); }, HOLD[a] || 1500 + Math.random() * 3000);
     }
     function go(o) {
