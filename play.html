@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796747142">
+<link rel="stylesheet" href="style.css?v=1796747870">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -14,35 +14,42 @@
   .split{height:100dvh;display:grid;grid-template-columns:47fr 53fr}
   .art{position:relative;overflow:hidden;background:var(--grad)}
   .art pre{position:absolute;inset:0;margin:0;font:500 clamp(9px,1.1vmin,15px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
-  .art .over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   .side{display:grid;place-items:center;padding:clamp(1rem,3.5vh,2.6rem) clamp(1rem,3.5vw,2.6rem);overflow:auto;min-height:0}
   .side .card{width:100%;max-width:30rem;border-radius:2rem;padding:clamp(1.3rem,3vh,2.2rem)}
   .side h2{font:400 clamp(1.9rem,min(4.2vw,6vh),3.4rem)/.92 var(--display);text-transform:uppercase;margin:.4rem 0 .8rem}
-  .who{display:flex;align-items:center;gap:1rem;margin:1rem 0 1.2rem;font-size:1.3rem;font-weight:700}
+  .who{display:flex;align-items:center;gap:1.1rem;margin:1rem 0 1.2rem;font-size:1.3rem;font-weight:700}
   .stack{display:grid;gap:.6rem;margin-top:1rem}
   .stack .btn{width:100%}
   @media (orientation:portrait){
-    .split{grid-template-columns:1fr;grid-template-rows:32fr 68fr}
+    .split{grid-template-columns:1fr;grid-template-rows:30fr 70fr}
     .art pre{font-size:clamp(7px,1.4vmin,12px)}
   }
-  /* ---------- Spiel-Interface ---------- */
+  /* ---------- Spiel ---------- */
   .game{height:100dvh;display:grid;grid-template-rows:auto 1fr}
-  .gbar{display:flex;align-items:center;gap:.8rem;padding:.7rem clamp(.8rem,2vw,1.4rem);background:var(--grad);color:#fff}
-  .gbar .me{display:flex;align-items:center;gap:.6rem;font-weight:700;min-width:0}
-  .gbar .me span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .gbar .sp{flex:1}
-  .gbar .pts{font:700 .95rem/1 var(--mono);background:var(--c2);color:var(--ink);padding:.5rem .8rem;border-radius:.7rem;white-space:nowrap}
-  .tabs{display:flex;background:rgba(255,255,255,.14);border-radius:.8rem;padding:.25rem;gap:.2rem}
-  .tabs button{border:0;background:none;color:#fff;font:700 .8rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:.55rem .8rem;border-radius:.6rem}
-  .tabs button.on{background:#fff;color:var(--ink)}
-  .gbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+  .gtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.8rem;padding:.8rem clamp(.8rem,2vw,1.4rem) .4rem}
+  .lzbtn{justify-self:start;border:0;background:var(--card);color:var(--ink);font:700 .8rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+    padding:.7rem .95rem;border-radius:.9rem;box-shadow:inset 0 0 0 1.5px var(--line);display:flex;align-items:center;gap:.45rem}
+  .lzbtn.on{background:var(--ink);color:var(--c2);box-shadow:none}
+  .topic{text-align:center;min-width:0}
+  .topic small{display:block;font:500 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+  .topic b{font:400 clamp(1.3rem,min(3vw,4vh),2.4rem)/1 var(--display);text-transform:uppercase;display:block;white-space:nowrap}
+  .me{justify-self:end;display:flex;align-items:center;gap:.65rem;font-weight:700;min-width:0}
+  .me .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:10rem}
+  .ptsw{position:relative}
+  .pts{display:inline-block;font:700 1.05rem/1 var(--mono);background:var(--c10);color:var(--c2);padding:.6rem .85rem;border-radius:.9rem;white-space:nowrap}
+  .pts{transform-origin:right center}
+  .pts.bump{animation:ptsbump .7s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes ptsbump{0%{transform:scale(1)}30%{transform:scale(1.4) rotate(-4deg);background:var(--c2);color:var(--ink)}100%{transform:scale(1)}}
+  .plus{position:absolute;right:.2rem;top:100%;font:800 1.35rem/1 var(--mono);color:var(--c7);pointer-events:none;animation:plusup 1.3s ease-out forwards;white-space:nowrap}
+  @keyframes plusup{0%{opacity:0;transform:translateY(.8rem) scale(.5)}20%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-3rem) scale(1)}}
+  .spark{position:absolute;left:50%;top:50%;width:.5rem;height:.5rem;margin:-.25rem;border-radius:50%;pointer-events:none;animation:spark .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+  .gbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0;gap:0}
   .gbody.lz-off{grid-template-columns:0 1fr}
-  .lz{min-height:0;border-right:1px solid var(--line);background:var(--card);overflow:hidden}
+  .lz{min-height:0;margin:.4rem 0 1rem clamp(.8rem,2vw,1.4rem);border-radius:1.4rem;background:var(--card);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+  .gbody.lz-off .lz{margin:0;box-shadow:none}
   .lz iframe{width:100%;height:100%;border:0;display:block}
-  .gbody.lz-off .lz{border:0}
-  .qa{min-height:0;overflow:auto;display:flex;flex-direction:column;padding:clamp(1rem,3vh,2rem) clamp(1rem,3vw,2.2rem);gap:1rem}
-  .prog{height:.55rem;border-radius:1rem;background:var(--line);overflow:hidden}
-  .prog i{display:block;height:100%;background:var(--c7);border-radius:1rem;transition:width .4s}
+  .qa{min-height:0;overflow:auto;display:flex;flex-direction:column;padding:.6rem clamp(1rem,3vw,2.2rem) 1.2rem;gap:1rem}
   .qnum{font:500 .85rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .qtext{font-size:clamp(1.35rem,min(2.6vw,3.8vh),2.3rem);font-weight:700;line-height:1.2;letter-spacing:-.015em;margin:0}
   .answers{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(5.5rem,1fr);gap:.7rem}
@@ -62,23 +69,32 @@
   .fb .t small{display:block;font-weight:500;opacity:.8}
   .fb .btn{flex:none}
   .fb.no .btn{background:var(--c2);color:var(--ink)}
-  .donebox{margin:auto;text-align:center;max-width:28rem}
-  .donebox h2{font:400 clamp(2.2rem,5vh,3.6rem)/.92 var(--display);text-transform:uppercase;margin:1rem 0 .5rem}
-  .donebox .big{font:700 2rem/1.2 var(--mono)}
+  .mid{margin:auto;text-align:center;max-width:30rem}
+  .mid h2{font:400 clamp(2.2rem,5vh,3.8rem)/.92 var(--display);text-transform:uppercase;margin:1rem 0 .6rem}
+  .mid .big{font:700 2rem/1.2 var(--mono)}
+  .parts{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin:.8rem 0}
+  .parts span{background:var(--card);border-radius:.8rem;padding:.5rem .8rem;font:600 .85rem/1.2 var(--mono);box-shadow:inset 0 0 0 1px var(--line)}
+  .nexttopic{display:inline-block;background:var(--grad);color:var(--c2);border-radius:1.4rem;padding:1rem 1.6rem;font:400 clamp(2rem,5vh,3.4rem)/1 var(--display);text-transform:uppercase;margin:.6rem 0 1rem}
   .toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:.8rem;
     font:600 .85rem/1.3 var(--mono);z-index:9}
-  .testflag{background:var(--c2);color:var(--ink);font:700 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.35rem .6rem;border-radius:999px}
-  /* Schmal (Handy, iPad hochkant): Lernzettel als Tab */
+  .testflag{position:fixed;left:50%;bottom:.5rem;transform:translateX(-50%);background:var(--c2);color:var(--ink);font:700 .65rem/1 var(--mono);letter-spacing:.08em;
+    text-transform:uppercase;padding:.3rem .55rem;border-radius:999px;z-index:5;opacity:.85}
+  /* Schmal (Handy, iPad hochkant): Lernzettel als eigene Ansicht */
   @media (max-width:960px){
     .gbody,.gbody.lz-off{grid-template-columns:1fr}
     .gbody.show-q .lz{display:none}
     .gbody.show-lz .qa{display:none}
-    .lz{border:0}
+    .lz{margin:.4rem clamp(.8rem,2vw,1.4rem) 1rem}
   }
-  @media (min-width:961px){ .tabs .only-narrow{display:none} }
-  @media (max-width:520px){
+  @media (max-width:560px){
+    .gtop{grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem}
+    .topic small{display:none}
+    .topic b{overflow:hidden;text-overflow:ellipsis}
+    .pts{font-size:.9rem;padding:.5rem .65rem}
     .answers{grid-template-columns:1fr;grid-auto-rows:minmax(3.6rem,1fr)}
-    .gbar .me span:last-child{display:none}
+    .me .nm{display:none}
+    .lzbtn .lbl{display:none}
+    .topic b{font-size:1.15rem}
   }
 </style>
 </head>
@@ -86,10 +102,10 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796747142"></script>
-<script src="avatar.js?v=1796747142"></script>
-<script src="ascii.js?v=1796747142"></script>
-<script src="testfragen.js?v=1796747142"></script>
+<script src="net.js?v=1796747870"></script>
+<script src="avatar.js?v=1796747870"></script>
+<script src="ascii.js?v=1796747870"></script>
+<script src="testfragen.js?v=1796747870"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -98,39 +114,37 @@ const MY_ID = (() => {
   try { let id = localStorage.getItem("chemiequiz-id"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("chemiequiz-id", id); } return id; }
   catch (e) { return Math.random().toString(36).slice(2, 12); }
 })();
-const P = { conn: null, profile: loadProfile(), test: false, q: null, score: 0, total: 0, view: "q", lzOff: false, retry: null };
+const P = { conn: null, profile: loadProfile(), test: false, q: null, done: null, score: 0, shown: 0, view: "q", lzOff: false, retry: null, lzSrc: "" };
 const home = () => "index.html" + (LOCAL_MODE ? "?local=1" : "");
+const safeLz = (s) => (/^lernzettel[-a-z0-9]*\.html$/.test(s || "") ? s : "lernzettel.html");
 
 // ---------- Split-Bildschirme ----------
-function split(cardHtml, overHtml) {
-  app.innerHTML = `<div class="split"><div class="art"><pre id="art" aria-hidden="true"></pre>${overHtml ? `<div class="over">${overHtml}</div>` : ""}</div>
+function split(cardHtml) {
+  app.innerHTML = `<div class="split"><div class="art"><pre id="art" aria-hidden="true"></pre></div>
     <div class="side"><div class="card">${cardHtml}</div></div></div>`;
-  moleculeArt(document.getElementById("art"), { scale: overHtml ? 0.98 : 0.9 });
+  moleculeArt(document.getElementById("art"), { scale: 0.9 });
 }
-
 function renderConfirm() {
   if (!P.profile) return renderEditor(true);
   split(`<div class="kicker">Bereit?</div><h2>Mit diesem Avatar losspielen?</h2>
-    <div class="who">${avatarHTML(P.profile, "4rem")}<span>${esc(P.profile.name)}</span></div>
+    <div class="who">${avatarHTML(P.profile, "4.4rem")}<span>${esc(P.profile.name)}</span></div>
     <div class="stack"><button class="btn" id="go">Weiter →</button><button class="btn ghost" id="edit">Avatar ändern</button>
     <button class="btn ghost small" id="test" style="justify-self:start">Testmodus</button></div>`);
   document.getElementById("go").onclick = connect;
   document.getElementById("edit").onclick = () => renderEditor(true);
   document.getElementById("test").onclick = startTest;
 }
-
 function renderEditor(thenPlay, error) {
   split(`<div id="ed"></div>`);
   avatarEditor(document.getElementById("ed"), {
     title: thenPlay ? "Wer spielt mit?" : "Avatar bearbeiten",
     button: thenPlay ? "Weiter →" : "Speichern",
-    backLabel: thenPlay ? null : "Zur Startseite",
+    backLabel: "Zur Startseite",
     error,
     onDone(p) { P.profile = p; if (thenPlay) { if (P.conn && !P.test) sendJoin(); else renderConfirm(); } else location.href = home(); },
     onBack: thenPlay ? null : () => (location.href = home())
   });
 }
-
 function renderMsg(title, text, btn) {
   split(`<div class="kicker">Chemie Quiz</div><h2>${esc(title)}</h2><p class="muted">${esc(text || "")}</p>
     ${btn ? `<div class="stack"><button class="btn" id="mb">${esc(btn.label)}</button><a class="btn ghost" href="${home()}">Zur Startseite</a></div>` : ""}`);
@@ -141,12 +155,7 @@ function renderMsg(title, text, btn) {
 function connect() {
   renderMsg("Verbinde …", "Einen Moment, du kommst gleich ins Quiz.");
   joinHost(RAUM, {
-    open(c) {
-      P.conn = c;
-      c.on("data", onMsg);
-      c.on("close", lost);
-      sendJoin();
-    },
+    open(c) { P.conn = c; c.on("data", onMsg); c.on("close", lost); sendJoin(); },
     error(e) {
       if (P.q) return lost();
       const t = e && e.type;
@@ -157,7 +166,7 @@ function connect() {
     }
   });
 }
-function sendJoin() { P.conn.send({ t: "join", id: MY_ID, name: P.profile.name, color: P.profile.color, photo: P.profile.photo }); }
+function sendJoin() { P.conn.send({ t: "join", id: MY_ID, name: P.profile.name, frame: P.profile.frame, photo: P.profile.photo }); }
 function lost() {
   if (P.test) return;
   toast("Verbindung weg – verbinde neu …");
@@ -178,55 +187,90 @@ function toast(text) {
 function onMsg(m) {
   if (!m || !m.t) return;
   if (m.t === "error") return renderEditor(true, m.msg);
-  if (m.t === "question") { P.total = m.total; P.score = m.score; P.q = m; return renderGame(); }
+  if (m.t === "question") {
+    const prev = P.q;
+    P.q = m; P.done = null;
+    ensureGame();
+    setTopic(m.thema, m.ti, m.tCount, m.lz);
+    setPoints(m.score, false);
+    if (prev && prev.ti !== m.ti) return showTopicChange(prev, m);
+    return showQuestion();
+  }
   if (m.t === "result") return showResult(m);
-  if (m.t === "done") { P.score = m.score; P.done = m; return renderGame(); }
+  if (m.t === "done") { P.done = m; ensureGame(); setPoints(m.score, false); return showDone(); }
   if (m.t === "rank" && P.done) { P.done.rank = m.rank; P.done.of = m.of; const el = document.getElementById("rank"); if (el) el.textContent = `Platz ${m.rank} von ${m.of}`; }
 }
 
-// ---------- Spiel-Interface ----------
-function renderGame() {
-  const body = !P.done ? questionHtml(P.q) : doneHtml(P.done);
-  if (!document.querySelector(".game")) {
-    app.innerHTML = `<div class="game">
-      <header class="gbar">
-        <div class="tabs"><button id="tq" class="only-narrow">Fragen</button><button id="tlz">Lernzettel</button></div>
-        <div class="sp"></div>
-        ${P.test ? `<span class="testflag">Test</span>` : ""}
-        <div class="me">${avatarHTML(P.profile, "2rem")}<span>${esc(P.profile.name)}</span></div>
-        <span class="pts" id="pts"></span>
-      </header>
-      <div class="gbody" id="gbody"><aside class="lz"><iframe src="lernzettel.html?v=1796746555" title="Lernzettel"></iframe></aside><main class="qa" id="qa"></main></div>
-    </div>`;
-    document.getElementById("tq").onclick = () => setView("q");
-    document.getElementById("tlz").onclick = () => {
-      if (matchMedia("(max-width:960px)").matches) setView(P.view === "lz" ? "q" : "lz");
-      else { P.lzOff = !P.lzOff; setView(P.view); }
-    };
-    setView("q");
-  }
-  document.getElementById("pts").textContent = P.score + " Punkte";
-  document.getElementById("qa").innerHTML = body;
-  if (!P.done) bindAnswers(); else {
-    document.getElementById("back").onclick = () => (location.href = home());
-    const again = document.getElementById("again"); if (again) again.onclick = startTest;
-  }
+// ---------- Spiel-Oberfläche ----------
+function ensureGame() {
+  if (document.querySelector(".game")) return;
+  app.innerHTML = `<div class="game">
+    <header class="gtop">
+      <button class="lzbtn" id="tlz"><span>📖</span><span class="lbl">Lernzettel</span></button>
+      <div class="topic"><small id="tpart"></small><b id="tname"></b></div>
+      <div class="me">${avatarHTML(P.profile, "2.4rem")}<span class="nm">${esc(P.profile.name)}</span><span class="ptsw"><span class="pts" id="pts">0 Punkte</span></span></div>
+    </header>
+    <div class="gbody" id="gbody"><aside class="lz"><iframe id="lzf" title="Lernzettel"></iframe></aside><main class="qa" id="qa"></main></div>
+    ${P.test ? `<div class="testflag">Testmodus</div>` : ""}
+  </div>`;
+  P.shown = 0;
+  document.getElementById("tlz").onclick = () => {
+    if (matchMedia("(max-width:960px)").matches) setView(P.view === "lz" ? "q" : "lz");
+    else { P.lzOff = !P.lzOff; setView(P.view); }
+  };
+  setView("q");
 }
 function setView(v) {
   P.view = v;
-  const g = document.getElementById("gbody");
-  g.className = "gbody " + (v === "lz" ? "show-lz" : "show-q") + (P.lzOff ? " lz-off" : "");
-  document.getElementById("tq").classList.toggle("on", v === "q");
-  document.getElementById("tlz").classList.toggle("on", matchMedia("(max-width:960px)").matches ? v === "lz" : !P.lzOff);
+  const narrow = matchMedia("(max-width:960px)").matches;
+  document.getElementById("gbody").className = "gbody " + (v === "lz" ? "show-lz" : "show-q") + (P.lzOff ? " lz-off" : "");
+  const b = document.getElementById("tlz");
+  b.classList.toggle("on", narrow ? v === "lz" : !P.lzOff);
+  b.querySelector(".lbl").textContent = narrow && v === "lz" ? "Zu den Fragen" : "Lernzettel";
 }
-function questionHtml(q) {
-  return `<div class="prog"><i style="width:${(q.qi / q.total) * 100}%"></i></div>
-    <div class="qnum">Frage ${q.qi + 1} von ${q.total}</div>
+function setTopic(thema, ti, tCount, lz) {
+  document.getElementById("tname").textContent = thema || "Quiz";
+  document.getElementById("tpart").textContent = tCount > 1 ? `Thema ${ti + 1} von ${tCount}` : "Thema";
+  const src = safeLz(lz) + "?v=1796747870";
+  if (P.lzSrc !== src) { P.lzSrc = src; document.getElementById("lzf").src = src; }
+}
+// Punkte: hochzählen, Pop, „+100“ und Funken
+function setPoints(score, animate) {
+  const el = document.getElementById("pts");
+  if (!el) return;
+  const from = P.shown;
+  P.score = score;
+  if (!animate || score <= from) { P.shown = score; el.textContent = score + " Punkte"; return; }
+  const t0 = performance.now(), dur = 750;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), v = Math.round(from + (score - from) * (1 - Math.pow(1 - k, 3)));
+    el.textContent = v + " Punkte";
+    if (k < 1) requestAnimationFrame(step); else P.shown = score;
+  };
+  requestAnimationFrame(step);
+  el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  const w = el.parentElement;
+  const plus = document.createElement("span");
+  plus.className = "plus"; plus.textContent = "+" + (score - from);
+  w.appendChild(plus); setTimeout(() => plus.remove(), 1400);
+  const cols = ["#eeb6b7", "#55647c", "#f6d3d3", "#c29d9a", "#d4a94a"];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("span");
+    const a = (i / 14) * Math.PI * 2, r = 2.2 + Math.random() * 1.8;
+    s.className = "spark";
+    s.style.background = cols[i % cols.length];
+    s.style.setProperty("--dx", Math.cos(a) * r + "rem");
+    s.style.setProperty("--dy", Math.sin(a) * r + "rem");
+    w.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+}
+
+function showQuestion() {
+  const q = P.q;
+  document.getElementById("qa").innerHTML = `<div class="qnum">Frage ${q.tqi + 1} von ${q.tTotal}</div>
     <h1 class="qtext">${esc(q.text)}</h1>
     <div class="answers">${q.answers.map((a, i) => `<button class="ans ${ANSWER_TAGS[i].cls}" data-i="${i}"><span class="tag">${ANSWER_TAGS[i].sym}</span><span>${esc(a)}</span><span class="mark"></span></button>`).join("")}</div>
     <div id="fb"></div>`;
-}
-function bindAnswers() {
   document.querySelectorAll(".ans").forEach((b) => (b.onclick = () => {
     if (P.q.answered) return;
     P.q.answered = true; P.q.choice = +b.dataset.i;
@@ -235,51 +279,74 @@ function bindAnswers() {
     P.conn.send({ t: "answer", qi: P.q.qi, choice: P.q.choice });
   }));
 }
+function showTopicChange(prev, next) {
+  if (P.view === "lz") setView("q");
+  document.getElementById("qa").innerHTML = `<div class="mid pop">
+    <div class="kicker">Thema ${prev.ti + 1} geschafft 🎉</div>
+    <h2>${esc(prev.thema)} ✓</h2>
+    <p class="muted">Weiter geht's mit</p>
+    <div class="nexttopic">${esc(next.thema)}</div>
+    <p class="muted">Der Lernzettel links ist jetzt auch für dieses Thema.</p>
+    <button class="btn" id="go2" style="margin-top:.6rem">Los geht's →</button></div>`;
+  document.getElementById("go2").onclick = showQuestion;
+}
 function showResult(m) {
-  P.score = m.score;
-  document.getElementById("pts").textContent = P.score + " Punkte";
+  if (!P.q || m.qi !== P.q.qi) return;
+  if (m.choice !== undefined) P.q.choice = m.choice;
+  P.q.answered = true;
+  setPoints(m.score, m.ok && m.gained > 0);
   document.querySelectorAll(".ans").forEach((b) => {
     const i = +b.dataset.i;
     b.disabled = true;
-    if (m.choice !== undefined) P.q.choice = m.choice;
     b.querySelector(".mark").textContent = i === m.right ? "✓" : i === P.q.choice ? "✗" : "";
     b.classList.toggle("right", i === m.right);
     b.classList.toggle("wrong", i === P.q.choice && !m.ok);
     b.classList.toggle("dim", i !== m.right && i !== P.q.choice);
   });
-  const last = P.q.qi + 1 >= P.q.total;
+  const lastInTopic = P.q.tqi + 1 >= P.q.tTotal, lastAll = P.q.qi + 1 >= P.q.total;
   document.getElementById("fb").innerHTML = `<div class="fb ${m.ok ? "ok" : "no"} pop"><div class="t">${m.ok ? `Richtig! +${m.gained} Punkte` : "Leider falsch"}
     <small>${m.ok ? `Platz ${m.rank} von ${m.of}` : `Richtig ist: ${esc(m.rightText)}`}</small></div>
-    <button class="btn" id="next">${last ? "Fertig →" : "Weiter →"}</button></div>`;
+    <button class="btn" id="next">${lastAll ? "Fertig →" : lastInTopic ? "Nächstes Thema →" : "Weiter →"}</button></div>`;
   document.getElementById("next").onclick = () => P.conn.send({ t: "next" });
 }
-function doneHtml(d) {
+function showDone() {
+  const d = P.done;
   const medal = d.rank === 1 ? "🥇" : d.rank === 2 ? "🥈" : d.rank === 3 ? "🥉" : "🏁";
-  return `<div class="donebox pop">${avatarHTML(P.profile, "6rem")}
+  document.getElementById("tname").textContent = "Geschafft";
+  document.getElementById("tpart").textContent = "Alle Themen";
+  document.getElementById("qa").innerHTML = `<div class="mid pop">${avatarHTML(P.profile, "6rem")}
     <h2>Geschafft! ${medal}</h2>
     <div class="big">${d.score} Punkte</div>
+    ${d.parts ? `<div class="parts">${d.parts.map((x) => `<span>${esc(x.thema)}: ${x.correct}/${x.total}</span>`).join("")}</div>` : ""}
     <p class="muted">${d.correct} von ${d.total} Fragen richtig · <span id="rank">Platz ${d.rank} von ${d.of}</span></p>
     <div class="stack" style="max-width:18rem;margin:1.2rem auto 0">${P.test ? `<button class="btn" id="again">Nochmal testen</button>` : ""}<button class="btn ghost" id="back">Zur Startseite</button></div></div>`;
+  document.getElementById("back").onclick = () => (location.href = home());
+  const again = document.getElementById("again"); if (again) again.onclick = startTest;
 }
 
 // ---------- Testmodus: lokales Quiz ohne Spielleitung ----------
 function startTest() {
-  const Q = window.TESTQUIZ;
-  P.test = true; P.done = null; P.q = null; P.score = 0;
-  P.profile = P.profile || loadProfile() || { name: "Testspieler", color: AV_COLORS[8], photo: null };
-  const me = { qi: 0, score: 0, correct: 0 };
-  const reply = (m) => setTimeout(() => onMsg(m), 250);
+  const F = flattenQuiz(window.TESTQUIZ), POINTS = 100;
+  P.test = true; P.done = null; P.q = null;
+  P.profile = P.profile || loadProfile() || cleanProfile({ name: "Testspieler", frame: "glow" });
+  const me = { qi: 0, score: 0, answers: [] };
+  const reply = (m) => setTimeout(() => onMsg(m), 200);
   const ask = () => {
-    if (me.qi >= Q.fragen.length) return reply({ t: "done", score: me.score, correct: me.correct, total: Q.fragen.length, rank: Math.max(1, 5 - me.correct), of: 8 });
-    const q = Q.fragen[me.qi];
-    reply({ t: "question", qi: me.qi, total: Q.fragen.length, text: q.frage, answers: q.antworten, score: me.score });
+    if (me.qi >= F.length) {
+      const parts = []; F.forEach((f, i) => { let x = parts[f.ti]; if (!x) x = parts[f.ti] = { thema: f.thema, correct: 0, total: 0 }; x.total++; if (me.answers[i]) x.correct++; });
+      const correct = me.answers.filter(Boolean).length;
+      return reply({ t: "done", score: me.score, correct, total: F.length, parts, rank: Math.max(1, 6 - correct), of: 8 });
+    }
+    const f = F[me.qi];
+    reply({ t: "question", qi: me.qi, total: F.length, text: f.frage, answers: f.antworten, score: me.score, thema: f.thema, ti: f.ti, tCount: f.tCount, tqi: f.tqi, tTotal: f.tTotal, lz: f.lernzettel });
   };
   P.conn = { send(m) {
-    if (m.t === "answer" && m.qi === me.qi) {
-      const q = Q.fragen[me.qi], ok = m.choice === q.richtig;
-      if (ok) { me.score += 100; me.correct++; }
-      reply({ t: "result", qi: me.qi, ok, gained: ok ? 100 : 0, right: q.richtig, rightText: q.antworten[q.richtig], score: me.score, rank: Math.max(1, 5 - me.correct), of: 8 });
-    } else if (m.t === "next") { me.qi++; ask(); }
+    if (m.t === "answer" && m.qi === me.qi && me.answers[me.qi] === undefined) {
+      const f = F[me.qi], ok = m.choice === f.richtig;
+      me.answers[me.qi] = ok;
+      if (ok) me.score += POINTS;
+      reply({ t: "result", qi: me.qi, ok, choice: m.choice, gained: ok ? POINTS : 0, right: f.richtig, rightText: f.antworten[f.richtig], score: me.score, rank: Math.max(1, 6 - me.answers.filter(Boolean).length), of: 8 });
+    } else if (m.t === "next" && me.answers[me.qi] !== undefined) { me.qi++; ask(); }
   } };
   app.innerHTML = "";
   ask();

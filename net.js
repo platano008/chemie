@@ -101,3 +101,13 @@ const ANSWER_TAGS = [
   { sym: "N", cls: "a2" },
   { sym: "O", cls: "a3" }
 ];
+
+// Quiz mit Themen in eine flache Fragenliste umwandeln.
+function flattenQuiz(q) {
+  const themen = q.themen || [{ thema: q.thema || "Quiz", lernzettel: "lernzettel.html", fragen: q.fragen }];
+  const out = [];
+  themen.forEach((t, ti) => t.fragen.forEach((f, fi) => out.push(Object.assign({}, f, {
+    thema: t.thema, lernzettel: t.lernzettel || "lernzettel.html", ti, tCount: themen.length, tqi: fi, tTotal: t.fragen.length
+  }))));
+  return out;
+}

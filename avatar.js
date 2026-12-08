@@ -1,27 +1,39 @@
 // Avatare: Profil speichern, anzeigen und bearbeiten.
-const AV_COLORS = ["#29201b", "#3a3230", "#836763", "#a8817c", "#c29d9a", "#eeb6b7", "#f6d3d3", "#475469", "#55647c", "#7d8ca5"];
-const AV_LIGHT = new Set(["#c29d9a", "#eeb6b7", "#f6d3d3"]);
+// Statt Farben wählt man einen Rahmen (Glow, Gold, Kette …).
+const AV_FRAMES = [
+  { id: "glow", label: "Glow", color: "#eeb6b7" },
+  { id: "neon", label: "Neon", color: "#7d8ca5" },
+  { id: "gold", label: "Gold poliert", color: "#d4a94a" },
+  { id: "silber", label: "Silber poliert", color: "#b9bec8" },
+  { id: "kette", label: "Kette", color: "#3a3230" },
+  { id: "regenbogen", label: "Regenbogen", color: "linear-gradient(180deg,#f7a1b5,#f9d48a,#b6e38c,#8fd3f4,#b39cf2)" },
+  { id: "atom", label: "Atom", color: "#55647c" },
+  { id: "schlicht", label: "Schlicht", color: "#836763" }
+];
+const AV_FRAME_IDS = AV_FRAMES.map((f) => f.id);
+const AV_COLORS = AV_FRAMES.map((f) => f.color); // (für ältere Stellen)
 const AV_KEY = "chemiequiz-profil";
 
+function frameOf(id) { return AV_FRAMES.find((f) => f.id === id) || AV_FRAMES[AV_FRAMES.length - 1]; }
 function loadProfile() {
-  try { const p = JSON.parse(localStorage.getItem(AV_KEY) || "null"); return p && p.name ? p : null; } catch (e) { return null; }
+  try { const p = JSON.parse(localStorage.getItem(AV_KEY) || "null"); return p && p.name ? cleanProfile(p) : null; } catch (e) { return null; }
 }
 function saveProfile(p) {
   try { localStorage.setItem(AV_KEY, JSON.stringify(p)); } catch (e) {}
 }
 function cleanProfile(p) {
   const name = String((p && p.name) || "").trim().slice(0, 20);
-  const color = AV_COLORS.includes(p && p.color) ? p.color : AV_COLORS[2];
+  const frame = AV_FRAME_IDS.includes(p && p.frame) ? p.frame : "schlicht";
   const photo = p && typeof p.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo) && p.photo.length < 90000 ? p.photo : null;
-  return { name, color, photo };
+  return { name, frame, color: frameOf(frame).color, photo };
 }
 function initials(name) {
   return (String(name || "").trim().split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase()) || "?";
 }
 function avatarHTML(p, size) {
-  const c = cleanProfile(p);
+  const c = cleanProfile(p || {});
   const inner = c.photo ? `<img src="${c.photo}" alt="">` : esc(initials(c.name));
-  return `<span class="av${AV_LIGHT.has(c.color) ? " light" : ""}" style="--avc:${c.color};--avs:${size || "2.4em"}">${inner}</span>`;
+  return `<span class="av f-${c.frame}" style="--avs:${size || "2.4em"}"><span class="in">${inner}</span></span>`;
 }
 
 // Foto verkleinern und quadratisch zuschneiden
@@ -42,9 +54,9 @@ function photoToDataUrl(file) {
   });
 }
 
-// Editor: el = Container, opts = { title, button, error, onDone(profile), onBack }
+// Editor: el = Container, opts = { title, button, error, onDone(profile), onBack, backLabel, kicker }
 function avatarEditor(el, opts) {
-  let p = Object.assign({ name: "", color: AV_COLORS[2], photo: null }, loadProfile() || {});
+  let p = Object.assign({ name: "", frame: "glow", photo: null }, loadProfile() || {});
   el.innerHTML = `
     <div class="aved">
       <div class="aved-top">
@@ -53,8 +65,9 @@ function avatarEditor(el, opts) {
       </div>
       <label class="lbl" for="avName">Name</label>
       <input class="field" id="avName" maxlength="20" placeholder="z. B. Radikal Rudi" value="${esc(p.name)}" autocomplete="off">
-      <label class="lbl">Farbe</label>
-      <div class="swatches">${AV_COLORS.map((c) => `<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join("")}</div>
+      <label class="lbl">Rahmen</label>
+      <div class="frames">${AV_FRAMES.map((f) => `<button type="button" class="fr" data-f="${f.id}" aria-label="${esc(f.label)}">
+        <span class="av f-${f.id}" style="--avs:2.6rem"><span class="in"></span></span><small>${esc(f.label)}</small></button>`).join("")}</div>
       <label class="lbl">Foto</label>
       <div class="photo-row">
         <label class="btn ghost small" for="avFile">Foto wählen</label>
@@ -69,11 +82,14 @@ function avatarEditor(el, opts) {
   const prev = el.querySelector("#avPrev"), name = el.querySelector("#avName"), err = el.querySelector("#avErr");
   const paint = () => {
     prev.innerHTML = avatarHTML(p, "5.5rem");
-    el.querySelectorAll(".sw").forEach((b) => b.classList.toggle("on", b.dataset.c === p.color));
+    el.querySelectorAll(".fr").forEach((b) => {
+      b.classList.toggle("on", b.dataset.f === p.frame);
+      b.querySelector(".in").innerHTML = p.photo ? `<img src="${p.photo}" alt="">` : esc(initials(p.name));
+    });
     el.querySelector("#avDel").disabled = !p.photo;
   };
   name.addEventListener("input", () => { p.name = name.value; paint(); });
-  el.querySelectorAll(".sw").forEach((b) => (b.onclick = () => { p.color = b.dataset.c; paint(); }));
+  el.querySelectorAll(".fr").forEach((b) => (b.onclick = () => { p.frame = b.dataset.f; paint(); }));
   el.querySelector("#avFile").onchange = async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;

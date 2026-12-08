@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796747142">
+<link rel="stylesheet" href="../style.css?v=1796747870">
 <style>
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
@@ -76,10 +76,10 @@
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796747142"></script>
-<script src="../avatar.js?v=1796747142"></script>
-<script src="../ascii.js?v=1796747142"></script>
-<script src="fragen.enc.js?v=1796747142"></script>
+<script src="../net.js?v=1796747870"></script>
+<script src="../avatar.js?v=1796747870"></script>
+<script src="../ascii.js?v=1796747870"></script>
+<script src="fragen.enc.js?v=1796747870"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -146,7 +146,8 @@ function renderBoard() {
     S.colsEl = document.getElementById("cols");
   }
   const done = ps.filter((p) => p.done).length;
-  document.getElementById("sub").textContent = `${ps.length} Spieler · ${done} fertig · ${N} Fragen`;
+  const topics = [...new Set(QZ.fragen.map((f) => f.thema))].join(" → ");
+  document.getElementById("sub").textContent = `${ps.length} Spieler · ${done} fertig · ${topics} (${N} Fragen)`;
   document.getElementById("empty").innerHTML = ps.length ? "" : "Noch niemand da.<br>Zeig den QR-Code, damit alle beitreten können.";
   document.getElementById("empty").style.display = ps.length ? "none" : "";
   const chart = document.getElementById("chart");
@@ -172,13 +173,14 @@ function renderBoard() {
     el.style.setProperty("--cw", cw + "px");
     el.classList.toggle("off", !p.online);
     el.querySelector(".crown").classList.toggle("hide", p !== leader);
-    const avKey = p.color + (p.photo ? p.photo.length : 0) + p.name + Math.round(cw);
+    const avKey = p.frame + (p.photo ? p.photo.length : 0) + p.name + Math.round(cw);
     if (el.dataset.av !== avKey) { el.querySelector(".avwrap").innerHTML = avatarHTML(p, cw * 0.56 + "px"); el.dataset.av = avKey; }
     el.querySelector(".pts").textContent = p.score;
     const bar = el.querySelector(".bar");
     bar.style.background = p.color;
     el.querySelector(".nm").textContent = p.name;
-    el.querySelector(".st").textContent = p.done ? `✓ ${p.correct}/${N} richtig` : `Frage ${Math.min(p.qi + 1, N)}/${N}`;
+    const cur = QZ.fragen[Math.min(p.qi, N - 1)];
+    el.querySelector(".st").textContent = p.done ? `✓ ${p.correct}/${N} richtig` : `${cur.thema} ${cur.tqi + 1}/${cur.tTotal}`;
     requestAnimationFrame(() => {
       el.style.left = i * cw + "px";
       bar.style.height = Math.max(8, (p.score / max) * maxBar) + "px";
@@ -211,8 +213,8 @@ function renderReport() {
         ${weak.length ? `<ul style="margin:.6rem 0 0;padding-left:1.2rem">${weak.map((x) => `<li style="margin:.4rem 0"><b>${esc(x.q.frage)}</b> – nur ${x.pct} % richtig${x.wrong >= 0 ? ` (oft gewählt: „${esc(x.q.antworten[x.wrong])}“)` : ""}</li>`).join("")}</ul>`
           : `<p style="margin:.6rem 0 0">${qs.some((x) => x.answered) ? "Bisher hat keine Frage unter 60 % richtig. 💪" : "Noch keine Antworten."}</p>`}
       </div>
-      <div class="card"><div class="kicker">Alle Fragen</div><div class="tw"><table><tr><th>#</th><th>Frage</th><th>Richtig</th><th></th><th>Antworten</th></tr>
-        ${qs.map((x) => `<tr><td>${x.i + 1}</td><td>${esc(x.q.frage)}</td>
+      <div class="card"><div class="kicker">Alle Fragen</div><div class="tw"><table><tr><th>#</th><th>Thema</th><th>Frage</th><th>Richtig</th><th></th><th>Antworten</th></tr>
+        ${qs.map((x) => `<tr><td>${x.i + 1}</td><td class="mono" style="white-space:nowrap">${esc(x.q.thema)}</td><td>${esc(x.q.frage)}</td>
           <td><div class="meter"><i style="width:${x.pct || 0}%;background:${color(x.pct || 0)}"></i></div></td>
           <td>${x.pct === null ? "–" : `<span class="flag ${x.pct < 60 ? "rep" : "okk"}">${x.pct} %</span>`}</td><td class="mono">${x.answered}</td></tr>`).join("")}</table></div></div>
       <div class="card"><div class="kicker">Alle Spieler</div><div class="tw"><table><tr><th>Platz</th><th>Name</th><th>Punkte</th><th>Richtig</th><th>Falsch bei Frage</th></tr>
@@ -224,7 +226,7 @@ function renderReport() {
 }
 function downloadCsv() {
   const cell = (v) => `"${String(v).replace(/"/g, '""')}"`;
-  const head = ["Platz", "Name", "Punkte", "Richtig", ...QZ.fragen.map((_, i) => `Frage ${i + 1}`)];
+  const head = ["Platz", "Name", "Punkte", "Richtig", ...QZ.fragen.map((f, i) => `${f.thema} ${f.tqi + 1}`)];
   const rows = ranked().map((p, i) => [i + 1, p.name, p.score, `${p.correct}/${N}`, ...QZ.fragen.map((_, k) => (p.answers[k] ? (p.answers[k].ok ? "richtig" : "falsch") : "–"))]);
   const st = ["", "Anteil richtig", "", "", ...questionStats().map((x) => (x.pct === null ? "–" : x.pct + " %"))];
   const csv = "﻿" + [head, ...rows, st].map((r) => r.map(cell).join(";")).join("\n");
@@ -241,13 +243,19 @@ function refresh() {
 // ---------- Spiel-Logik (jeder Spieler in seinem Tempo) ----------
 function questionMsg(p) {
   const q = QZ.fragen[p.qi];
-  return { t: "question", qi: p.qi, total: N, text: q.frage, answers: q.antworten, score: p.score };
+  return { t: "question", qi: p.qi, total: N, text: q.frage, answers: q.antworten, score: p.score,
+    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, lz: q.lernzettel };
 }
 function resultMsg(p, qi) {
   const q = QZ.fragen[qi], a = p.answers[qi];
   return { t: "result", qi, ok: a.ok, choice: a.choice, gained: a.ok ? POINTS : 0, right: q.richtig, rightText: q.antworten[q.richtig], score: p.score, rank: rankOf(p), of: S.players.size };
 }
-function doneMsg(p) { return { t: "done", score: p.score, correct: p.correct, total: N, rank: rankOf(p), of: S.players.size }; }
+function parts(p) {
+  const out = [];
+  QZ.fragen.forEach((f, i) => { let x = out[f.ti]; if (!x) x = out[f.ti] = { thema: f.thema, correct: 0, total: 0 }; x.total++; if (p.answers[i] && p.answers[i].ok) x.correct++; });
+  return out;
+}
+function doneMsg(p) { return { t: "done", score: p.score, correct: p.correct, total: N, parts: parts(p), rank: rankOf(p), of: S.players.size }; }
 function sendState(p) {
   if (p.done) return p.conn.send(doneMsg(p));
   p.conn.send(questionMsg(p));
@@ -306,8 +314,9 @@ function addBots(n) {
   for (const name of BOT_NAMES) {
     if (added >= n) break;
     if (list().some((x) => x.name === name)) continue;
-    const p = { id: "bot-" + name, name, bot: true, online: true, conn: { send() {} }, color: AV_COLORS[(S.players.size * 3 + 2) % AV_COLORS.length], photo: null,
+    const p = { id: "bot-" + name, name, bot: true, online: true, conn: { send() {} }, frame: AV_FRAME_IDS[(S.players.size * 3 + 1) % AV_FRAME_IDS.length], photo: null,
       qi: 0, answers: [], score: 0, correct: 0, done: false, joined: Date.now() };
+    p.color = frameOf(p.frame).color;
     S.players.set(p.id, p);
     const skill = 0.45 + Math.random() * 0.45;
     const step = () => {
@@ -355,7 +364,7 @@ async function keyFromPassword(pw) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(d.salt), iterations: d.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
 }
-function start(quiz) { QZ = quiz; boot(); }
+function start(quiz) { QZ = quiz; QZ.fragen = flattenQuiz(quiz); boot(); }
 function renderGate(error) {
   app.innerHTML = `<main class="gate"><div class="card gatecard">
       <div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Spielleitung</div></div></div>

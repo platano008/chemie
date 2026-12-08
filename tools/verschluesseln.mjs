@@ -9,9 +9,15 @@ const pw = process.env.PASSWORT;
 if (!file || !pw) { console.error('Aufruf: PASSWORT="..." node tools/verschluesseln.mjs fragen.json'); process.exit(1); }
 
 const quiz = JSON.parse(readFileSync(file, "utf8"));
-for (const [i, q] of quiz.fragen.entries()) {
-  if (!q.frage || !Array.isArray(q.antworten) || q.antworten.length !== 4 || !(q.richtig >= 0 && q.richtig < 4))
-    throw new Error(`Frage ${i + 1} ist unvollständig (frage, 4 antworten, richtig 0–3).`);
+const themen = quiz.themen || [{ thema: "Quiz", fragen: quiz.fragen }];
+let count = 0;
+for (const t of themen) {
+  if (!t.thema || !Array.isArray(t.fragen) || !t.fragen.length) throw new Error("Jedes Thema braucht thema und fragen.");
+  for (const [i, q] of t.fragen.entries()) {
+    if (!q.frage || !Array.isArray(q.antworten) || q.antworten.length !== 4 || !(q.richtig >= 0 && q.richtig < 4))
+      throw new Error(`${t.thema}, Frage ${i + 1} ist unvollständig (frage, 4 antworten, richtig 0–3).`);
+    count++;
+  }
 }
 const iter = 250000;
 const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -22,4 +28,4 @@ const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEnc
 const b64 = (u) => Buffer.from(u).toString("base64");
 writeFileSync(new URL("../leiten/fragen.enc.js", import.meta.url),
   `// Verschlüsselte Quizfragen – nur mit dem Passwort lesbar.\nwindow.QUIZ_ENC = ${JSON.stringify({ iter, salt: b64(salt), iv: b64(iv), ct: b64(ct) })};\n`);
-console.log(`OK: ${quiz.fragen.length} Fragen verschlüsselt -> leiten/fragen.enc.js`);
+console.log(`OK: ${themen.length} Themen, ${count} Fragen verschlüsselt -> leiten/fragen.enc.js`);
