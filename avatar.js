@@ -25,8 +25,10 @@ function cleanProfile(p) {
   const name = String((p && p.name) || "").trim().slice(0, 20);
   const frame = AV_FRAME_IDS.includes(p && p.frame) ? p.frame : "schlicht";
   const photo = p && typeof p.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo) && p.photo.length < 90000 ? p.photo : null;
-  const pet = typeof PETS !== "undefined" && PETS.some((x) => x.id === (p && p.pet)) ? p.pet : ((p && p.pet) || "kolbi");
-  return { name, frame, color: frameOf(frame).color, photo, pet: /^[a-z]{2,12}$/.test(pet) ? pet : "kolbi" };
+  const known = typeof PETS !== "undefined" ? PETS.map((x) => x.id) : null;
+  let pet = (p && p.pet) || "hoppel";
+  if (known ? !known.includes(pet) : !/^[a-z]{2,12}$/.test(pet)) pet = "hoppel";
+  return { name, frame, color: frameOf(frame).color, photo, pet };
 }
 function initials(name) {
   return (String(name || "").trim().split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase()) || "?";
@@ -57,7 +59,7 @@ function photoToDataUrl(file) {
 
 // Editor: el = Container, opts = { title, button, error, onDone(profile), onBack, backLabel, kicker }
 function avatarEditor(el, opts) {
-  let p = Object.assign({ name: "", frame: "glow", photo: null, pet: "kolbi" }, loadProfile() || {});
+  let p = Object.assign({ name: "", frame: "glow", photo: null, pet: "hoppel" }, loadProfile() || {});
   el.innerHTML = `
     <div class="aved">
       <div class="aved-top">
