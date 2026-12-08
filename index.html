@@ -2,85 +2,63 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796745581">
+<link rel="stylesheet" href="style.css?v=1796746555">
 <style>
+  html,body{height:100%;overflow:hidden}
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
-  main{min-height:100dvh;max-width:1700px;margin:0 auto;padding:1.25rem;display:grid;gap:1.1rem;
-    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:1fr auto}
-  .poster{background:var(--grad);color:#fff;border-radius:2rem;padding:1.75rem;display:flex;flex-direction:column;
-    min-height:0;overflow:hidden}
-  .poster .brand .logo{background:transparent;width:auto;height:auto}
-  .poster .brand .logo svg{width:2rem;height:2rem}
-  .poster .brand .name{font-size:1.4rem;color:var(--c2)}
-  .art{flex:1;min-height:14rem;container-type:size;display:grid;place-items:center;margin:1rem 0}
-  .art pre{font-size:min(calc(100cqw / 32), calc(100cqh / 31));color:var(--c2)}
-  .poem{font:400 .8rem/1.8 var(--mono);color:var(--c1);opacity:.9}
-  .side{display:grid;gap:1.1rem;grid-template-rows:1.7fr 1fr}
-  .panel{border-radius:2rem;padding:1.75rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem}
-  .panel h2{font:400 3.2rem/.92 var(--display);text-transform:uppercase;margin:.4rem 0 0;letter-spacing:-.01em}
+  .split{height:100dvh;display:grid;grid-template-columns:47fr 53fr}
+  .art{position:relative;overflow:hidden;background:var(--grad)}
+  .art pre{position:absolute;inset:0;margin:0;font:500 clamp(9px,1.1vmin,15px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
+  .side{display:grid;grid-template-rows:1fr 1fr;gap:clamp(.9rem,3.5vh,2.4rem);padding:clamp(1rem,3.5vh,2.6rem) clamp(1rem,3.5vw,2.6rem);min-height:0}
+  .panel{border-radius:2rem;padding:clamp(1.2rem,3.2vh,2.2rem) clamp(1.2rem,2.6vw,2.2rem);display:flex;flex-direction:column;justify-content:space-between;gap:1rem;
+    min-height:0;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s}
+  .panel:active{transform:scale(.985)}
+  .panel h2{font:400 clamp(2rem,min(5.4vw,7.5vh),5rem)/.9 var(--display);text-transform:uppercase;margin:0;letter-spacing:-.01em}
   .panel p{margin:.6rem 0 0;font-size:1.05rem}
-  .panel.play{background:var(--c2)}
-  .panel.play h2{font-size:4.6rem;color:var(--c10)}
-  .panel.play .btn{font-size:1.1rem;padding:1.1rem 1.6rem}
-  .panel.avatar .row{display:flex;align-items:center;gap:1.1rem}
-  .avh{font-size:2.1rem !important}
+  .panel .go{align-self:flex-start}
+  .panel.play{background:var(--c2);color:var(--c10)}
   .panel.avatar{background:var(--card)}
-  .panel .btn{align-self:flex-start}
-  .foot{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;font:500 .75rem/1 var(--mono);
-    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.2rem .4rem}
-  /* Hochformat: iPad hochkant & Handy */
-  @media (orientation:portrait), (max-width:900px){
-    main{grid-template-columns:1fr;grid-template-rows:auto auto auto}
-    .poster{min-height:58dvh}
-    .side{grid-template-columns:1fr 1fr;grid-template-rows:auto}
-    .panel{min-height:16rem}
-    .side{grid-template-columns:1.4fr 1fr}
-    .panel.avatar .row{flex-direction:column;align-items:flex-start;gap:.8rem}
-    .avh{font-size:1.6rem !important}
+  .panel.avatar .row{display:flex;align-items:center;gap:1.2rem}
+  .panel.avatar h2{font-size:clamp(1.7rem,min(3.6vw,5.4vh),3.4rem)}
+  /* Hochformat: Animation oben, Kacheln unten */
+  @media (orientation:portrait){
+    .split{grid-template-columns:1fr;grid-template-rows:44fr 56fr}
+    .art pre{font-size:clamp(7px,1.5vmin,13px)}
   }
-  @media (max-width:600px){
-    .side{grid-template-columns:1fr}
-    .panel{min-height:0}
-    .panel h2{font-size:2.6rem}
-    .panel.play h2{font-size:3.2rem}
-    .panel.avatar .row{flex-direction:row;align-items:center}
-    .poster{min-height:64dvh}
+  @media (orientation:portrait) and (min-width:700px){
+    .side{grid-template-rows:1fr;grid-template-columns:1fr 1fr}
+    .panel.avatar .row{flex-direction:column;align-items:flex-start;gap:.8rem}
+    .panel.avatar h2{font-size:clamp(1.5rem,4.4vw,2.6rem)}
   }
 </style>
 </head>
 <body>
-<main>
-  <section class="poster">
-    <div class="brand"><div class="logo" id="lg"></div><div class="name">Chemie Quiz</div></div>
-    <div class="art"><pre class="ascii" id="art"></pre></div>
-    <div class="poem">Elektronen wandern, Bindungen gehn.<br>Ein Puls im Ring, kaum zu sehn.<br>Wer schnell reagiert, bleibt nicht stehn –<br>nur Ladung, die sich neu verteilt.</div>
-  </section>
-
+<div class="split">
+  <div class="art"><pre id="art" aria-hidden="true"></pre></div>
   <div class="side">
-    <section class="panel play">
-      <div><h2>Mitspielen</h2>
-        <p>Code vom Beamer eingeben und los.</p></div>
-      <a class="btn" href="play.html">Mitspielen →</a>
-    </section>
-    <section class="panel avatar">
-      <div class="row"><span id="myav"></span><div><h2 class="avh">Avatar bearbeiten</h2>
-        <p class="muted" id="avtxt">Foto, Name und Farbe festlegen.</p></div></div>
-      <a class="btn ghost" href="play.html?avatar">Avatar bearbeiten →</a>
-    </section>
+    <a class="panel play" href="play.html">
+      <div><h2>Mitspielen</h2><p>Direkt ins Quiz – mit Lernzettel.</p></div>
+      <span class="btn go">Los geht's →</span>
+    </a>
+    <a class="panel avatar" href="play.html?avatar">
+      <div class="row"><span id="myav"></span><div><h2>Avatar bearbeiten</h2><p class="muted" id="avtxt">Foto, Name und Farbe.</p></div></div>
+      <span class="btn ghost go">Bearbeiten →</span>
+    </a>
   </div>
-
-  <div class="foot"><span>Chemie Quiz</span><a href="lernen.html">Zur Lernseite</a></div>
-</main>
-<script src="net.js?v=1796745581"></script>
-<script src="avatar.js?v=1796745581"></script>
-<script src="ascii.js?v=1796745581"></script>
+</div>
+<script src="net.js?v=1796746555"></script>
+<script src="avatar.js?v=1796746555"></script>
+<script src="ascii.js?v=1796746555"></script>
 <script>
-  document.getElementById("lg").innerHTML = LOGO_SVG;
-  asciiArt(document.getElementById("art"), { cols: 52, rows: 30 });
+  // Raum-Schlüssel aus dem QR-Code merken
+  const raum = new URLSearchParams(location.search).get("raum");
+  if (raum && /^[a-f0-9]{6,32}$/.test(raum)) { try { localStorage.setItem("chemiequiz-raum", raum); } catch (e) {} history.replaceState(null, "", location.pathname + (location.search.includes("local") ? "?local=1" : "")); }
+  if (LOCAL_MODE) document.querySelectorAll("a.panel").forEach((a) => { const u = new URL(a.href); u.searchParams.set("local", "1"); a.href = u.href; });
+  moleculeArt(document.getElementById("art"), { scale: 0.92 });
   const me = loadProfile();
-  document.getElementById("myav").innerHTML = avatarHTML(me || { name: "?", color: AV_COLORS[2] }, "4.2rem");
+  document.getElementById("myav").innerHTML = avatarHTML(me || { name: "?", color: AV_COLORS[8] }, "clamp(3.2rem,9vh,5.5rem)");
   if (me) document.getElementById("avtxt").textContent = "Du spielst als " + me.name + ".";
 </script>
 </body>

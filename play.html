@@ -2,252 +2,300 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796745581">
+<link rel="stylesheet" href="style.css?v=1796746555">
 <style>
-  /* Skaliert vom Handy bis zum iPad */
-  html{font-size:clamp(15px,min(4.3vw,2.6vh),26px)}
-  body{min-height:100dvh}
-  #app{min-height:100dvh;display:flex;flex-direction:column}
-  .ans{min-width:0;overflow-wrap:break-word;hyphens:auto}
-  .center{flex:1;display:grid;place-items:center;padding:1.2rem 1rem;text-align:center}
-  .box{width:100%;max-width:26rem}
-  .hero{background:var(--grad);color:#fff;border-radius:1.75rem;padding:1.25rem;text-align:left;overflow:hidden;margin-bottom:.75rem}
-  .hero .brand .logo{background:transparent;width:auto;height:auto}
-  .heroart{height:clamp(6rem,18vh,13rem);container-type:size;display:grid;place-items:center;margin-top:.6rem}
-  .heroart pre{font-size:min(calc(100cqw / 29.5), calc(100cqh / 19));color:var(--c2)}
-  .coderow{display:flex;gap:.6rem}
-  .coderow .field{flex:1;min-width:0}
-  .testbtn{flex:none;border:0;border-radius:1rem;padding:0 1rem;font:700 .85rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
-    background:var(--c1);color:var(--ink)}
-  .testbtn:active{transform:scale(.96)}
-  .top{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;font:700 .85rem/1 var(--mono);
-    letter-spacing:.05em;text-transform:uppercase}
-  .timer{min-width:2.6em;text-align:center;background:var(--lime);color:var(--ink);border-radius:.6rem;padding:.35rem .6rem;font-size:1rem}
-  .qtext{padding:.25rem 1.1rem .5rem;font-size:1.25rem;font-weight:700;text-align:center;letter-spacing:-.01em}
-  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.6rem;padding:.6rem .75rem .75rem}
-  .ans{border:0;border-radius:1.5rem;font-weight:700;font-size:1.1rem;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:.75rem;padding:.9rem;min-height:7rem;transition:transform .08s}
-  .ans .tag{font-size:1.6rem}
-  .ans:active{transform:scale(.96)}
-  .big{font-size:3.5rem;line-height:1;margin-bottom:.6rem}
-  h2{font-size:1.9rem;margin:.4rem 0;letter-spacing:-.02em}
-  .score{font:700 1.5rem/1.2 var(--mono)}
-  .state{border-radius:1.75rem;padding:2.1rem 1.4rem}
-  .result-ok .state{background:var(--c2);color:var(--ink)}
-  .result-bad .state{background:var(--grad);color:#fff}
-  .result-bad .state .muted{color:rgba(255,255,255,.8)}
-  .result-bad .state b{color:#fff !important}
-  .namebar{padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;font:700 .85rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
-  .namebar .me{display:flex;align-items:center;gap:.6rem}
-  .testflag{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);background:var(--c1);color:var(--ink);font:700 .7rem/1 var(--mono);
-    letter-spacing:.08em;text-transform:uppercase;padding:.4rem .7rem;border-radius:999px;z-index:5}
-  .links{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
-  @media (orientation:landscape) and (max-height:560px){
-    .grid{grid-template-columns:repeat(4,1fr)}
-    .ans{min-height:0}
+  html,body{height:100%}
+  html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
+  body{overflow:hidden}
+  #app{height:100dvh}
+  /* ---------- Split-Layout (wie Startseite) ---------- */
+  .split{height:100dvh;display:grid;grid-template-columns:47fr 53fr}
+  .art{position:relative;overflow:hidden;background:var(--grad)}
+  .art pre{position:absolute;inset:0;margin:0;font:500 clamp(9px,1.1vmin,15px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
+  .art .over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .side{display:grid;place-items:center;padding:clamp(1rem,3.5vh,2.6rem) clamp(1rem,3.5vw,2.6rem);overflow:auto;min-height:0}
+  .side .card{width:100%;max-width:30rem;border-radius:2rem;padding:clamp(1.3rem,3vh,2.2rem)}
+  .side h2{font:400 clamp(1.9rem,min(4.2vw,6vh),3.4rem)/.92 var(--display);text-transform:uppercase;margin:.4rem 0 .8rem}
+  .who{display:flex;align-items:center;gap:1rem;margin:1rem 0 1.2rem;font-size:1.3rem;font-weight:700}
+  .stack{display:grid;gap:.6rem;margin-top:1rem}
+  .stack .btn{width:100%}
+  @media (orientation:portrait){
+    .split{grid-template-columns:1fr;grid-template-rows:32fr 68fr}
+    .art pre{font-size:clamp(7px,1.4vmin,12px)}
+  }
+  /* ---------- Spiel-Interface ---------- */
+  .game{height:100dvh;display:grid;grid-template-rows:auto 1fr}
+  .gbar{display:flex;align-items:center;gap:.8rem;padding:.7rem clamp(.8rem,2vw,1.4rem);background:var(--grad);color:#fff}
+  .gbar .me{display:flex;align-items:center;gap:.6rem;font-weight:700;min-width:0}
+  .gbar .me span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gbar .sp{flex:1}
+  .gbar .pts{font:700 .95rem/1 var(--mono);background:var(--c2);color:var(--ink);padding:.5rem .8rem;border-radius:.7rem;white-space:nowrap}
+  .tabs{display:flex;background:rgba(255,255,255,.14);border-radius:.8rem;padding:.25rem;gap:.2rem}
+  .tabs button{border:0;background:none;color:#fff;font:700 .8rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:.55rem .8rem;border-radius:.6rem}
+  .tabs button.on{background:#fff;color:var(--ink)}
+  .gbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+  .gbody.lz-off{grid-template-columns:0 1fr}
+  .lz{min-height:0;border-right:1px solid var(--line);background:var(--card);overflow:hidden}
+  .lz iframe{width:100%;height:100%;border:0;display:block}
+  .gbody.lz-off .lz{border:0}
+  .qa{min-height:0;overflow:auto;display:flex;flex-direction:column;padding:clamp(1rem,3vh,2rem) clamp(1rem,3vw,2.2rem);gap:1rem}
+  .prog{height:.55rem;border-radius:1rem;background:var(--line);overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--c7);border-radius:1rem;transition:width .4s}
+  .qnum{font:500 .85rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .qtext{font-size:clamp(1.35rem,min(2.6vw,3.8vh),2.3rem);font-weight:700;line-height:1.2;letter-spacing:-.015em;margin:0}
+  .answers{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(5.5rem,1fr);gap:.7rem}
+  .ans{border:0;border-radius:1.4rem;font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:.8rem;padding:1rem 1.1rem;text-align:left;
+    min-width:0;overflow-wrap:break-word;hyphens:auto;transition:transform .08s,opacity .2s}
+  .ans .tag{font-size:1.4rem}
+  .ans:active:not(:disabled){transform:scale(.97)}
+  .ans:disabled{cursor:default}
+  .ans.dim{opacity:.3}
+  .ans.right{outline:.25rem solid var(--c7);outline-offset:.2rem;opacity:1}
+  .ans.wrong{outline:.25rem solid var(--bad);outline-offset:.2rem;opacity:1}
+  .ans .mark{margin-left:auto;font-size:1.4rem}
+  .fb{display:flex;align-items:center;gap:1rem;border-radius:1.4rem;padding:1rem 1.2rem}
+  .fb.ok{background:var(--c2)}
+  .fb.no{background:var(--c10);color:#fff}
+  .fb .t{flex:1;font-weight:700}
+  .fb .t small{display:block;font-weight:500;opacity:.8}
+  .fb .btn{flex:none}
+  .fb.no .btn{background:var(--c2);color:var(--ink)}
+  .donebox{margin:auto;text-align:center;max-width:28rem}
+  .donebox h2{font:400 clamp(2.2rem,5vh,3.6rem)/.92 var(--display);text-transform:uppercase;margin:1rem 0 .5rem}
+  .donebox .big{font:700 2rem/1.2 var(--mono)}
+  .toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:.8rem;
+    font:600 .85rem/1.3 var(--mono);z-index:9}
+  .testflag{background:var(--c2);color:var(--ink);font:700 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.35rem .6rem;border-radius:999px}
+  /* Schmal (Handy, iPad hochkant): Lernzettel als Tab */
+  @media (max-width:960px){
+    .gbody,.gbody.lz-off{grid-template-columns:1fr}
+    .gbody.show-q .lz{display:none}
+    .gbody.show-lz .qa{display:none}
+    .lz{border:0}
+  }
+  @media (min-width:961px){ .tabs .only-narrow{display:none} }
+  @media (max-width:520px){
+    .answers{grid-template-columns:1fr;grid-auto-rows:minmax(3.6rem,1fr)}
+    .gbar .me span:last-child{display:none}
   }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="net.js?v=1796745581"></script>
-<script src="avatar.js?v=1796745581"></script>
-<script src="ascii.js?v=1796745581"></script>
-<script src="testfragen.js?v=1796745581"></script>
+<script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
+<script src="net.js?v=1796746555"></script>
+<script src="avatar.js?v=1796746555"></script>
+<script src="ascii.js?v=1796746555"></script>
+<script src="testfragen.js?v=1796746555"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
-const P = { code: params.get("code") || "", conn: null, profile: loadProfile(), score: 0, answered: false, timerId: null, test: false, joined: false };
+if (params.get("raum") && /^[a-f0-9]{6,32}$/.test(params.get("raum"))) { try { localStorage.setItem("chemiequiz-raum", params.get("raum")); } catch (e) {} }
+const RAUM = (() => { try { return localStorage.getItem("chemiequiz-raum"); } catch (e) { return null; } })();
+const MY_ID = (() => {
+  try { let id = localStorage.getItem("chemiequiz-id"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("chemiequiz-id", id); } return id; }
+  catch (e) { return Math.random().toString(36).slice(2, 12); }
+})();
+const P = { conn: null, profile: loadProfile(), test: false, q: null, score: 0, total: 0, view: "q", lzOff: false, retry: null };
+const home = () => "index.html" + (LOCAL_MODE ? "?local=1" : "");
 
-function show(html, cls) {
-  clearInterval(P.timerId);
-  app.className = cls || "";
-  app.innerHTML = (P.test ? `<div class="testflag">Testmodus</div>` : "") + html;
-}
-function bottom() {
-  const p = P.profile || { name: "?" };
-  return `<div class="namebar"><span class="me">${avatarHTML(p, "1.8rem")}${esc(p.name)}</span><span>${P.score} Punkte</span></div>`;
+// ---------- Split-Bildschirme ----------
+function split(cardHtml, overHtml) {
+  app.innerHTML = `<div class="split"><div class="art"><pre id="art" aria-hidden="true"></pre>${overHtml ? `<div class="over">${overHtml}</div>` : ""}</div>
+    <div class="side"><div class="card">${cardHtml}</div></div></div>`;
+  moleculeArt(document.getElementById("art"), { scale: overHtml ? 0.98 : 0.9 });
 }
 
-// ---------- 1. Code eingeben ----------
-function renderCode(error) {
-  P.test = false; P.run = null;
-  show(`<div class="center"><div class="box">
-    <div class="hero"><div class="brand"><div class="logo">${LOGO_SVG}</div><div><div class="name" style="color:var(--c2)">Chemie Quiz</div>
-      <div class="sub" style="color:rgba(255,255,255,.75)">Mitspielen</div></div></div>
-      <div class="heroart"><pre class="ascii" id="art"></pre></div></div>
-    <div class="card" style="text-align:left">
-      <label class="lbl" for="code">Spiel-Code</label>
-      <div class="coderow">
-        <button class="testbtn" id="test" title="Spiel ohne Code ausprobieren">Test</button>
-        <input class="field" id="code" inputmode="numeric" maxlength="7" placeholder="123 456" value="${esc(P.code)}" autocomplete="off">
-      </div>
-      ${error ? `<div class="err">${esc(error)}</div>` : ""}
-      <button class="btn" id="go" style="width:100%;margin-top:1.1rem">Weiter →</button>
-    </div>
-    <div class="links"><a class="muted mono" href="index.html" style="font-size:.8rem">← Startseite</a></div></div></div>`);
-  asciiArt(document.getElementById("art"), { cols: 48, rows: 18 });
-  const go = () => {
-    const code = document.getElementById("code").value.replace(/\D/g, "");
-    if (code.length !== 6) return renderCode("Der Code hat 6 Ziffern. Er steht groß am Beamer.");
-    P.code = code; connect(false);
-  };
-  document.getElementById("go").onclick = go;
-  document.getElementById("code").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+function renderNoRoom() {
+  split(`<div class="kicker">Mitspielen</div><h2>Scanne den QR-Code</h2>
+    <p class="muted">Das Quiz startest du über den QR-Code an der Tafel. Danach kommst du direkt hier rein.</p>
+    <div class="stack"><button class="btn lime" id="test">Erstmal testen</button><a class="btn ghost" href="${home()}">Zur Startseite</a></div>`);
   document.getElementById("test").onclick = startTest;
 }
 
-function waiting(title, text, emoji) {
-  show(`<div class="center"><div class="box pop"><div class="big">${emoji || "⏳"}</div><h2>${esc(title)}</h2>
-    <p class="muted">${esc(text || "")}</p></div></div>${P.joined ? bottom() : ""}`);
+function renderConfirm() {
+  if (!P.profile) return renderEditor(true);
+  split(`<div class="kicker">Bereit?</div><h2>Mit diesem Avatar losspielen?</h2>
+    <div class="who">${avatarHTML(P.profile, "4rem")}<span>${esc(P.profile.name)}</span></div>
+    <div class="stack"><button class="btn" id="go">Weiter →</button><button class="btn ghost" id="edit">Avatar ändern</button>
+    <button class="btn ghost small" id="test" style="justify-self:start">Testmodus</button></div>`);
+  document.getElementById("go").onclick = () => (RAUM ? connect() : renderNoRoom());
+  document.getElementById("edit").onclick = () => renderEditor(true);
+  document.getElementById("test").onclick = startTest;
 }
 
-// ---------- 2. Verbinden (prüft, ob der Code stimmt) ----------
-function connect(autoJoin) {
-  waiting("Verbinde …", "Einen Moment, ich suche das Spiel.", "🔌");
-  joinHost(P.code, {
+function renderEditor(thenPlay, error) {
+  split(`<div id="ed"></div>`);
+  avatarEditor(document.getElementById("ed"), {
+    title: thenPlay ? "Wer spielt mit?" : "Avatar bearbeiten",
+    button: thenPlay ? "Weiter →" : "Speichern",
+    backLabel: thenPlay ? null : "Zur Startseite",
+    error,
+    onDone(p) { P.profile = p; if (thenPlay) { if (P.conn && !P.test) sendJoin(); else renderConfirm(); } else location.href = home(); },
+    onBack: thenPlay ? null : () => (location.href = home())
+  });
+}
+
+function renderMsg(title, text, btn) {
+  split(`<div class="kicker">Chemie Quiz</div><h2>${esc(title)}</h2><p class="muted">${esc(text || "")}</p>
+    ${btn ? `<div class="stack"><button class="btn" id="mb">${esc(btn.label)}</button><a class="btn ghost" href="${home()}">Zur Startseite</a></div>` : ""}`);
+  if (btn) document.getElementById("mb").onclick = btn.onClick;
+}
+
+// ---------- Verbindung ----------
+function connect() {
+  renderMsg("Verbinde …", "Einen Moment, du kommst gleich ins Quiz.");
+  joinHost(RAUM, {
     open(c) {
       P.conn = c;
       c.on("data", onMsg);
-      c.on("close", () => { if (!P.test) renderLost(); });
-      try { sessionStorage.setItem("chemiequiz-code", P.code); } catch (e) {}
-      if (autoJoin && P.profile) sendJoin(); else renderAvatar();
+      c.on("close", lost);
+      sendJoin();
     },
     error(e) {
+      if (P.q) return lost();
       const t = e && e.type;
-      if (t === "peer-unavailable") renderCode("Zu diesem Code läuft gerade kein Quiz. Prüf den Code am Beamer.");
-      else if (t === "no-peerjs") renderCode("Die Verbindung konnte nicht geladen werden. Hast du Internet?");
-      else renderCode("Keine Verbindung möglich. Probier es nochmal – oder wechsle zwischen WLAN und mobilen Daten.");
+      renderMsg(t === "peer-unavailable" ? "Quiz ist gerade nicht offen" : "Keine Verbindung",
+        t === "peer-unavailable" ? "Die Spielleitung hat das Quiz noch nicht geöffnet. Probier es gleich nochmal."
+          : t === "no-peerjs" ? "Die Verbindung konnte nicht geladen werden. Hast du Internet?" : "Probier es nochmal – oder wechsle zwischen WLAN und mobilen Daten.",
+        { label: "Nochmal versuchen", onClick: connect });
     }
   });
 }
-
-// ---------- 3. Avatar ----------
-function renderAvatar(error) {
-  show(`<div class="center"><div class="box"><div class="card" id="ed"></div></div></div>`);
-  avatarEditor(document.getElementById("ed"), {
-    kicker: "Code " + P.code.slice(0, 3) + " " + P.code.slice(3) + " ✓",
-    title: "Wer spielt mit?",
-    button: "Beitreten →",
-    error,
-    onDone(p) { P.profile = p; sendJoin(); }
-  });
+function sendJoin() { P.conn.send({ t: "join", id: MY_ID, name: P.profile.name, color: P.profile.color, photo: P.profile.photo }); }
+function lost() {
+  if (P.test) return;
+  toast("Verbindung weg – verbinde neu …");
+  clearTimeout(P.retry);
+  P.retry = setTimeout(() => joinHost(RAUM, {
+    open(c) { P.conn = c; c.on("data", onMsg); c.on("close", lost); sendJoin(); toast(""); },
+    error() { lost(); }
+  }), 2500);
 }
-function sendJoin() {
-  waiting("Gleich bist du drin …", "", "🧪");
-  P.conn.send({ t: "join", name: P.profile.name, color: P.profile.color, photo: P.profile.photo });
-}
-
-function renderLost() {
-  show(`<div class="center"><div class="box"><div class="big">📡</div><h2>Verbindung weg</h2>
-    <p class="muted">Keine Sorge, deine Punkte bleiben gespeichert.</p>
-    <button class="btn" id="re" style="margin-top:1rem">Neu verbinden</button></div></div>`);
-  document.getElementById("re").onclick = () => connect(true);
+function toast(text) {
+  let t = document.querySelector(".toast");
+  if (!text) { if (t) t.remove(); return; }
+  if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = text;
 }
 
-// ---------- Nachrichten vom Beamer ----------
+// ---------- Nachrichten ----------
 function onMsg(m) {
   if (!m || !m.t) return;
-  if (m.t === "error") return renderAvatar(m.msg);
-  if (m.t === "joined") { P.joined = true; P.score = m.score || 0; return; }
-  if (m.t === "wait") return waiting(m.title, m.text, m.emoji);
-  if (m.t === "question") return renderQuestion(m);
-  if (m.t === "result") return renderResult(m);
-  if (m.t === "end") return renderEnd(m);
+  if (m.t === "error") return renderEditor(true, m.msg);
+  if (m.t === "question") { P.total = m.total; P.score = m.score; P.q = m; return renderGame(); }
+  if (m.t === "result") return showResult(m);
+  if (m.t === "done") { P.score = m.score; P.done = m; return renderGame(); }
+  if (m.t === "rank" && P.done) { P.done.rank = m.rank; P.done.of = m.of; const el = document.getElementById("rank"); if (el) el.textContent = `Platz ${m.rank} von ${m.of}`; }
 }
 
-function renderQuestion(m) {
-  P.answered = false;
-  const end = Date.now() + m.left * 1000;
-  show(`<div class="top"><span>Frage ${m.qi + 1} / ${m.total}</span><span class="timer" id="tm">${Math.ceil(m.left)}</span></div>
-    <div class="qtext">${esc(m.text)}</div>
-    <div class="grid">${m.answers.map((a, i) => `<button class="ans ${ANSWER_TAGS[i].cls}" data-i="${i}">
-      <span class="tag">${ANSWER_TAGS[i].sym}</span><span>${esc(a)}</span></button>`).join("")}</div>${bottom()}`);
-  app.querySelectorAll(".ans").forEach((b) => (b.onclick = () => {
-    if (P.answered) return;
-    P.answered = true;
-    P.conn && P.conn.send({ t: "answer", qi: m.qi, choice: +b.dataset.i });
-    waiting("Antwort gespeichert", "Mal sehen, ob du richtig liegst …", "🧪");
+// ---------- Spiel-Interface ----------
+function renderGame() {
+  const body = !P.done ? questionHtml(P.q) : doneHtml(P.done);
+  if (!document.querySelector(".game")) {
+    app.innerHTML = `<div class="game">
+      <header class="gbar">
+        <div class="tabs"><button id="tq" class="only-narrow">Fragen</button><button id="tlz">Lernzettel</button></div>
+        <div class="sp"></div>
+        ${P.test ? `<span class="testflag">Test</span>` : ""}
+        <div class="me">${avatarHTML(P.profile, "2rem")}<span>${esc(P.profile.name)}</span></div>
+        <span class="pts" id="pts"></span>
+      </header>
+      <div class="gbody" id="gbody"><aside class="lz"><iframe src="lernzettel.html?v=1796746555" title="Lernzettel"></iframe></aside><main class="qa" id="qa"></main></div>
+    </div>`;
+    document.getElementById("tq").onclick = () => setView("q");
+    document.getElementById("tlz").onclick = () => {
+      if (matchMedia("(max-width:960px)").matches) setView(P.view === "lz" ? "q" : "lz");
+      else { P.lzOff = !P.lzOff; setView(P.view); }
+    };
+    setView("q");
+  }
+  document.getElementById("pts").textContent = P.score + " Punkte";
+  document.getElementById("qa").innerHTML = body;
+  if (!P.done) bindAnswers(); else {
+    document.getElementById("back").onclick = () => (location.href = home());
+    const again = document.getElementById("again"); if (again) again.onclick = startTest;
+  }
+}
+function setView(v) {
+  P.view = v;
+  const g = document.getElementById("gbody");
+  g.className = "gbody " + (v === "lz" ? "show-lz" : "show-q") + (P.lzOff ? " lz-off" : "");
+  document.getElementById("tq").classList.toggle("on", v === "q");
+  document.getElementById("tlz").classList.toggle("on", matchMedia("(max-width:960px)").matches ? v === "lz" : !P.lzOff);
+}
+function questionHtml(q) {
+  return `<div class="prog"><i style="width:${(q.qi / q.total) * 100}%"></i></div>
+    <div class="qnum">Frage ${q.qi + 1} von ${q.total}</div>
+    <h1 class="qtext">${esc(q.text)}</h1>
+    <div class="answers">${q.answers.map((a, i) => `<button class="ans ${ANSWER_TAGS[i].cls}" data-i="${i}"><span class="tag">${ANSWER_TAGS[i].sym}</span><span>${esc(a)}</span><span class="mark"></span></button>`).join("")}</div>
+    <div id="fb"></div>`;
+}
+function bindAnswers() {
+  document.querySelectorAll(".ans").forEach((b) => (b.onclick = () => {
+    if (P.q.answered) return;
+    P.q.answered = true; P.q.choice = +b.dataset.i;
+    document.querySelectorAll(".ans").forEach((x) => (x.disabled = true));
+    b.querySelector(".mark").textContent = "…";
+    P.conn.send({ t: "answer", qi: P.q.qi, choice: P.q.choice });
   }));
-  P.timerId = setInterval(() => {
-    const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    const el = document.getElementById("tm"); if (el) el.textContent = s;
-    if (s <= 0) { clearInterval(P.timerId); if (!P.answered) waiting("Zeit ist um!", "Diesmal warst du zu langsam.", "⌛"); }
-  }, 200);
 }
-
-function renderResult(m) {
+function showResult(m) {
   P.score = m.score;
-  const ok = m.correct;
-  show(`<div class="center"><div class="box pop state"><div class="big">${ok ? "✅" : (m.answered ? "❌" : "⌛")}</div>
-    <h2>${ok ? "Richtig!" : (m.answered ? "Leider falsch" : "Keine Antwort")}</h2>
-    ${ok ? `<div class="score">+${m.gained} Punkte</div>` : `<p class="muted">Richtig war: <b>${esc(m.rightText)}</b></p>`}
-    <p class="muted" style="margin-top:.9rem">Du bist auf Platz <b>${m.rank}</b> von ${m.of}</p>
-    </div></div>${bottom()}`, ok ? "result-ok" : "result-bad");
+  document.getElementById("pts").textContent = P.score + " Punkte";
+  document.querySelectorAll(".ans").forEach((b) => {
+    const i = +b.dataset.i;
+    b.disabled = true;
+    if (m.choice !== undefined) P.q.choice = m.choice;
+    b.querySelector(".mark").textContent = i === m.right ? "✓" : i === P.q.choice ? "✗" : "";
+    b.classList.toggle("right", i === m.right);
+    b.classList.toggle("wrong", i === P.q.choice && !m.ok);
+    b.classList.toggle("dim", i !== m.right && i !== P.q.choice);
+  });
+  const last = P.q.qi + 1 >= P.q.total;
+  document.getElementById("fb").innerHTML = `<div class="fb ${m.ok ? "ok" : "no"} pop"><div class="t">${m.ok ? `Richtig! +${m.gained} Punkte` : "Leider falsch"}
+    <small>${m.ok ? `Platz ${m.rank} von ${m.of}` : `Richtig ist: ${esc(m.rightText)}`}</small></div>
+    <button class="btn" id="next">${last ? "Fertig →" : "Weiter →"}</button></div>`;
+  document.getElementById("next").onclick = () => P.conn.send({ t: "next" });
+}
+function doneHtml(d) {
+  const medal = d.rank === 1 ? "🥇" : d.rank === 2 ? "🥈" : d.rank === 3 ? "🥉" : "🏁";
+  return `<div class="donebox pop">${avatarHTML(P.profile, "6rem")}
+    <h2>Geschafft! ${medal}</h2>
+    <div class="big">${d.score} Punkte</div>
+    <p class="muted">${d.correct} von ${d.total} Fragen richtig · <span id="rank">Platz ${d.rank} von ${d.of}</span></p>
+    <div class="stack" style="max-width:18rem;margin:1.2rem auto 0">${P.test ? `<button class="btn" id="again">Nochmal testen</button>` : ""}<button class="btn ghost" id="back">Zur Startseite</button></div></div>`;
 }
 
-function renderEnd(m) {
-  P.score = m.score;
-  const medal = m.rank === 1 ? "🥇" : m.rank === 2 ? "🥈" : m.rank === 3 ? "🥉" : "🏁";
-  show(`<div class="center"><div class="box pop">${avatarHTML(P.profile, "5rem")}<div class="big" style="margin-top:.8rem">${medal}</div>
-    <h2>Platz ${m.rank} von ${m.of}</h2>
-    <div class="score">${m.score} Punkte</div>
-    <p class="muted">${m.correct} von ${m.total} Fragen richtig</p>
-    <div class="links">${P.test ? `<button class="btn" id="again">Nochmal testen</button>` : ""}<a class="btn ghost" href="index.html">Startseite</a></div>
-    </div></div>${bottom()}`);
-  if (P.test) document.getElementById("again").onclick = startTest;
-  try { sessionStorage.removeItem("chemiequiz-code"); } catch (e) {}
-}
-
-// ---------- Testmodus: simuliertes Spiel ohne Beamer ----------
+// ---------- Testmodus: lokales Quiz ohne Spielleitung ----------
 function startTest() {
-  const Q = window.TESTQUIZ, T = Q.zeitProFrage;
-  P.test = true; P.joined = true; P.score = 0;
-  P.profile = loadProfile() || { name: "Testspieler", color: AV_COLORS[2], photo: null };
-  let qi = -1, correct = 0, t0 = 0, timer = null, answered = false;
-  const run = P.run = {};
-  const later = (f, ms) => setTimeout(() => { if (P.run === run) f(); }, ms);
+  const Q = window.TESTQUIZ;
+  P.test = true; P.done = null; P.q = null; P.score = 0;
+  P.profile = P.profile || loadProfile() || { name: "Testspieler", color: AV_COLORS[8], photo: null };
+  const me = { qi: 0, score: 0, correct: 0 };
+  const reply = (m) => setTimeout(() => onMsg(m), 250);
+  const ask = () => {
+    if (me.qi >= Q.fragen.length) return reply({ t: "done", score: me.score, correct: me.correct, total: Q.fragen.length, rank: Math.max(1, 5 - me.correct), of: 8 });
+    const q = Q.fragen[me.qi];
+    reply({ t: "question", qi: me.qi, total: Q.fragen.length, text: q.frage, answers: q.antworten, score: me.score });
+  };
   P.conn = { send(m) {
-    if (m.t !== "answer" || m.qi !== qi || answered) return;
-    answered = true; clearTimeout(timer);
-    const ok = m.choice === Q.fragen[qi].richtig;
-    const g = ok ? Math.round(1000 * (1 - Math.min(Date.now() - t0, T * 1000) / (T * 1000) / 2)) : 0;
-    later(() => result(ok, true, g), 800);
+    if (m.t === "answer" && m.qi === me.qi) {
+      const q = Q.fragen[me.qi], ok = m.choice === q.richtig;
+      if (ok) { me.score += 100; me.correct++; }
+      reply({ t: "result", qi: me.qi, ok, gained: ok ? 100 : 0, right: q.richtig, rightText: q.antworten[q.richtig], score: me.score, rank: Math.max(1, 5 - me.correct), of: 8 });
+    } else if (m.t === "next") { me.qi++; ask(); }
   } };
-  function next() {
-    qi++;
-    if (qi >= Q.fragen.length) return onMsg({ t: "end", score: P.score, rank: Math.max(1, 4 - correct), of: 8, correct, total: Q.fragen.length });
-    answered = false; t0 = Date.now();
-    const q = Q.fragen[qi];
-    onMsg({ t: "question", qi, total: Q.fragen.length, text: q.frage, answers: q.antworten, left: T });
-    timer = setTimeout(() => { if (P.run === run && !answered) { answered = true; result(false, false, 0); } }, T * 1000 + 300);
-  }
-  function result(ok, ans, g) {
-    if (ok) correct++;
-    const q = Q.fragen[qi];
-    onMsg({ t: "result", correct: ok, answered: ans, gained: g, score: P.score + g, rank: Math.max(1, 5 - correct), of: 8, rightText: q.antworten[q.richtig] });
-    later(next, 2600);
-  }
-  onMsg({ t: "wait", title: "Du bist drin!", text: "Testmodus: So sieht es aus, bevor das Quiz startet. Gleich kommt die erste Frage.", emoji: "🎉" });
-  later(next, 2500);
+  app.innerHTML = "";
+  ask();
 }
 
 // ---------- Start ----------
-if (params.has("avatar")) {
-  show(`<div class="center"><div class="box"><div class="card" id="ed"></div></div></div>`);
-  avatarEditor(document.getElementById("ed"), {
-    title: "Avatar bearbeiten", button: "Speichern", backLabel: "Zur Startseite",
-    onDone() { location.href = "index.html"; }, onBack() { location.href = "index.html"; }
-  });
-} else {
-  let saved = null;
-  try { saved = sessionStorage.getItem("chemiequiz-code"); } catch (e) {}
-  if (saved && P.profile && (!P.code || P.code === saved)) { P.code = saved; connect(true); }
-  else renderCode();
-}
+if (params.has("avatar")) renderEditor(false);
+else renderConfirm();
 </script>
 </body>
 </html>
