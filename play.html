@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796746555">
+<link rel="stylesheet" href="style.css?v=1796747142">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -86,15 +86,14 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796746555"></script>
-<script src="avatar.js?v=1796746555"></script>
-<script src="ascii.js?v=1796746555"></script>
-<script src="testfragen.js?v=1796746555"></script>
+<script src="net.js?v=1796747142"></script>
+<script src="avatar.js?v=1796747142"></script>
+<script src="ascii.js?v=1796747142"></script>
+<script src="testfragen.js?v=1796747142"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
-if (params.get("raum") && /^[a-f0-9]{6,32}$/.test(params.get("raum"))) { try { localStorage.setItem("chemiequiz-raum", params.get("raum")); } catch (e) {} }
-const RAUM = (() => { try { return localStorage.getItem("chemiequiz-raum"); } catch (e) { return null; } })();
+const RAUM = "quiz"; // es gibt genau ein Quiz
 const MY_ID = (() => {
   try { let id = localStorage.getItem("chemiequiz-id"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("chemiequiz-id", id); } return id; }
   catch (e) { return Math.random().toString(36).slice(2, 12); }
@@ -109,20 +108,13 @@ function split(cardHtml, overHtml) {
   moleculeArt(document.getElementById("art"), { scale: overHtml ? 0.98 : 0.9 });
 }
 
-function renderNoRoom() {
-  split(`<div class="kicker">Mitspielen</div><h2>Scanne den QR-Code</h2>
-    <p class="muted">Das Quiz startest du über den QR-Code an der Tafel. Danach kommst du direkt hier rein.</p>
-    <div class="stack"><button class="btn lime" id="test">Erstmal testen</button><a class="btn ghost" href="${home()}">Zur Startseite</a></div>`);
-  document.getElementById("test").onclick = startTest;
-}
-
 function renderConfirm() {
   if (!P.profile) return renderEditor(true);
   split(`<div class="kicker">Bereit?</div><h2>Mit diesem Avatar losspielen?</h2>
     <div class="who">${avatarHTML(P.profile, "4rem")}<span>${esc(P.profile.name)}</span></div>
     <div class="stack"><button class="btn" id="go">Weiter →</button><button class="btn ghost" id="edit">Avatar ändern</button>
     <button class="btn ghost small" id="test" style="justify-self:start">Testmodus</button></div>`);
-  document.getElementById("go").onclick = () => (RAUM ? connect() : renderNoRoom());
+  document.getElementById("go").onclick = connect;
   document.getElementById("edit").onclick = () => renderEditor(true);
   document.getElementById("test").onclick = startTest;
 }

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796746555">
+<link rel="stylesheet" href="style.css?v=1796747142">
 <style>
   html,body{height:100%;overflow:hidden}
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
@@ -48,13 +48,10 @@
     </a>
   </div>
 </div>
-<script src="net.js?v=1796746555"></script>
-<script src="avatar.js?v=1796746555"></script>
-<script src="ascii.js?v=1796746555"></script>
+<script src="net.js?v=1796747142"></script>
+<script src="avatar.js?v=1796747142"></script>
+<script src="ascii.js?v=1796747142"></script>
 <script>
-  // Raum-Schlüssel aus dem QR-Code merken
-  const raum = new URLSearchParams(location.search).get("raum");
-  if (raum && /^[a-f0-9]{6,32}$/.test(raum)) { try { localStorage.setItem("chemiequiz-raum", raum); } catch (e) {} history.replaceState(null, "", location.pathname + (location.search.includes("local") ? "?local=1" : "")); }
   if (LOCAL_MODE) document.querySelectorAll("a.panel").forEach((a) => { const u = new URL(a.href); u.searchParams.set("local", "1"); a.href = u.href; });
   moleculeArt(document.getElementById("art"), { scale: 0.92 });
   const me = loadProfile();

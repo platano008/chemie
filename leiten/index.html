@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796746555">
+<link rel="stylesheet" href="../style.css?v=1796747142">
 <style>
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
@@ -15,37 +15,42 @@
   header.bar{display:flex;align-items:center;gap:1rem;padding:.9rem 2.2vw;flex-wrap:wrap}
   header.bar .sp{flex:1}
   header.bar .btn{padding:.7rem 1rem;font-size:.8rem}
-  .live{display:grid;grid-template-columns:40fr 60fr;min-height:0}
-  /* QR-Seite */
-  .qrside{background:var(--grad);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:2rem;text-align:center}
-  .qrside .bg{position:absolute;inset:0;opacity:.28}
-  .qrside .bg pre{position:absolute;inset:0;margin:0;font:500 clamp(8px,1vmin,13px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
-  .qrside > *:not(.bg){position:relative}
-  .qrside h1{font:400 clamp(2rem,3.6rem,8vh)/.92 var(--display);text-transform:uppercase;margin:0;color:var(--c2)}
+  .stage{min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .bgart{position:absolute;inset:0;opacity:.2;pointer-events:none}
+  .bgart pre{position:absolute;inset:0;margin:0;font:500 clamp(8px,1vmin,13px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
+  /* QR in der Mitte */
+  .qrview{flex:1;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:1.5rem;text-align:center;position:relative}
+  .qrview > *:not(.bgart){position:relative}
+  .qrview h1{font:400 clamp(2.2rem,4.4rem,9vh)/.92 var(--display);text-transform:uppercase;margin:0;color:var(--c2)}
   .qrbox{background:#fff;border-radius:2rem;padding:1.1rem;box-shadow:0 1.5rem 3rem rgba(0,0,0,.25)}
-  .qrbox svg{display:block;width:min(30rem,34vw,52vh);height:min(30rem,34vw,52vh)}
-  .qrside .url{font:500 1rem/1.4 var(--mono);opacity:.85;word-break:break-all}
+  .qrbox svg{display:block;width:min(34rem,60vw,52vh);height:min(34rem,60vw,52vh)}
+  .qrview .url{font:500 1.05rem/1.4 var(--mono);opacity:.85;word-break:break-all}
+  .joined{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:min(60rem,90vw)}
+  .joined .av{font-size:1rem}
   .count{font:700 1.1rem/1 var(--mono);background:var(--c2);color:var(--ink);padding:.6rem 1rem;border-radius:.8rem}
-  /* Rangliste */
-  .right{display:flex;flex-direction:column;min-height:0;padding:1.6rem 2.2vw}
-  .right h2{font:400 3rem/.92 var(--display);text-transform:uppercase;margin:0}
-  .right .sub{font:500 1rem/1.4 var(--mono);color:var(--muted);margin:.5rem 0 1.2rem}
-  .board{position:relative;flex:1;overflow:auto;min-height:0}
-  .rows{position:relative}
-  .row{position:absolute;left:0;right:0;height:4.4rem;display:grid;grid-template-columns:2.6rem 3rem minmax(7rem,1.1fr) 2fr;align-items:center;gap:.9rem;
-    padding:0 1rem;border-radius:1.1rem;background:var(--card);transition:top .6s cubic-bezier(.3,1.2,.4,1)}
-  .row .pl{font:700 1.3rem/1 var(--mono);color:var(--muted)}
-  .row:nth-child(1) .pl{color:var(--ink)}
-  .row .nm{min-width:0}
-  .row .nm b{display:block;font-size:1.2rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .row .nm small{font:500 .85rem/1 var(--mono);color:var(--muted)}
-  .row.off{opacity:.5}
-  .track{position:relative;height:2.2rem;border-radius:.7rem;background:var(--bg);overflow:hidden}
-  .fill{position:absolute;inset:0 auto 0 0;border-radius:.7rem;transition:width .6s ease;min-width:.6rem}
-  .track span{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);font:700 1rem/1 var(--mono)}
-  .empty{color:var(--muted);font:500 1.1rem/1.6 var(--mono);padding:1rem 0}
+  /* Säulen-Rangliste */
+  .boardview{flex:1;display:flex;flex-direction:column;padding:1.4rem 2.5vw 1.2rem;min-height:0}
+  .boardview h2{font:400 3rem/.92 var(--display);text-transform:uppercase;margin:0;text-align:center}
+  .boardview .sub{font:500 1rem/1.4 var(--mono);color:var(--muted);margin:.5rem 0 0;text-align:center}
+  .chart{flex:1;position:relative;min-height:0;overflow-x:auto;overflow-y:hidden;margin-top:1rem}
+  .cols{position:relative;height:100%;margin:0 auto}
+  .col{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;
+    transition:left .7s cubic-bezier(.3,1.2,.4,1)}
+  .col .crown{font-size:calc(var(--cw) * .42);line-height:1;height:calc(var(--cw) * .5);display:flex;align-items:flex-end;filter:drop-shadow(0 .2rem .3rem rgba(0,0,0,.2))}
+  .col .crown.hide{visibility:hidden}
+  .col .avwrap{margin:.25rem 0 .45rem}
+  .col .pts{font:700 calc(var(--cw) * .2)/1 var(--mono);margin-bottom:.35rem}
+  .col .bar{width:78%;border-radius:calc(var(--cw) * .14) calc(var(--cw) * .14) .3rem .3rem;transition:height .7s ease;min-height:.6rem;
+    box-shadow:inset 0 -.4rem 0 rgba(0,0,0,.08)}
+  .col .nm{margin-top:.5rem;font-weight:700;font-size:calc(var(--cw) * .16);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+  .col .st{font:500 calc(var(--cw) * .105)/1.2 var(--mono);color:var(--muted);white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+  .col.off{opacity:.45}
+  .empty{color:var(--muted);font:500 1.2rem/1.6 var(--mono);text-align:center;margin:auto}
+  .reportview{flex:1;overflow:auto;padding:1.4rem 2.5vw;min-height:0}
+  .reportview h2{font:400 3rem/.92 var(--display);text-transform:uppercase;margin:0}
+  .reportview .sub{font:500 1rem/1.4 var(--mono);color:var(--muted);margin:.5rem 0 1.2rem}
   /* Auswertung */
-  .report{flex:1;overflow:auto;min-height:0;display:grid;gap:1rem;align-content:start}
+  .report{display:grid;gap:1rem;align-content:start}
   .tw{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:1.05rem}
   th,td{padding:.65rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -62,17 +67,7 @@
   .remember{display:flex;align-items:center;gap:.6rem;margin-top:1rem;font-size:1rem;color:var(--muted)}
   .remember input{width:1.2rem;height:1.2rem;accent-color:var(--brand)}
   .center{margin:auto;text-align:center;max-width:40rem;padding:2rem;grid-row:1/-1}
-  @media (orientation:portrait){
-    .live{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-    .qrside{flex-direction:row;flex-wrap:wrap;padding:1.4rem;gap:1.2rem}
-    .qrbox svg{width:min(22rem,40vw,30vh);height:min(22rem,40vw,30vh)}
-    .qrside .txt{display:flex;flex-direction:column;gap:.8rem;align-items:flex-start;text-align:left;max-width:22rem}
-  }
-  @media (max-width:640px){
-    .row{grid-template-columns:2rem 2.6rem 1fr;height:5.4rem}
-    .row .track{grid-column:2/-1;margin-top:-1.4rem;height:1.6rem}
-    header.bar .btn{padding:.55rem .7rem;font-size:.7rem}
-  }
+  @media (max-width:640px){ header.bar .btn{padding:.55rem .7rem;font-size:.7rem} }
 </style>
 </head>
 <body>
@@ -81,16 +76,17 @@
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796746555"></script>
-<script src="../avatar.js?v=1796746555"></script>
-<script src="../ascii.js?v=1796746555"></script>
-<script src="fragen.enc.js?v=1796746555"></script>
+<script src="../net.js?v=1796747142"></script>
+<script src="../avatar.js?v=1796747142"></script>
+<script src="../ascii.js?v=1796747142"></script>
+<script src="fragen.enc.js?v=1796747142"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
 const app = document.getElementById("app");
-let QZ = null, ROOM = null, N = 0;
-const S = { players: new Map(), view: "live", rowsEl: null, started: Date.now() };
+let QZ = null, N = 0;
+const ROOM = "quiz";
+const S = { players: new Map(), view: "qr", colsEl: null };
 const logo = `<div class="logo">${LOGO_SVG}</div>`;
 
 // ---------- Hilfen ----------
@@ -99,78 +95,96 @@ const ranked = () => list().sort((a, b) => b.score - a.score || b.correct - a.co
 const rankOf = (p) => ranked().indexOf(p) + 1;
 function joinUrl() {
   const u = new URL("../", location.href);
-  u.searchParams.set("raum", ROOM);
   if (LOCAL_MODE) u.searchParams.set("local", "1");
   return u.href;
 }
 
 // ---------- Rahmen ----------
 function header() {
+  const b = (v, label) => `<button class="btn ${S.view === v ? "" : "ghost"}" data-v="${v}">${label}</button>`;
   return `<header class="bar"><div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Quiz leiten</div></div></div>
-    <div class="sp"></div>
-    <button class="btn ${S.view === "live" ? "" : "ghost"}" data-v="live">Rangliste</button>
-    <button class="btn ${S.view === "report" ? "" : "ghost"}" data-v="report">Auswertung</button>
+    <div class="sp"></div>${b("qr", "QR-Code")}${b("board", "Rangliste")}${b("report", "Auswertung")}
     <button class="btn ghost" id="bots">+ 5 Test-Bots</button>
     <button class="btn ghost" id="lock">Sperren</button></header>`;
 }
 function render() {
-  let qrSvg = "";
-  try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) {}
-  app.innerHTML = header() + `<main class="live">
-    <section class="qrside"><div class="bg"><pre id="bgart"></pre></div>
-      ${qrSvg ? `<div class="qrbox">${qrSvg}</div>` : `<div class="qrbox" style="padding:2rem;color:var(--ink)">QR-Code lädt …</div>`}
-      <div class="txt"><h1>Scannen &amp; mitspielen</h1>
-      <div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>
-      <span class="count" id="count"></span></div>
-    </section>
-    <section class="right" id="right"></section></main>`;
-  moleculeArt(document.getElementById("bgart"), { scale: 0.8, stars: false });
+  app.innerHTML = header() + `<main class="stage" id="stage"></main>`;
   app.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { S.view = b.dataset.v; render(); }));
   document.getElementById("bots").onclick = () => addBots(5);
   document.getElementById("lock").onclick = () => { try { localStorage.removeItem(KEY_STORE); } catch (e) {} location.reload(); };
-  S.rowsEl = null;
-  if (S.view === "live") renderBoard(); else renderReport();
+  S.colsEl = null;
+  if (S.view === "qr") renderQR(); else if (S.view === "board") renderBoard(); else renderReport();
 }
 
-// ---------- Live-Rangliste als Balkendiagramm ----------
+// ---------- QR-Code in der Mitte ----------
+function renderQR() {
+  let qrSvg = "";
+  try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) {}
+  document.getElementById("stage").innerHTML = `<section class="qrview"><div class="bgart"><pre id="bgart"></pre></div>
+      <h1>Scannen &amp; mitspielen</h1>
+      ${qrSvg ? `<div class="qrbox">${qrSvg}</div>` : `<div class="qrbox" style="padding:2rem;color:var(--ink)">QR-Code lädt …</div>`}
+      <div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>
+      <div class="joined" id="joined"></div><span class="count" id="count"></span></section>`;
+  moleculeArt(document.getElementById("bgart"), { scale: 0.85, stars: false });
+  updateQR();
+}
+function updateQR() {
+  const ps = list(), on = ps.filter((p) => p.online).length;
+  const j = document.getElementById("joined"); if (!j) return;
+  j.innerHTML = ps.map((p) => `<span title="${esc(p.name)}" style="opacity:${p.online ? 1 : .4}">${avatarHTML(p, "2.6rem")}</span>`).join("");
+  document.getElementById("count").textContent = on ? `${on} Spieler dabei` : "Noch niemand dabei";
+}
+
+// ---------- Rangliste als Säulendiagramm ----------
 function renderBoard() {
-  const right = document.getElementById("right");
-  if (!right) return;
+  const stage = document.getElementById("stage");
+  if (!stage) return;
   const ps = ranked();
-  const online = ps.filter((p) => p.online).length, done = ps.filter((p) => p.done).length;
-  document.getElementById("count").textContent = `${online} ${online === 1 ? "Spieler" : "Spieler"} online`;
-  if (!S.rowsEl || !document.body.contains(S.rowsEl)) {
-    right.innerHTML = `<h2>Rangliste</h2><div class="sub" id="sub"></div><div class="board"><div class="rows" id="rows"></div><div class="empty" id="empty"></div></div>`;
-    S.rowsEl = document.getElementById("rows");
+  if (!S.colsEl || !document.body.contains(S.colsEl)) {
+    stage.innerHTML = `<section class="boardview"><h2>Rangliste</h2><div class="sub" id="sub"></div>
+      <div class="chart" id="chart"><div class="cols" id="cols"></div><div class="empty" id="empty"></div></div></section>`;
+    S.colsEl = document.getElementById("cols");
   }
+  const done = ps.filter((p) => p.done).length;
   document.getElementById("sub").textContent = `${ps.length} Spieler · ${done} fertig · ${N} Fragen`;
-  document.getElementById("empty").innerHTML = ps.length ? "" : "Noch niemand da.<br>Sobald jemand den QR-Code scannt, erscheint er hier.";
-  const rowH = parseFloat(getComputedStyle(document.documentElement).fontSize) * (matchMedia("(max-width:640px)").matches ? 6 : 5);
-  S.rowsEl.style.height = ps.length * rowH + "px";
+  document.getElementById("empty").innerHTML = ps.length ? "" : "Noch niemand da.<br>Zeig den QR-Code, damit alle beitreten können.";
+  document.getElementById("empty").style.display = ps.length ? "none" : "";
+  const chart = document.getElementById("chart");
+  const W = chart.clientWidth, H = chart.clientHeight;
+  const cw = Math.max(64, Math.min(180, W / Math.max(ps.length, 1)));
+  S.colsEl.style.width = cw * ps.length + "px";
   const max = Math.max(N * POINTS, 1);
+  const maxBar = Math.max(40, H - cw * 1.55 - 70);
+  const leader = ps[0] && ps[0].score > 0 ? ps[0] : null;
+  const keep = new Set();
   ps.forEach((p, i) => {
-    let el = S.rowsEl.querySelector(`[data-id="${CSS.escape(p.id)}"]`);
+    keep.add(p.id);
+    let el = S.colsEl.querySelector(`[data-id="${CSS.escape(p.id)}"]`);
     if (!el) {
       el = document.createElement("div");
-      el.className = "row pop";
+      el.className = "col pop";
       el.dataset.id = p.id;
-      el.style.top = ps.length * rowH + "px";
-      el.innerHTML = `<span class="pl"></span><span class="av-slot"></span><span class="nm"><b></b><small></small></span>
-        <div class="track"><div class="fill"></div><span></span></div>`;
-      S.rowsEl.appendChild(el);
+      el.style.left = cw * ps.length + "px";
+      el.innerHTML = `<div class="crown">👑</div><div class="avwrap"></div><div class="pts"></div><div class="bar" style="height:0"></div><div class="nm"></div><div class="st"></div>`;
+      S.colsEl.appendChild(el);
     }
+    el.style.width = cw + "px";
+    el.style.setProperty("--cw", cw + "px");
     el.classList.toggle("off", !p.online);
-    el.querySelector(".pl").textContent = i + 1 + ".";
-    const avKey = p.color + (p.photo ? p.photo.length : 0) + p.name;
-    if (el.dataset.av !== avKey) { el.querySelector(".av-slot").innerHTML = avatarHTML(p, "2.6rem"); el.dataset.av = avKey; }
-    el.querySelector(".nm b").textContent = p.name + (p.bot ? " (Bot)" : "");
-    el.querySelector(".nm small").textContent = p.done ? `✓ fertig · ${p.correct}/${N} richtig` : `Frage ${Math.min(p.qi + 1, N)} von ${N}`;
-    const fill = el.querySelector(".fill");
-    fill.style.width = (p.score / max) * 100 + "%";
-    fill.style.background = p.color;
-    el.querySelector(".track span").textContent = p.score;
-    requestAnimationFrame(() => (el.style.top = i * rowH + "px"));
+    el.querySelector(".crown").classList.toggle("hide", p !== leader);
+    const avKey = p.color + (p.photo ? p.photo.length : 0) + p.name + Math.round(cw);
+    if (el.dataset.av !== avKey) { el.querySelector(".avwrap").innerHTML = avatarHTML(p, cw * 0.56 + "px"); el.dataset.av = avKey; }
+    el.querySelector(".pts").textContent = p.score;
+    const bar = el.querySelector(".bar");
+    bar.style.background = p.color;
+    el.querySelector(".nm").textContent = p.name;
+    el.querySelector(".st").textContent = p.done ? `✓ ${p.correct}/${N} richtig` : `Frage ${Math.min(p.qi + 1, N)}/${N}`;
+    requestAnimationFrame(() => {
+      el.style.left = i * cw + "px";
+      bar.style.height = Math.max(8, (p.score / max) * maxBar) + "px";
+    });
   });
+  S.colsEl.querySelectorAll(".col").forEach((el) => { if (!keep.has(el.dataset.id)) el.remove(); });
 }
 
 // ---------- Auswertung ----------
@@ -186,11 +200,12 @@ function questionStats() {
   });
 }
 function renderReport() {
-  const right = document.getElementById("right");
+  const right = document.getElementById("stage");
+  if (!right) return;
   const qs = questionStats(), r = ranked();
   const weak = qs.filter((x) => x.pct !== null && x.pct < 60).sort((a, b) => a.pct - b.pct);
   const color = (p) => (p >= 80 ? "var(--c7)" : p >= 60 ? "var(--c3)" : "var(--bad)");
-  right.innerHTML = `<h2>Auswertung</h2><div class="sub">Live – aktualisiert sich, während gespielt wird.</div>
+  right.innerHTML = `<section class="reportview"><h2>Auswertung</h2><div class="sub">Live – aktualisiert sich, während gespielt wird.</div>
     <div class="report">
       <div class="card" style="background:var(--grad);color:#fff"><div class="kicker" style="color:var(--c2)">Wiederholungsbedarf</div>
         ${weak.length ? `<ul style="margin:.6rem 0 0;padding-left:1.2rem">${weak.map((x) => `<li style="margin:.4rem 0"><b>${esc(x.q.frage)}</b> – nur ${x.pct} % richtig${x.wrong >= 0 ? ` (oft gewählt: „${esc(x.q.antworten[x.wrong])}“)` : ""}</li>`).join("")}</ul>`
@@ -204,8 +219,7 @@ function renderReport() {
         ${r.map((p, i) => `<tr><td>${i + 1}</td><td><span style="display:inline-flex;align-items:center;gap:.6rem">${avatarHTML(p, "1.8em")}${esc(p.name)}</span></td><td class="mono">${p.score}</td>
           <td class="mono">${p.correct}/${N}</td><td class="muted mono">${p.answers.map((a, k) => (a && !a.ok ? k + 1 : null)).filter(Boolean).join(", ") || "–"}</td></tr>`).join("")}</table></div>
         <button class="btn" id="csv" style="margin-top:1rem">Ergebnisse herunterladen (CSV)</button></div>
-    </div>`;
-  document.getElementById("count").textContent = `${list().filter((p) => p.online).length} Spieler online`;
+    </div></section>`;
   document.getElementById("csv").onclick = downloadCsv;
 }
 function downloadCsv() {
@@ -221,7 +235,7 @@ function downloadCsv() {
 let refreshT = null;
 function refresh() {
   clearTimeout(refreshT);
-  refreshT = setTimeout(() => { if (S.view === "live") renderBoard(); else renderReport(); }, 60);
+  refreshT = setTimeout(() => { if (S.view === "qr") updateQR(); else if (S.view === "board") renderBoard(); else renderReport(); }, 60);
 }
 
 // ---------- Spiel-Logik (jeder Spieler in seinem Tempo) ----------
@@ -318,7 +332,7 @@ function boot() {
     error(e) {
       const t = e && e.type;
       if (t === "unavailable-id") return showCenter("Das Quiz ist schon offen", "Es läuft bereits in einem anderen Tab oder auf einem anderen Gerät. Schließ es dort oder warte kurz und lade neu.");
-      if (!document.getElementById("right") || t === "no-peerjs") showCenter("Keine Verbindung 😕", `Der Verbindungsdienst ist nicht erreichbar (${esc(t || "unbekannt")}). Prüfe das Internet und lade die Seite neu.`);
+      if (!document.getElementById("stage") || t === "no-peerjs") showCenter("Keine Verbindung 😕", `Der Verbindungsdienst ist nicht erreichbar (${esc(t || "unbekannt")}). Prüfe das Internet und lade die Seite neu.`);
     }
   });
   app.innerHTML = `<div class="center"><h1 class="display" style="font-size:3rem">Quiz wird geöffnet …</h1></div>`;
@@ -341,12 +355,7 @@ async function keyFromPassword(pw) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(d.salt), iterations: d.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
 }
-async function roomFromRaw(raw) {
-  const data = new Uint8Array([...new Uint8Array(raw), ...new TextEncoder().encode("raum")]);
-  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
-  return [...h.slice(0, 6)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-async function start(quiz, raw) { QZ = quiz; ROOM = await roomFromRaw(raw); boot(); }
+function start(quiz) { QZ = quiz; boot(); }
 function renderGate(error) {
   app.innerHTML = `<main class="gate"><div class="card gatecard">
       <div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Spielleitung</div></div></div>
