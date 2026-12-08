@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796753289">
+<link rel="stylesheet" href="../style.css?v=1796754115">
 <style>
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
@@ -76,10 +76,10 @@
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796752707"></script>
-<script src="../avatar.js?v=1796753289"></script>
-<script src="../ascii.js?v=1796752707"></script>
-<script src="fragen.enc.js?v=1796752707"></script>
+<script src="../net.js?v=1796754115"></script>
+<script src="../avatar.js?v=1796754115"></script>
+<script src="../ascii.js?v=1796754115"></script>
+<script src="fragen.enc.js?v=1796754115"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -281,12 +281,33 @@ function next(p) {
   refresh();
 }
 
+// Dorf-Besucher: sehen die Begleiter aller anderen, bevor das Quiz losgeht
+const VILLAGE = new Set();
+function rosterList() {
+  const m = new Map();
+  VILLAGE.forEach((c) => c.visitor && m.set(c.visitor.id, c.visitor));
+  list().forEach((p) => { if (p.online && !p.bot && !m.has(p.id)) m.set(p.id, { id: p.id, name: p.name, pet: p.pet, frame: p.frame }); });
+  return [...m.values()].slice(0, 40);
+}
+function sendRoster() {
+  clearTimeout(sendRoster.t);
+  sendRoster.t = setTimeout(() => { const msg = { t: "roster", list: rosterList() }; VILLAGE.forEach((c) => c.send(msg)); }, 150);
+}
 function onConn(c) {
   c.on("data", (m) => handle(c, m));
-  c.on("close", () => { const p = c.player; if (p && p.conn === c) { p.online = false; refresh(); } });
+  c.on("close", () => { if (VILLAGE.delete(c)) sendRoster(); const p = c.player; if (p && p.conn === c) { p.online = false; refresh(); sendRoster(); } });
 }
 function handle(c, m) {
   if (!m || !m.t) return;
+  if (m.t === "hello") {
+    const prof = cleanProfile(m);
+    const id = String(m.id || "").slice(0, 32);
+    if (!prof.name || !id) return;
+    c.visitor = { id, name: prof.name, pet: prof.pet, frame: prof.frame };
+    VILLAGE.add(c);
+    return sendRoster();
+  }
+  if (m.t === "bye") { if (VILLAGE.delete(c)) sendRoster(); return; }
   if (m.t === "join") {
     const prof = cleanProfile(m);
     const id = String(m.id || "").slice(0, 32) || Math.random().toString(36).slice(2);
@@ -299,6 +320,7 @@ function handle(c, m) {
     c.player = p;
     sendState(p);
     refresh();
+    sendRoster();
     return;
   }
   const p = c.player;

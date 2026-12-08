@@ -74,9 +74,9 @@ function joinHost(code, h) {
     bc.postMessage({ to: "host", from: id, type: "open" });
     window.addEventListener("beforeunload", () => bc.postMessage({ to: "host", from: id, type: "close" }));
     setTimeout(() => { if (!opened) h.error({ type: "peer-unavailable" }); }, 2500);
-    return;
+    return { close() { bc.postMessage({ to: "host", from: id, type: "close" }); bc.close(); } };
   }
-  if (typeof Peer === "undefined") { h.error({ type: "no-peerjs" }); return; }
+  if (typeof Peer === "undefined") { h.error({ type: "no-peerjs" }); return { close() {} }; }
   const peer = new Peer(undefined, PEER_OPTS);
   let opened = false;
   peer.on("open", () => {
@@ -88,7 +88,9 @@ function joinHost(code, h) {
     conn.on("error", () => c.emit("close"));
   });
   peer.on("error", (e) => { if (!opened) h.error(e); });
-  setTimeout(() => { if (!opened) h.error({ type: "timeout" }); }, 15000);
+  let closed = false;
+  setTimeout(() => { if (!opened && !closed) h.error({ type: "timeout" }); }, 15000);
+  return { close() { closed = true; try { peer.destroy(); } catch (e) {} } };
 }
 
 function esc(s) {

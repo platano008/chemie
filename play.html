@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796753319">
+<link rel="stylesheet" href="style.css?v=1796754115">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -171,14 +171,14 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796752707"></script>
-<script src="world.js?v=1796753319"></script>
-<script src="pets.js?v=1796753289"></script>
-<script src="avatar.js?v=1796753289"></script>
-<script src="ascii.js?v=1796752707"></script>
-<script src="builder.js?v=1796752707"></script>
-<script src="uebungen.js?v=1796752707"></script>
-<script src="testfragen.js?v=1796752707"></script>
+<script src="net.js?v=1796754115"></script>
+<script src="world.js?v=1796754115"></script>
+<script src="pets.js?v=1796754115"></script>
+<script src="avatar.js?v=1796754115"></script>
+<script src="ascii.js?v=1796754115"></script>
+<script src="builder.js?v=1796754115"></script>
+<script src="uebungen.js?v=1796754115"></script>
+<script src="testfragen.js?v=1796754115"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -201,7 +201,7 @@ function renderConfirm() {
   if (!P.profile) return renderEditor(true);
   split(`<div class="kicker">Bereit?</div><h2>Mit diesem Avatar losspielen?</h2>
     <div class="who">${avatarHTML(P.profile, "4.4rem")}<span>${esc(P.profile.name)}</span>
-      ${P.profile.pet && P.profile.pet !== "keins" ? `<span id="cpetw" style="margin-left:auto">${petEl(P.profile.pet, "wave")}</span>` : ""}</div>
+      ${P.profile.pet ? `<span id="cpetw" style="margin-left:auto">${petEl(P.profile.pet, "wave")}</span>` : ""}</div>
     <div class="stack"><button class="btn" id="go">Weiter →</button><button class="btn ghost" id="edit">Avatar ändern</button></div>`);
   const cp = document.querySelector("#cpetw .pet");
   if (cp) { cp.style.width = "4.6rem"; cp.style.height = "5rem"; cp.dataset.rest = "idle"; setTimeout(() => petPlay(cp, "idle"), 2400); cp.onclick = () => petReact(cp, true, true); }
@@ -225,15 +225,37 @@ function renderPath() {
       <div class="title">Chemie-Dorf<small>Tippe auf alles – erst üben, dann Quiz</small></div>
       <div class="right"><button class="btn ghost small" id="test">Test</button><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
     <div id="wroot"></div></div>`;
-  renderWorld(document.getElementById("wroot"), {
-    nodes, profile: P.profile,
+  const W = renderWorld(document.getElementById("wroot"), {
+    nodes, profile: P.profile, myId: MY_ID,
     onNode(k) {
       const n = nodes.find((x) => x.k === k);
       if (n.st === "lock") return toast(n.k === "u2" ? "Die Keton-Hütte ist noch zu – schaff erst das Aldehyd-Labor 🔒" : "Der Quiz-Turm ist noch zu – schaff erst die Keton-Hütte 🔒", 2600);
+      villageLeave();
       if (n.k === "quiz") { P.mode = "quiz"; P.test = false; connect(); } else startPractice(n.k);
     }
   });
-  document.getElementById("test").onclick = startTest;
+  villageJoin(W);
+  document.getElementById("test").onclick = () => { villageLeave(); startTest(); };
+}
+// Dorf: mit der Spielleitung verbinden, um die Begleiter aller anderen zu sehen (ohne Quiz zu starten)
+function villageJoin(W) {
+  villageLeave();
+  const me = { t: "hello", id: MY_ID, name: P.profile.name, pet: P.profile.pet, frame: P.profile.frame };
+  let tries = 0;
+  const go = () => {
+    if (!document.getElementById("wroot")) return;
+    P.vlink = joinHost(RAUM, {
+      open(c) { P.vconn = c; c.on("data", (m) => { if (m && m.t === "roster") W.setRoster(m.list); }); c.on("close", () => { W.setRoster([]); retry(); }); c.send(me); },
+      error() { retry(); }
+    });
+  };
+  const retry = () => { if (!document.getElementById("wroot") || tries++ > 20) return; clearTimeout(P.vretry); P.vretry = setTimeout(go, 6000); };
+  go();
+}
+function villageLeave() {
+  clearTimeout(P.vretry);
+  if (P.vconn) { try { P.vconn.send({ t: "bye" }); } catch (e) {} P.vconn = null; }
+  if (P.vlink) { try { P.vlink.close(); } catch (e) {} P.vlink = null; }
 }
 function renderEditor(thenPlay, error) {
   split(`<div id="ed"></div>`);
@@ -267,7 +289,7 @@ function connect() {
     }
   });
 }
-function sendJoin() { P.conn.send({ t: "join", id: MY_ID, name: P.profile.name, frame: P.profile.frame, photo: P.profile.photo }); }
+function sendJoin() { P.conn.send({ t: "join", id: MY_ID, name: P.profile.name, frame: P.profile.frame, photo: P.profile.photo, pet: P.profile.pet }); }
 function lost() {
   if (P.test) return;
   toast("Verbindung weg – verbinde neu …");

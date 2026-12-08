@@ -290,7 +290,8 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .walker{position:absolute;transform:translate(-50%,-100%);z-index:5;pointer-events:none !important}
 .walker .pet{pointer-events:auto;width:calc(var(--u) * 72);height:calc(var(--u) * 79)}
 .walker.own{z-index:6}
-.me-tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);background:var(--ink);color:var(--c2);font:700 calc(var(--u) * 13)/1 var(--mono);padding:calc(var(--u) * 4) calc(var(--u) * 7);border-radius:calc(var(--u) * 7);white-space:nowrap}
+.me-tag{position:absolute;left:50%;bottom:100%;margin-bottom:calc(var(--u) * 2);transform:translateX(-50%);background:var(--ink);color:var(--c2);font:700 calc(var(--u) * 14)/1 var(--mono);padding:calc(var(--u) * 5) calc(var(--u) * 8);border-radius:calc(var(--u) * 8);white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.walker.own .me-tag{background:var(--c1);color:var(--ink);outline:2px solid var(--ink)}
 @media (max-width:560px){ .wtop .title small,.wtop .me .nm{display:none} .wtop .right .btn{padding:.55rem .7rem;font-size:.7rem} }
 /* Animationen im Dorf */
 .world-svg .lantern .glow{transition:opacity .4s}

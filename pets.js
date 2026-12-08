@@ -156,7 +156,6 @@
   }
 
   window.PETS = [
-    { id: "keins", label: "Kein Begleiter" },
     { id: "hoppel", label: "Hoppel" },
     { id: "kruemel", label: "Krümel" },
     { id: "brummi", label: "Brummi" },
