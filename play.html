@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796752956">
+<link rel="stylesheet" href="style.css?v=1796753319">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -172,9 +172,9 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="net.js?v=1796752707"></script>
-<script src="world.js?v=1796752707"></script>
-<script src="pets.js?v=1796752707"></script>
-<script src="avatar.js?v=1796752956"></script>
+<script src="world.js?v=1796753319"></script>
+<script src="pets.js?v=1796753289"></script>
+<script src="avatar.js?v=1796753289"></script>
 <script src="ascii.js?v=1796752707"></script>
 <script src="builder.js?v=1796752707"></script>
 <script src="uebungen.js?v=1796752707"></script>
@@ -220,12 +220,11 @@ function renderPath() {
     { k: "u2", t: "Keton-Hütte", sub: "Übung 2", st: u2 ? "done" : u1 ? "cur" : "lock", x: 745, y: 426, res: pr.u2 && `Übung 2 · ${pr.u2.correct}/${pr.u2.total} richtig` },
     { k: "quiz", t: "Quiz-Turm", sub: "mit Punkten", st: qz ? "done" : u2 ? "cur" : "lock", x: 500, y: 282, res: pr.quiz && `${pr.quiz.score} Punkte` }
   ];
-  app.innerHTML = `<div class="path" style="position:relative;height:100dvh;overflow:hidden;display:block">
-    <div id="wroot"></div>
-    <div class="wtop"><a class="btn small back" href="${home()}">← Start</a>
-      <div class="title">Chemie-Dorf<small>Tippe auf alles – erst üben, dann Quiz!</small></div>
-      <div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div>
-    <div class="wfoot"><button class="btn small" id="test">Quiz testen</button></div></div>`;
+  app.innerHTML = `<div class="village">
+    <div class="wtop"><a class="btn ghost small back" href="${home()}">← Start</a>
+      <div class="title">Chemie-Dorf<small>Tippe auf alles – erst üben, dann Quiz</small></div>
+      <div class="right"><button class="btn ghost small" id="test">Test</button><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
+    <div id="wroot"></div></div>`;
   renderWorld(document.getElementById("wroot"), {
     nodes, profile: P.profile,
     onNode(k) {

@@ -1,288 +1,267 @@
-// Chemie-Dorf: gemütliche Welt im Abendlicht mit den drei Stationen, anklickbaren Details und herumlaufenden Begleitern.
-// Welt-Koordinaten: 1000 × 1000 (oben-schräge Draufsicht).
+// Chemie-Dorf im Stil der Website: passt immer ganz auf den Bildschirm, Stationen 1 → 2 → 3 der Reihe nach.
+// Quer: links → rechts (1600 × 900). Hochkant: oben → unten (900 × 1600, Koordinaten gespiegelt).
 (function () {
-  const LN = "#4a3427";
-  const st = (w) => `stroke="${LN}" stroke-width="${w || 3}" stroke-linejoin="round" stroke-linecap="round"`;
+  const INK = "#29201b";
+  const st = (w) => `stroke="${INK}" stroke-width="${w || 3}" stroke-linejoin="round" stroke-linecap="round"`;
   const rnd = (seed) => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  const shadow = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="rgba(41,32,27,.12)"/>`;
 
-  // ---------- Bausteine ----------
-  const shadow = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="rgba(40,30,20,.22)"/>`;
-  function tree(x, y, r, opts) {
-    const o = opts || {};
-    const leaf = o.leaf || "#5f8f45", hi = o.hi || "#7eaa5c";
+  // ---------- Bausteine (alle aufrecht gezeichnet, x/y = Fußpunkt) ----------
+  function tree(x, y, r, kind, atoms) {
+    const pal = { blossom: ["#eeb6b7", "#f6d3d3"], taupe: ["#c29d9a", "#dcc2bf"], slate: ["#7d8ca5", "#a3b0c6"] }[kind || "blossom"];
     let fruits = "";
-    if (o.atoms) {
-      const R = rnd(Math.round(x * 7 + y));
+    if (atoms) {
+      const R = rnd(Math.round(x * 3 + y * 7));
       for (let i = 0; i < 4; i++) {
-        const fx = x + (R() - 0.5) * r * 1.3, fy = y - r * 1.25 + (R() - 0.5) * r * 0.9;
-        fruits += `<g class="fruit"><circle cx="${fx}" cy="${fy}" r="${r * 0.13}" fill="${o.atoms}" ${st(2)}/><ellipse cx="${fx}" cy="${fy}" rx="${r * 0.24}" ry="${r * 0.08}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8" transform="rotate(-25 ${fx} ${fy})"/></g>`;
+        const fx = x + (R() - 0.5) * r * 1.2, fy = y - r * 1.3 + (R() - 0.5) * r * 0.8;
+        fruits += `<g class="fruit"><circle cx="${fx}" cy="${fy}" r="${r * 0.12}" fill="#f8f4f2" ${st(2.4)}/><ellipse cx="${fx}" cy="${fy}" rx="${r * 0.22}" ry="${r * 0.07}" fill="none" stroke="${INK}" stroke-width="1.8" transform="rotate(-25 ${fx} ${fy})"/></g>`;
       }
     }
-    return `<g class="tree${o.atoms ? " act" : ""}" ${o.atoms ? `data-act="tree"` : ""} style="transform-origin:${x}px ${y}px">
-      ${shadow(x, y + 4, r * 0.95, r * 0.36)}
-      <path d="M${x - r * 0.14} ${y} q${r * 0.06} ${-r * 0.4} 0 ${-r * 0.75} h${r * 0.28} q${-r * 0.06} ${r * 0.35} 0 ${r * 0.75}z" fill="#8a5a3b" ${st(2.4)}/>
+    return `<g class="tree${atoms ? " act" : ""}" ${atoms ? 'data-act="tree"' : ""}>
+      ${shadow(x, y + 3, r * 0.9, r * 0.28)}
+      <path d="M${x - r * 0.13} ${y} v${-r * 0.75} h${r * 0.26} v${r * 0.75}z" fill="#836763" ${st(2.6)}/>
       <g class="canopy" style="transform-origin:${x}px ${y - r * 0.6}px">
-        <circle cx="${x - r * 0.55}" cy="${y - r * 0.95}" r="${r * 0.62}" fill="${leaf}" ${st(2.6)}/>
-        <circle cx="${x + r * 0.55}" cy="${y - r * 0.95}" r="${r * 0.62}" fill="${leaf}" ${st(2.6)}/>
-        <circle cx="${x}" cy="${y - r * 1.3}" r="${r * 0.8}" fill="${leaf}" ${st(2.6)}/>
-        <circle cx="${x - r * 0.55}" cy="${y - r * 0.98}" r="${r * 0.58}" fill="${leaf}"/><circle cx="${x + r * 0.55}" cy="${y - r * 0.98}" r="${r * 0.58}" fill="${leaf}"/>
-        <circle cx="${x - r * 0.25}" cy="${y - r * 1.55}" r="${r * 0.36}" fill="${hi}"/><circle cx="${x + r * 0.45}" cy="${y - r * 1.1}" r="${r * 0.22}" fill="${hi}"/>
-        ${fruits}
-      </g></g>`;
+        <path d="M${x - r * 1.05} ${y - r * 0.85} c0 ${-r * 0.5} ${r * 0.4} ${-r * 0.75} ${r * 0.7} ${-r * 0.65} c${r * 0.1} ${-r * 0.55} ${r * 0.65} ${-r * 0.75} ${r * 1.0} ${-r * 0.45} c${r * 0.4} ${-r * 0.2} ${r * 0.9} ${r * 0.15} ${r * 0.75} ${r * 0.6} c${r * 0.35} ${r * 0.3} ${r * 0.1} ${r * 0.8} ${-r * 0.35} ${r * 0.75} h${-r * 1.4} c${-r * 0.45} 0 ${-r * 0.7} ${-r * 0.4} ${-r * 0.7} ${-r * 0.25}z" fill="${pal[0]}" ${st(3)}/>
+        <circle cx="${x - r * 0.25}" cy="${y - r * 1.5}" r="${r * 0.28}" fill="${pal[1]}"/>
+        ${fruits}</g></g>`;
   }
   function pine(x, y, s) {
-    return `<g>${shadow(x, y + 3, s * 0.6, s * 0.22)}<rect x="${x - s * 0.08}" y="${y - s * 0.3}" width="${s * 0.16}" height="${s * 0.32}" fill="#7a4f34" ${st(2)}/>
-      <path d="M${x} ${y - s * 1.6} l${s * 0.42} ${s * 0.55} h${-s * 0.14} l${s * 0.5} ${s * 0.55} h${-s * 0.16} l${s * 0.56} ${s * 0.52} h${-s * 2.32} l${s * 0.56} ${-s * 0.52} h${-s * 0.16} l${s * 0.5} ${-s * 0.55} h${-s * 0.14}z" fill="#3f6b4b" ${st(2.4)}/>
-      <path d="M${x} ${y - s * 1.5} l${s * 0.2} ${s * 0.3}" stroke="#5d8c62" stroke-width="3" stroke-linecap="round"/></g>`;
+    return `<g>${shadow(x, y + 3, s * 0.55, s * 0.18)}<rect x="${x - s * 0.08}" y="${y - s * 0.3}" width="${s * 0.16}" height="${s * 0.3}" fill="#836763" ${st(2.4)}/>
+      <path d="M${x} ${y - s * 1.55} L${x + s * 0.62} ${y - s * 0.3} H${x - s * 0.62}Z" fill="#55647c" ${st(3)}/>
+      <path d="M${x - s * 0.12} ${y - s * 1.2} l${-s * 0.18} ${s * 0.36}" stroke="#a3b0c6" stroke-width="4" stroke-linecap="round"/></g>`;
   }
   function bush(x, y, s, flower) {
-    const f = flower ? [[-0.4, -0.5], [0.3, -0.7], [0.1, -0.3], [0.55, -0.35]].map(([a, b]) => `<circle cx="${x + a * s}" cy="${y + b * s}" r="${s * 0.09}" fill="${flower}"/>`).join("") : "";
-    return `<g>${shadow(x, y + 2, s * 0.8, s * 0.25)}<path d="M${x - s * 0.8} ${y} q${-s * 0.2} ${-s * 0.7} ${s * 0.4} ${-s * 0.8} q${s * 0.4} ${-s * 0.5} ${s * 0.8} 0 q${s * 0.6} ${s * 0.1} ${s * 0.4} ${s * 0.8}z" fill="#6b9a4c" ${st(2.4)}/>${f}</g>`;
+    const f = flower ? [[-0.35, -0.45], [0.25, -0.6], [0.5, -0.3]].map(([a, b]) => `<circle cx="${x + a * s}" cy="${y + b * s}" r="${s * 0.1}" fill="${flower}" ${st(1.6)}/>`).join("") : "";
+    return `<g>${shadow(x, y + 2, s * 0.75, s * 0.2)}<path d="M${x - s * 0.75} ${y} q${-s * 0.15} ${-s * 0.7} ${s * 0.4} ${-s * 0.75} q${s * 0.4} ${-s * 0.45} ${s * 0.75} 0 q${s * 0.55} ${s * 0.1} ${s * 0.35} ${s * 0.75}z" fill="#c29d9a" ${st(2.6)}/>${f}</g>`;
   }
-  function flowers(x, y, n, seed, colors) {
+  function flowers(x, y, seed) {
     const R = rnd(seed); let s = "";
-    for (let i = 0; i < n; i++) {
-      const fx = x + (R() - 0.5) * 60, fy = y + (R() - 0.5) * 26, c = colors[Math.floor(R() * colors.length)];
-      s += `<g><circle cx="${fx}" cy="${fy}" r="3.4" fill="${c}"/><circle cx="${fx}" cy="${fy}" r="1.3" fill="#f2c94c"/></g>`;
-    }
-    return s;
+    for (let i = 0; i < 7; i++) { const fx = x + (R() - 0.5) * 70, fy = y + (R() - 0.5) * 26; s += `<circle cx="${fx}" cy="${fy}" r="4" fill="${R() < 0.5 ? "#f8f4f2" : "#eeb6b7"}" ${st(1.4)}/>`; }
+    return `<g>${s}</g>`;
   }
-  function lantern(x, y, id) {
-    return `<g class="lantern act on" data-act="lantern" data-id="${id}">
+  function lantern(x, y) {
+    return `<g class="lantern act on" data-act="lantern">
       <circle class="glow" cx="${x}" cy="${y - 52}" r="30" fill="url(#lglow)"/>
-      ${shadow(x, y + 2, 9, 3.5)}<rect x="${x - 2.5}" y="${y - 44}" width="5" height="44" fill="#4f3b2f"/>
-      <path d="M${x - 9} ${y - 44} h18 l-3 -16 h-12z" fill="#ffe3a1" class="lamp" ${st(2.2)}/>
-      <path d="M${x - 11} ${y - 60} h22 l-4 -6 h-14z" fill="#4f3b2f" ${st(2)}/>
-      <path d="M${x - 4} ${y - 52} q4 -6 0 -9 q6 3 4 9z" fill="#f48a5a" class="flame"/></g>`;
+      ${shadow(x, y + 2, 9, 3)}<rect x="${x - 3}" y="${y - 44}" width="6" height="44" fill="${INK}"/>
+      <path d="M${x - 10} ${y - 44} h20 l-3 -17 h-14z" fill="#f6d3d3" class="lamp" ${st(2.4)}/>
+      <path d="M${x - 12} ${y - 61} h24 l-5 -7 h-14z" fill="${INK}"/>
+      <path class="flame" d="M${x - 4} ${y - 50} q4 -7 0 -10 q7 3 4 10z" fill="#e0607e"/></g>`;
   }
   function house(x, y, o) {
-    // x,y = Mitte unten (Tür)
-    const w = o.w || 150, h = w * 0.5, rh = w * 0.42;
-    const glow = o.lit ? "#ffd98a" : "#c9d6e6";
-    return `<g class="house">
-      ${shadow(x, y + 6, w * 0.62, w * 0.12)}
-      <rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="${o.wall}" ${st()}/>
-      <path d="M${x - w / 2 - 12} ${y - h + 4} L${x - w / 2 + 18} ${y - h - rh} H${x + w / 2 - 18} L${x + w / 2 + 12} ${y - h + 4}Z" fill="${o.roof}" ${st()}/>
-      ${[0.3, 0.6].map((k) => `<path d="M${x - w / 2 - 12 + 30 * k} ${y - h + 4 - rh * k} H${x + w / 2 + 12 - 30 * k}" stroke="rgba(0,0,0,.18)" stroke-width="3"/>`).join("")}
-      <g class="chimney act" data-act="chimney"><path d="M${x + w * 0.22} ${y - h - rh * 0.6} v-20 h-6 v-8 h22 v8 h-6 v20 l10 18 h-30z" fill="#f4f4f4" ${st(2.4)}/>
-        <path d="M${x + w * 0.22 - 3} ${y - h - rh * 0.6 + 8} h24 l5 9 h-34z" fill="${o.liquid}"/>
-        <g class="bubbles"><circle cx="${x + w * 0.22 + 5}" cy="${y - h - rh * 0.6 - 34}" r="4" fill="${o.liquid}" ${st(1.6)}/><circle cx="${x + w * 0.22 + 12}" cy="${y - h - rh * 0.6 - 46}" r="3" fill="${o.liquid}" ${st(1.4)}/><circle cx="${x + w * 0.22 + 2}" cy="${y - h - rh * 0.6 - 56}" r="2.4" fill="${o.liquid}" ${st(1.2)}/></g></g>
-      <rect x="${x - w * 0.38}" y="${y - h * 0.72}" width="${w * 0.2}" height="${h * 0.34}" rx="4" fill="${glow}" ${st(2.4)}/><path d="M${x - w * 0.28} ${y - h * 0.72} v${h * 0.34} M${x - w * 0.38} ${y - h * 0.55} h${w * 0.2}" stroke="${LN}" stroke-width="2"/>
-      <rect x="${x + w * 0.18}" y="${y - h * 0.72}" width="${w * 0.2}" height="${h * 0.34}" rx="4" fill="${glow}" ${st(2.4)}/><path d="M${x + w * 0.28} ${y - h * 0.72} v${h * 0.34} M${x + w * 0.18} ${y - h * 0.55} h${w * 0.2}" stroke="${LN}" stroke-width="2"/>
-      <path d="M${x - w * 0.11} ${y} v${-h * 0.5} q0 ${-w * 0.11} ${w * 0.11} ${-w * 0.11} q${w * 0.11} 0 ${w * 0.11} ${w * 0.11} v${h * 0.5}z" fill="${o.door}" ${st(2.6)}/>
-      ${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return `<circle cx="${x + Math.cos(a) * 7}" cy="${y - h * 0.62 + Math.sin(a) * 7}" r="2.6" fill="#7eaa5c"/>`; }).join("")}
-      <rect x="${x - w * 0.16}" y="${y}" width="${w * 0.32}" height="8" rx="3" fill="#bfae98" ${st(2)}/>
+    const w = 170, h = 86, rh = 70;
+    return `<g class="house">${shadow(x, y + 6, w * 0.62, 16)}
+      <rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#f8f4f2" ${st()}/>
+      <path d="M${x - w / 2 - 14} ${y - h + 4} L${x - w / 2 + 20} ${y - h - rh} H${x + w / 2 - 20} L${x + w / 2 + 14} ${y - h + 4}Z" fill="${o.roof}" ${st()}/>
+      <path d="M${x - w / 2 + 4} ${y - h - rh * 0.45} H${x + w / 2 - 4}" stroke="rgba(41,32,27,.18)" stroke-width="3"/>
+      <g class="chimney act" data-act="chimney"><path d="M${x + 38} ${y - h - rh * 0.55} v-22 h-6 v-8 h24 v8 h-6 v22 l11 20 h-34z" fill="#f8f4f2" ${st(2.6)}/>
+        <path d="M${x + 34} ${y - h - rh * 0.55 + 9} h26 l5 10 h-36z" fill="${o.liquid}"/>
+        <g class="bubbles"><circle cx="${x + 44}" cy="${y - h - rh * 0.55 - 38}" r="5" fill="${o.liquid}" ${st(2)}/><circle cx="${x + 52}" cy="${y - h - rh * 0.55 - 52}" r="3.6" fill="${o.liquid}" ${st(1.8)}/><circle cx="${x + 41}" cy="${y - h - rh * 0.55 - 63}" r="2.8" fill="${o.liquid}" ${st(1.6)}/></g></g>
+      ${[-1, 1].map((d) => `<rect x="${x + d * 52 - 18}" y="${y - h + 18}" width="36" height="30" rx="6" fill="#eeb6b7" ${st(2.6)}/><path d="M${x + d * 52} ${y - h + 18} v30" ${st(2)}/>`).join("")}
+      <path d="M${x - 19} ${y} v-34 q0 -19 19 -19 q19 0 19 19 v34z" fill="#836763" ${st(2.8)}/>
+      ${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return `<circle cx="${x + Math.cos(a) * 7}" cy="${y - 34 + Math.sin(a) * 7}" r="2.6" fill="#f6d3d3"/>`; }).join("")}
     </g>`;
   }
   function tower(x, y) {
-    return `<g class="house">
-      ${shadow(x, y + 8, 110, 20)}
-      <rect x="${x - 70}" y="${y - 120}" width="140" height="120" fill="#efe3d3" ${st()}/>
-      <ellipse cx="${x}" cy="${y - 120}" rx="70" ry="14" fill="#e3d3c0" ${st()}/>
-      <path d="M${x - 82} ${y - 122} L${x} ${y - 230} L${x + 82} ${y - 122}Z" fill="#55647c" ${st()}/>
-      <path d="M${x - 40} ${y - 170} L${x} ${y - 230} L${x - 10} ${y - 150}z" fill="rgba(255,255,255,.15)"/>
-      <path d="M${x} ${y - 230} v-40" ${st(3)}/><path class="flag" d="M${x} ${y - 270} q18 -6 34 2 q-16 6 -34 14z" fill="#eeb6b7" ${st(2.4)}/>
-      <circle cx="${x}" cy="${y - 175}" r="16" fill="#ffd98a" ${st(2.6)}/><path d="M${x - 7} ${y - 181} h14 v4 q0 7 -7 7 q-7 0 -7 -7z M${x - 2} ${y - 170} v4 h4 v-4" fill="#d4a94a" ${st(1.6)}/>
-      ${[-46, 46].map((d) => `<rect x="${x + d - 12}" y="${y - 92}" width="24" height="34" rx="12" fill="#ffd98a" ${st(2.4)}/>`).join("")}
-      <path d="M${x - 22} ${y} v-46 q0 -22 22 -22 q22 0 22 22 v46z" fill="#836763" ${st(2.6)}/>
-      <rect x="${x - 50}" y="${y - 138}" width="100" height="22" rx="6" fill="#29201b" ${st(2)}/>
-      <text x="${x}" y="${y - 122}" text-anchor="middle" font-family="Archivo Black, Inter Tight, sans-serif" font-size="15" fill="#eeb6b7" letter-spacing="2">QUIZ</text>
-    </g>`;
+    return `<g class="house">${shadow(x, y + 8, 120, 20)}
+      <rect x="${x - 76}" y="${y - 140}" width="152" height="140" fill="#f8f4f2" ${st()}/>
+      <path d="M${x - 90} ${y - 140} L${x} ${y - 260} L${x + 90} ${y - 140}Z" fill="${INK}" ${st()}/>
+      <path d="M${x - 40} ${y - 196} L${x} ${y - 260} L${x - 14} ${y - 170}z" fill="rgba(255,255,255,.12)"/>
+      <path d="M${x} ${y - 260} v-46" ${st(3.4)}/><path class="flag" d="M${x} ${y - 306} q20 -7 38 2 q-18 7 -38 16z" fill="#eeb6b7" ${st(2.6)}/>
+      <circle cx="${x}" cy="${y - 190}" r="20" fill="#eeb6b7" ${st(2.8)}/><path d="M${x - 9} ${y - 198} h18 v5 q0 9 -9 9 q-9 0 -9 -9z M${x - 3} ${y - 184} v5 h6 v-5" fill="#f8f4f2" ${st(1.8)}/>
+      <rect x="${x - 56}" y="${y - 128}" width="112" height="28" rx="8" fill="${INK}"/>
+      <text x="${x}" y="${y - 107}" text-anchor="middle" font-family="Archivo Black, Inter Tight, sans-serif" font-size="19" fill="#eeb6b7" letter-spacing="3">QUIZ</text>
+      ${[-1, 1].map((d) => `<rect x="${x + d * 48 - 13}" y="${y - 86}" width="26" height="36" rx="13" fill="#eeb6b7" ${st(2.6)}/>`).join("")}
+      <path d="M${x - 24} ${y} v-46 q0 -24 24 -24 q24 0 24 24 v46z" fill="#55647c" ${st(2.8)}/></g>`;
   }
-  function fence(x1, y1, x2, n) {
-    let s = `<path d="M${x1} ${y1 - 14} H${x2} M${x1} ${y1 - 24} H${x2}" stroke="#9a6b47" stroke-width="5" stroke-linecap="round"/>`;
-    for (let i = 0; i <= n; i++) { const x = x1 + ((x2 - x1) * i) / n; s += `<rect x="${x - 5}" y="${y1 - 32}" width="10" height="32" rx="4" fill="#b07a50" ${st(2.2)}/>`; }
-    return `<g>${s}</g>`;
+  function pond(x, y) {
+    return `<g>${shadow(x, y + 8, 168, 34)}<ellipse cx="${x}" cy="${y}" rx="160" ry="58" fill="url(#water)" ${st()}/>
+      <path class="ripple" d="M${x - 100} ${y - 8} q20 -8 40 0 M${x + 30} ${y + 14} q20 -8 40 0 M${x - 30} ${y + 30} q16 -6 32 0" stroke="#dfe6f0" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <g class="fish act" data-act="fish"><path d="M${x + 50} ${y - 10} q16 -12 32 0 q-16 12 -32 0z" fill="#eeb6b7" ${st(2.4)}/><path d="M${x + 50} ${y - 10} l-10 -7 v14z" fill="#eeb6b7" ${st(2.4)}/><circle cx="${x + 74}" cy="${y - 12}" r="2" fill="${INK}"/></g></g>`;
+  }
+  function bed(x, y) {
+    return `<g class="act bed" data-act="bed">${shadow(x, y + 8, 60, 14)}
+      <path d="M${x} ${y - 30} l52 15 v30 l-52 15 l-52 -15 v-30z" fill="#c29d9a" ${st(2.8)}/>
+      ${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2 - Math.PI / 2, fx = x + Math.cos(a) * 34, fy = y + Math.sin(a) * 18; return `<circle cx="${fx}" cy="${fy}" r="8" fill="${i % 2 ? "#f8f4f2" : "#eeb6b7"}" ${st(2)}/>`; }).join("")}
+      <circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#f8f4f2" stroke-width="3.4"/></g>`;
+  }
+  function board(x, y) {
+    return `<g class="act" data-act="board">${shadow(x, y + 2, 52, 8)}<path d="M${x - 32} ${y} v-28 M${x + 32} ${y} v-28" ${st(5)}/>
+      <rect x="${x - 60}" y="${y - 100}" width="120" height="74" rx="8" fill="${INK}"/>
+      ${Array.from({ length: 18 }, (_, i) => { const c = i % 9, r = Math.floor(i / 9); return `<rect x="${x - 50 + c * 11.4}" y="${y - 90 + r * 13}" width="9" height="10" rx="2" fill="${["#eeb6b7", "#7d8ca5", "#f8f4f2", "#c29d9a"][(i * 7) % 4]}"/>`; }).join("")}
+      <text x="${x}" y="${y - 40}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700" fill="#eeb6b7">PSE</text></g>`;
+  }
+  function mailbox(x, y) {
+    return `<g class="act" data-act="mail">${shadow(x, y + 2, 14, 4)}<rect x="${x - 3}" y="${y - 30}" width="6" height="30" fill="${INK}"/>
+      <path d="M${x - 17} ${y - 48} h34 v20 h-34z M${x - 17} ${y - 48} q17 -16 34 0" fill="#55647c" ${st(2.6)}/><rect class="mflag" x="${x + 17}" y="${y - 54}" width="5" height="16" fill="#eeb6b7" ${st(1.6)}/></g>`;
+  }
+  function bench(x, y) {
+    return `<g class="act" data-act="bench">${shadow(x, y + 4, 40, 6)}<rect x="${x - 34}" y="${y - 18}" width="68" height="12" rx="5" fill="#c29d9a" ${st(2.6)}/>
+      <rect x="${x - 34}" y="${y - 36}" width="68" height="13" rx="5" fill="#a8817c" ${st(2.6)}/><path d="M${x - 26} ${y - 6} v9 M${x + 26} ${y - 6} v9" ${st(3.4)}/>
+      <circle cx="${x + 2}" cy="${y - 46}" r="8" fill="#f8f4f2" ${st(2.2)}/></g>`;
+  }
+  function mush(x, y, s) {
+    return `<g class="act" data-act="mush">${shadow(x, y + 2, 13 * s, 4 * s)}<rect x="${x - 4.5 * s}" y="${y - 15 * s}" width="${9 * s}" height="${15 * s}" rx="${3.5 * s}" fill="#f8f4f2" ${st(2.2)}/>
+      <path d="M${x - 15 * s} ${y - 13 * s} q${15 * s} ${-24 * s} ${30 * s} 0z" fill="#eeb6b7" ${st(2.4)}/><circle cx="${x - 4 * s}" cy="${y - 21 * s}" r="${2.6 * s}" fill="#f8f4f2"/><circle cx="${x + 6 * s}" cy="${y - 17 * s}" r="${2 * s}" fill="#f8f4f2"/></g>`;
   }
 
-  function scene() {
-    const PATH = "#d9b98d", EDGE = "#c39a6e";
-    const path = (d, w) => `<path d="${d}" fill="none" stroke="${EDGE}" stroke-width="${w + 10}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${PATH}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const R = rnd(7);
-    let grass = "";
-    for (let i = 0; i < 160; i++) { const x = R() * 1000, y = R() * 1000; grass += `<path d="M${x} ${y} l2 -6 l2 6" stroke="#6f9a4e" stroke-width="2" fill="none" opacity=".55"/>`; }
-    return `<svg class="world-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+  // ---------- Szene (quer gedacht, hochkant gespiegelt) ----------
+  const PATH = [[-30, 760], [150, 720], [330, 640], [540, 640], [680, 520], [800, 480], [960, 540], [1120, 620], [1300, 580], [1480, 600], [1640, 640]];
+  const STATIONS = { u1: [330, 600], u2: [800, 440], quiz: [1300, 540] };
+  const OBJ = [
+    ["tree", 110, 500, 62, "blossom", 1], ["pine", 220, 300, 90], ["tree", 470, 360, 54, "taupe"], ["pine", 560, 230, 70], ["tree", 640, 330, 46, "blossom", 1],
+    ["tree", 1000, 330, 58, "slate"], ["pine", 1120, 250, 80], ["tree", 1500, 360, 56, "blossom", 1], ["pine", 1560, 820, 76], ["tree", 1000, 830, 52, "taupe", 1],
+    ["tree", 210, 880, 50, "slate"], ["pine", 60, 230, 70], ["tree", 1420, 860, 44, "blossom"],
+    ["bush", 520, 520, 34, "#f8f4f2"], ["bush", 1180, 440, 30, "#eeb6b7"], ["bush", 420, 800, 30], ["bush", 1560, 520, 28, "#f8f4f2"], ["bush", 860, 300, 28],
+    ["flowers", 190, 600, 3], ["flowers", 940, 680, 5], ["flowers", 1420, 690, 9], ["flowers", 620, 760, 11],
+    ["lantern", 230, 700], ["lantern", 460, 620], ["lantern", 700, 590], ["lantern", 930, 500], ["lantern", 1150, 690], ["lantern", 1440, 560],
+    ["pond", 700, 800], ["bed", 1020, 640], ["board", 120, 690], ["mail", 440, 560], ["bench", 1200, 530], ["mush", 900, 850, 1], ["mush", 930, 862, 0.7], ["mush", 330, 330, 0.9]
+  ];
+
+  function catmull(pts) {
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
+    }
+    return d;
+  }
+
+  function scene(land, houses) {
+    const T = (x, y) => (land ? [x, y] : [y, x]);
+    const W = land ? 1600 : 900, H = land ? 900 : 1600;
+    const pts = PATH.map(([x, y]) => T(x, y)), pd = catmull(pts);
+    const items = OBJ.map((o) => { const [x, y] = T(o[1], o[2]); return { o, x, y }; });
+    Object.entries(STATIONS).forEach(([k, [x, y]]) => { const [a, b] = T(x, y); items.push({ o: [k], x: a, y: b }); });
+    items.sort((a, b) => a.y - b.y);
+    const draw = ({ o, x, y }) => {
+      switch (o[0]) {
+        case "tree": return tree(x, y, o[3], o[4], o[5]);
+        case "pine": return pine(x, y, o[3]);
+        case "bush": return bush(x, y, o[3], o[4]);
+        case "flowers": return flowers(x, y, o[3]);
+        case "lantern": return lantern(x, y);
+        case "bed": return bed(x, y);
+        case "board": return board(x, y);
+        case "mail": return mailbox(x, y);
+        case "bench": return bench(x, y);
+        case "mush": return mush(x, y, o[3]);
+        case "u1": return house(x, y, houses.u1);
+        case "u2": return house(x, y, houses.u2);
+        case "quiz": return tower(x, y);
+      }
+      return "";
+    };
+    const pondItem = items.find((i) => i.o[0] === "pond");
+    return `<svg class="world-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="dusk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb46b" stop-opacity=".28"/><stop offset=".55" stop-color="#ff9a6b" stop-opacity=".06"/><stop offset="1" stop-color="#4b3d7a" stop-opacity=".26"/></linearGradient>
-        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6d2"/><stop offset="1" stop-color="#5a8fb3"/></linearGradient>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="rgba(41,32,27,.09)"/></pattern>
+        <radialGradient id="lglow"><stop offset="0" stop-color="#eeb6b7" stop-opacity=".8"/><stop offset="1" stop-color="#eeb6b7" stop-opacity="0"/></radialGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8ca5"/><stop offset="1" stop-color="#55647c"/></linearGradient>
       </defs>
-      <rect width="1000" height="1000" fill="#8db567"/>
-      <path d="M0 0 H1000 V90 Q700 120 500 80 Q250 40 0 110Z" fill="#7aa75a"/>
-      ${grass}
-      <!-- Fluss -->
-      <path d="M-20 640 C150 600 300 700 500 660 C700 620 820 700 1020 650 L1020 740 C820 790 700 710 500 750 C300 790 150 690 -20 730Z" fill="url(#water)" stroke="#b88f63" stroke-width="10"/>
-      <path class="ripple" d="M60 690 q30 -8 60 0 M260 708 q30 -8 60 0 M640 680 q30 -8 60 0 M840 700 q30 -8 60 0" stroke="#d8eef8" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <g class="fish act" data-act="fish"><path d="M700 708 q14 -10 28 0 q-14 10 -28 0z" fill="#eeb6b7" ${st(2)}/><path d="M700 708 l-8 -6 v12z" fill="#eeb6b7" ${st(2)}/><circle cx="722" cy="706" r="1.8" fill="${LN}"/></g>
-      <!-- Wege -->
-      ${path("M500 1010 L500 470", 46)}
-      ${path("M500 900 C430 905 360 935 290 935", 38)}
-      ${path("M500 440 C600 440 690 450 740 420", 38)}
-      ${path("M500 470 L500 275", 46)}
-      <ellipse cx="500" cy="455" rx="112" ry="62" fill="${EDGE}"/><ellipse cx="500" cy="455" rx="104" ry="56" fill="${PATH}"/>
-      <!-- Brücke -->
-      <g>${shadow(500, 760, 50, 8)}<rect x="462" y="610" width="76" height="160" rx="6" fill="#a8774f" ${st()}/>
-        ${Array.from({ length: 9 }, (_, i) => `<path d="M464 ${626 + i * 17} H536" stroke="#7d5636" stroke-width="2.4"/>`).join("")}
-        <rect x="452" y="604" width="12" height="172" rx="5" fill="#8a5f3e" ${st(2.4)}/><rect x="536" y="604" width="12" height="172" rx="5" fill="#8a5f3e" ${st(2.4)}/>
-        ${[604, 690, 764].map((y) => `<rect x="448" y="${y - 6}" width="20" height="16" rx="5" fill="#b07a50" ${st(2)}/><rect x="532" y="${y - 6}" width="20" height="16" rx="5" fill="#b07a50" ${st(2)}/>`).join("")}</g>
-      <!-- Blumenbeet als Benzolring -->
-      <g class="act bed" data-act="bed">${shadow(500, 470, 52, 16)}
-        <path d="M500 420 l42 24 v36 l-42 24 l-42 -24 v-36z" fill="#7a5a3c" ${st(2.6)} transform="translate(0 0) scale(1 .7)" style="transform-origin:500px 462px"/>
-        ${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2 - Math.PI / 2, fx = 500 + Math.cos(a) * 30, fy = 462 + Math.sin(a) * 18; return `<circle cx="${fx}" cy="${fy}" r="7" fill="${["#f6c2cc", "#fff3c4", "#c7d4ea"][i % 3]}" ${st(1.6)}/><circle cx="${fx}" cy="${fy}" r="2.4" fill="#f2c94c"/>`; }).join("")}
-        <circle cx="500" cy="462" r="12" fill="none" stroke="#fff3c4" stroke-width="3"/></g>
-      <!-- Bank -->
-      <g class="act" data-act="bench"><rect x="590" y="472" width="62" height="10" rx="4" fill="#b07a50" ${st(2.2)}/><rect x="590" y="456" width="62" height="12" rx="4" fill="#c98f5f" ${st(2.2)}/>
-        <path d="M596 482 v10 M646 482 v10" ${st(3)}/><circle cx="620" cy="446" r="7" fill="#fff" ${st(2)}/><path d="M616 444 h8" stroke="#c7a27a" stroke-width="2"/></g>
-      <!-- Stationen -->
-      ${house(270, 930, { w: 150, wall: "#f4e7d6", roof: "#c2665a", door: "#7aa38a", liquid: "#f6c2cc", lit: true })}
-      ${house(745, 410, { w: 160, wall: "#efe1cf", roof: "#55647c", door: "#c98f5f", liquid: "#bfe59a", lit: true })}
-      ${tower(500, 268)}
-      <!-- Periodensystem-Tafel -->
-      <g class="act" data-act="board">${shadow(660, 900, 46, 8)}<path d="M630 900 v-26 M690 900 v-26" ${st(4)}/>
-        <rect x="606" y="814" width="108" height="64" rx="6" fill="#3a3230" ${st(2.6)}/>
-        ${Array.from({ length: 18 }, (_, i) => { const col = i % 9, row = Math.floor(i / 9); return `<rect x="${614 + col * 11}" y="${824 + row * 12}" width="9" height="9" rx="1.6" fill="${["#eeb6b7", "#c7d4ea", "#fff3c4", "#bfe59a"][(i * 7) % 4]}"/>`; }).join("")}
-        <rect x="614" y="852" width="92" height="18" rx="3" fill="#55647c"/><text x="660" y="865" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#fff">PSE</text></g>
-      <!-- Briefkasten -->
-      <g class="act" data-act="mail" transform="translate(-20 -95)">${shadow(408, 926, 14, 4)}<rect x="404" y="896" width="6" height="30" fill="#7a4f34"/>
-        <path d="M392 878 h30 v18 h-30z M392 878 q15 -14 30 0" fill="#c2665a" ${st(2.4)}/><rect class="mflag" x="422" y="872" width="4" height="14" fill="#f2c94c" ${st(1.4)}/></g>
-      <!-- Pilze -->
-      <g class="act" data-act="mush">${[[150, 560, 1], [172, 572, 0.7], [840, 820, 0.9]].map(([x, y, s]) => `<g>${shadow(x, y + 2, 12 * s, 4 * s)}<rect x="${x - 4 * s}" y="${y - 14 * s}" width="${8 * s}" height="${14 * s}" rx="${3 * s}" fill="#fff6ea" ${st(2)}/><path d="M${x - 14 * s} ${y - 12 * s} q${14 * s} ${-22 * s} ${28 * s} 0z" fill="#d9534f" ${st(2)}/><circle cx="${x - 4 * s}" cy="${y - 19 * s}" r="${2.4 * s}" fill="#fff"/><circle cx="${x + 5 * s}" cy="${y - 16 * s}" r="${1.8 * s}" fill="#fff"/></g>`).join("")}</g>
-      <!-- Zäune -->
-      ${fence(570, 330, 690, 4)}${fence(310, 330, 430, 4)}
-      <!-- Lichterkette -->
-      <path d="M430 560 Q500 590 570 560" stroke="#4f3b2f" stroke-width="2" fill="none"/>
-      ${[0.15, 0.32, 0.5, 0.68, 0.85].map((t) => { const x = 430 + 140 * t, y = 560 + 30 * 4 * t * (1 - t) * 0.83; return `<circle class="bulb" cx="${x}" cy="${y + 4}" r="4.6" fill="#ffd98a"/>`; }).join("")}
-      <!-- Laternen -->
-      ${lantern(430, 560, 1)}${lantern(570, 560, 2)}${lantern(560, 880, 3)}${lantern(440, 350, 4)}${lantern(560, 350, 5)}${lantern(395, 885, 6)}${lantern(660, 440, 7)}
-      <!-- Bäume & Büsche -->
-      ${pine(60, 160, 70)}${pine(150, 120, 60)}${pine(900, 140, 72)}${pine(960, 240, 60)}${pine(40, 980, 70)}${pine(960, 1000, 64)}
-      ${tree(250, 200, 52, {})}${tree(780, 230, 50, { atoms: "#eeb6b7" })}${tree(110, 420, 46, { atoms: "#c7d4ea" })}${tree(880, 560, 48, {})}
-      ${tree(170, 640, 40, {})}${tree(880, 880, 52, { atoms: "#fff3c4" })}${tree(330, 520, 40, { atoms: "#bfe59a" })}${tree(650, 600, 34, {})}
-      ${bush(560, 940, 34, "#f6c2cc")}${bush(240, 470, 30, "#fff3c4")}${bush(820, 330, 30, "#f6c2cc")}${bush(380, 960, 26)}${bush(170, 270, 28, "#c7d4ea")}${bush(640, 180, 26)}
-      ${flowers(400, 600, 9, 3, ["#fff", "#f6c2cc"])}${flowers(620, 960, 8, 5, ["#fff3c4", "#fff"])}${flowers(130, 760, 9, 9, ["#fff", "#c7d4ea"])}${flowers(860, 460, 7, 11, ["#f6c2cc", "#fff"])}${flowers(300, 380, 8, 13, ["#fff3c4", "#fff"])}
-      <!-- Steine -->
-      <path d="M60 600 q8 -18 26 -10 q12 8 4 18 q-18 6 -30 -8z" fill="#a9a39b" ${st(2.4)}/><path d="M930 430 q6 -14 20 -8 q10 6 2 14 q-14 4 -22 -6z" fill="#a9a39b" ${st(2.4)}/>
-      <!-- Abendlicht -->
-      <rect width="1000" height="1000" fill="url(#dusk)" pointer-events="none"/>
+      <rect width="${W}" height="${H}" rx="36" fill="#f3ede9"/><rect width="${W}" height="${H}" rx="36" fill="url(#dots)"/>
+      ${pond(pondItem.x, pondItem.y)}
+      <path d="${pd}" fill="none" stroke="${INK}" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pd}" fill="none" stroke="#eeb6b7" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pd}" fill="none" stroke="#f6d3d3" stroke-width="8" stroke-dasharray="2 34" stroke-linecap="round"/>
+      ${items.map(draw).join("")}
     </svg>`;
   }
 
   // ---------- Fakten zum Anklicken ----------
   const FACTS = {
-    tree: ["Atom-Früchte! 🍎 Ein Atom ist so klein, dass 10 Millionen nebeneinander nur 1 mm ergeben.", "Kohlenstoff ist das Element des Lebens – jedes Blatt hier besteht zum Großteil daraus.", "Bäume machen Photosynthese: aus CO₂ und H₂O wird Glucose und O₂."],
-    lantern: ["Laterne an/aus 💡 Früher brannte in Laternen Gas – Methan, das einfachste Alkan.", "Eine Flamme ist eine Oxidation: Brennstoff + Sauerstoff → CO₂ + H₂O + Energie."],
-    chimney: ["Blubb! 🫧 Im Kolben-Schornstein reagiert gerade etwas.", "Aldehyde riechen oft stark – Zimtaldehyd gibt Zimt seinen Duft.", "Aceton (Propanon) steckt in Nagellackentferner."],
-    fish: ["Plitsch! 🐟 Wasser (H₂O) ist polar – deshalb bildet es Wasserstoffbrücken.", "Fische atmen gelösten Sauerstoff aus dem Wasser."],
-    bed: ["Ein Benzol-Beet! 🌼 Sechs C-Atome im Ring, die Elektronen sind delokalisiert (Mesomerie).", "Die Blumen duften – viele Blütendüfte sind Aldehyde und Ester."],
-    bench: ["Eine Teetasse ☕ Koffein ist ein Molekül mit 4 Stickstoffatomen.", "Kurze Pause? Chemie wartet auf dich. 😄"],
-    board: ["Das Periodensystem 📋 Aktuell sind 118 Elemente bekannt.", "Nach rechts und oben steigt die Elektronegativität. Fluor ist der Spitzenreiter."],
-    mail: ["Post für dich ✉️ Tipp: Aldehyd = C=O am Kettenende (-al), Keton = C=O in der Kette (-on).", "Post für dich ✉️ Tipp: Primäre Alkohole → Aldehyde, sekundäre Alkohole → Ketone."],
-    mush: ["Achtung, nicht essen! 🍄 Fliegenpilze enthalten giftige Stoffe.", "Pilze bauen Zellulose ab – Chemie im Waldboden."],
-    pet: ["Hallo! Hast du heute schon geübt? 😊", "Ich mag Aldehyde – die riechen so gut!", "Wusstest du? Ketone können nicht einfach weiter oxidiert werden.", "Fehling-Probe positiv = ziegelrot! 🧱", "Ich hab gehört, im Quiz-Turm gibt's Punkte! 🏆"]
+    tree: ["Atom-Früchte! Ein Atom ist so klein, dass 10 Millionen nebeneinander nur 1 mm ergeben.", "Kohlenstoff ist das Element des Lebens – jedes Blatt besteht zum Großteil daraus."],
+    lantern: ["Laterne an/aus 💡 Früher brannte in Laternen Gas – Methan, das einfachste Alkan.", "Eine Flamme ist eine Oxidation: Brennstoff + O₂ → CO₂ + H₂O + Energie."],
+    chimney: ["Blubb! Im Kolben-Schornstein reagiert gerade etwas.", "Zimtaldehyd gibt Zimt seinen Duft.", "Aceton (Propanon) steckt in Nagellackentferner."],
+    fish: ["Plitsch! Wasser ist polar – deshalb bildet es Wasserstoffbrücken.", "Fische atmen gelösten Sauerstoff aus dem Wasser."],
+    bed: ["Ein Benzol-Beet: sechs C-Atome im Ring, die Elektronen sind delokalisiert.", "Viele Blütendüfte sind Aldehyde."],
+    bench: ["Koffein ist ein Molekül mit 4 Stickstoffatomen. ☕", "Kurze Pause? Chemie wartet auf dich."],
+    board: ["Aktuell sind 118 Elemente bekannt.", "Nach rechts und oben steigt die Elektronegativität – Fluor ist Spitzenreiter."],
+    mail: ["Tipp: Aldehyd = C=O am Kettenende (-al), Keton = C=O in der Kette (-on).", "Tipp: primärer Alkohol → Aldehyd, sekundärer Alkohol → Keton."],
+    mush: ["Nicht essen! 🍄 Manche Pilze enthalten giftige Stoffe."],
+    pet: ["Hallo! Hast du heute schon geübt? 😊", "Ich mag Aldehyde – die riechen so gut!", "Ketone lassen sich nicht einfach weiter oxidieren.", "Fehling-Probe positiv = ziegelrot!", "Im Quiz-Turm gibt's Punkte! 🏆"]
   };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  // ---------- Wege für Begleiter (Welt-Koordinaten) ----------
-  const NODES = { a: [500, 975], b: [500, 905], c: [345, 932], d: [500, 790], e: [500, 520], f: [430, 455], g: [580, 470], h: [635, 462], i: [500, 340], j: [380, 470] };
-  const EDGES = [["a", "b"], ["b", "c"], ["b", "d"], ["d", "e"], ["e", "f"], ["e", "g"], ["g", "h"], ["f", "j"], ["e", "i"], ["f", "i"], ["g", "i"]];
-  const nb = (n) => EDGES.filter((e) => e.includes(n)).map((e) => (e[0] === n ? e[1] : e[0]));
-
   window.renderWorld = function (root, opts) {
-    root.innerHTML = `<div class="world-scroll"><div class="world">${scene()}<div class="world-ui"></div></div></div>`;
-    const scroll = root.querySelector(".world-scroll"), world = root.querySelector(".world"), ui = root.querySelector(".world-ui");
-    const pos = (x, y) => `left:${x / 10}%;top:${y / 10}%`;
+    const land = root.clientWidth >= root.clientHeight;
+    const W = land ? 1600 : 900, H = land ? 900 : 1600;
+    const T = (x, y) => (land ? [x, y] : [y, x]);
+    root.innerHTML = `<div class="world">${scene(land, { u1: { roof: "#eeb6b7", liquid: "#eeb6b7" }, u2: { roof: "#55647c", liquid: "#7d8ca5" } })}<div class="world-ui"></div></div>`;
+    const world = root.querySelector(".world"), ui = root.querySelector(".world-ui");
+    const fit = () => { const cs = getComputedStyle(root); const r = { width: root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), height: root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) }; const s = Math.min(r.width / W, r.height / H); world.style.width = W * s + "px"; world.style.height = H * s + "px"; world.style.setProperty("--u", s + "px"); };
+    fit();
+    const pos = (x, y) => `left:${(x / W) * 100}%;top:${(y / H) * 100}%`;
 
-    // Stationen
-    ui.innerHTML = opts.nodes.map((n) => `<button class="station ${n.st}" data-k="${n.k}" style="${pos(n.x, n.y)}">
-        <span class="sign">${n.st === "done" ? "✓ " : n.st === "lock" ? "🔒 " : ""}${esc(n.t)}<small>${esc(n.res || n.sub)}</small></span></button>`).join("")
-      + (opts.nodes.find((n) => n.st === "cur") ? (() => { const c = opts.nodes.find((n) => n.st === "cur"); return `<span class="wbubble" style="${pos(c.x, c.y - 150)}">${c.k === "quiz" ? "Quiz starten!" : "Hier geht's los!"}</span>`; })() : "");
+    ui.innerHTML = opts.nodes.map((n, i) => { const [x, y] = T(...STATIONS[n.k]); return `<button class="station ${n.st}" data-k="${n.k}" style="${pos(x, y + 26)}">
+        <span class="num">${n.st === "done" ? "✓" : n.st === "lock" ? "🔒" : i + 1}</span><span class="txt">${esc(n.t)}<small>${esc(n.res || n.sub)}</small></span></button>`; }).join("");
+    const cur = opts.nodes.find((n) => n.st === "cur");
+    if (cur) { const [x, y] = T(...STATIONS[cur.k]); ui.insertAdjacentHTML("beforeend", `<span class="wbubble" style="${pos(x, y - (cur.k === "quiz" ? 320 : 190))}">${cur.k === "quiz" ? "Quiz starten!" : "Hier geht's los!"}</span>`); }
     ui.querySelectorAll(".station").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); opts.onNode(b.dataset.k); }));
 
-    // Klicks auf Details
     let tip = null;
     const say = (text, x, y) => {
       if (tip) tip.remove();
-      tip = document.createElement("div");
-      tip.className = "wtip pop";
-      tip.textContent = text;
-      tip.style.cssText = pos(x, y);
-      ui.appendChild(tip);
-      clearTimeout(say.t); say.t = setTimeout(() => tip && tip.remove(), 4200);
+      tip = document.createElement("div"); tip.className = "wtip pop"; tip.textContent = text; tip.style.cssText = pos(x, y);
+      ui.appendChild(tip); clearTimeout(say.t); say.t = setTimeout(() => tip && tip.remove(), 4200);
     };
-    const toWorld = (ev) => { const r = world.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * 1000, ((ev.clientY - r.top) / r.height) * 1000]; };
+    const toWorld = (ev) => { const r = world.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H]; };
     world.querySelector("svg").addEventListener("click", (ev) => {
-      const el = ev.target.closest("[data-act]");
-      if (!el) return;
+      const el = ev.target.closest("[data-act]"); if (!el) return;
       const act = el.dataset.act, [x, y] = toWorld(ev);
-      el.classList.remove("poke"); void el.getBBox(); el.classList.add("poke");
-      setTimeout(() => el.classList.remove("poke"), 1200);
+      el.classList.remove("poke"); void el.getBBox(); el.classList.add("poke"); setTimeout(() => el.classList.remove("poke"), 1200);
       if (act === "lantern") el.classList.toggle("on");
       if (act === "tree") { const f = el.querySelector(".fruit:not(.fell)"); if (f) { f.classList.add("fell"); setTimeout(() => f.classList.remove("fell"), 6000); } }
       say(pick(FACTS[act] || FACTS.pet), x, y - 30);
     });
 
-    // Begleiter, die herumlaufen
+    // Begleiter laufen auf dem Weg hin und her
+    const P = PATH.slice(1, -1).map(([x, y]) => T(x, y + 10));
     const own = opts.profile && opts.profile.pet && opts.profile.pet !== "keins" ? opts.profile.pet : null;
-    const crew = PETS.map((p) => p.id).filter((id) => id !== "keins" && id !== own);
-    const walkers = [];
-    const start = ["a", "e", "h", "i", "c"];
-    crew.slice(0, 4).concat(own ? [own] : []).forEach((id, k) => {
-      const isOwn = id === own;
+    const crew = PETS.map((p) => p.id).filter((id) => id !== "keins" && id !== own).slice(0, 3);
+    const curIdx = cur ? { u1: 1, u2: 4, quiz: 7 }[cur.k] : 4;
+    const list = crew.map((id, k) => ({ id, i: [0, 4, 8][k] })).concat(own ? [{ id: own, i: Math.min(P.length - 1, curIdx + 1), own: true }] : []);
+    list.forEach((m, k) => {
       const w = document.createElement("div");
-      w.className = "walker" + (isOwn ? " own" : "");
-      const at = isOwn ? (opts.nodes.find((n) => n.st === "cur") ? (opts.nodes.find((n) => n.st === "cur").k === "u1" ? "c" : opts.nodes.find((n) => n.st === "cur").k === "u2" ? "h" : "i") : "e") : start[k % start.length];
-      const [x, y] = NODES[at];
+      w.className = "walker" + (m.own ? " own" : "");
+      const [x, y] = P[m.i];
       w.style.cssText = pos(x, y);
-      w.innerHTML = petEl(id, isOwn ? "wave" : "idle") + (isOwn ? `<span class="me-tag">${esc(opts.profile.name)}</span>` : "");
+      w.innerHTML = petEl(m.id, m.own ? "wave" : "idle") + (m.own ? `<span class="me-tag">${esc(opts.profile.name)}</span>` : "");
       ui.appendChild(w);
       const pe = w.querySelector(".pet"); pe.dataset.rest = "idle";
-      const obj = { w, pe, at, x, y, isOwn, busy: false };
-      walkers.push(obj);
+      const o = { w, pe, i: m.i, dir: k % 2 ? -1 : 1, x, y, busy: false, own: m.own };
       pe.onclick = (e) => {
-        e.stopPropagation();
-        obj.busy = true; clearTimeout(obj.t);
-        obj.w.style.transition = "none"; const r = obj.w.getBoundingClientRect(), wr = world.getBoundingClientRect();
-        obj.x = ((r.left + r.width / 2 - wr.left) / wr.width) * 1000; obj.y = ((r.bottom - wr.top) / wr.height) * 1000; obj.w.style.cssText = pos(obj.x, obj.y);
-        pe.classList.remove("flip");
-        petPlay(pe, "wave");
-        say(pick(FACTS.pet), obj.x, obj.y - 120);
-        obj.t = setTimeout(() => { petPlay(pe, "idle"); obj.busy = false; plan(obj, 1500); }, 2200);
+        e.stopPropagation(); o.busy = true; clearTimeout(o.t);
+        const r = w.getBoundingClientRect(), wr = world.getBoundingClientRect();
+        o.x = ((r.left + r.width / 2 - wr.left) / wr.width) * W; o.y = ((r.bottom - wr.top) / wr.height) * H;
+        w.style.transition = "none"; w.style.cssText = pos(o.x, o.y);
+        pe.classList.remove("flip"); petPlay(pe, "wave"); say(pick(FACTS.pet), o.x, o.y - (land ? 110 : 150));
+        o.t = setTimeout(() => { petPlay(pe, "idle"); o.busy = false; o.t = setTimeout(() => step(o), 1500); }, 2200);
       };
-      if (isOwn) setTimeout(() => petPlay(pe, "idle"), 2600);
-      plan(obj, isOwn ? 6000 : 800 + k * 900);
+      if (m.own) setTimeout(() => petPlay(pe, "idle"), 2600);
+      if (!m.own) o.t = setTimeout(() => step(o), 800 + k * 1100);
     });
-    function plan(o, wait) {
-      clearTimeout(o.t);
-      o.t = setTimeout(() => step(o), wait);
-    }
     function step(o) {
       if (!document.body.contains(o.w) || o.busy) return;
-      const opts2 = nb(o.at);
-      const next = opts2[Math.floor(Math.random() * opts2.length)];
-      const [nx, ny] = NODES[next];
-      const d = Math.hypot(nx - o.x, ny - o.y), dur = d / 55;
-      petPlay(o.pe, "walk");
-      o.pe.classList.toggle("flip", nx < o.x);
+      let n = o.i + o.dir;
+      if (n < 0 || n >= P.length) { o.dir *= -1; n = o.i + o.dir; }
+      const [nx, ny] = P[n], d = Math.hypot(nx - o.x, ny - o.y), dur = d / 70;
+      petPlay(o.pe, "walk"); o.pe.classList.toggle("flip", nx < o.x - 1 || (Math.abs(nx - o.x) < 1 && o.dir < 0));
       o.w.style.transition = `left ${dur}s linear, top ${dur}s linear`;
-      o.w.style.left = nx / 10 + "%"; o.w.style.top = ny / 10 + "%";
-      o.x = nx; o.y = ny; o.at = next;
+      o.w.style.left = (nx / W) * 100 + "%"; o.w.style.top = (ny / H) * 100 + "%";
+      o.x = nx; o.y = ny; o.i = n;
       o.t = setTimeout(() => {
-        o.pe.classList.remove("flip");
-        petPlay(o.pe, Math.random() < 0.3 ? "side" : "idle");
-        plan(o, 1500 + Math.random() * 4000);
+        if (Math.random() < 0.35) { o.pe.classList.remove("flip"); petPlay(o.pe, Math.random() < 0.5 ? "idle" : "side"); o.t = setTimeout(() => step(o), 1500 + Math.random() * 3000); }
+        else step(o);
       }, dur * 1000);
     }
 
-    // zur aktuellen Station scrollen
-    const cur = opts.nodes.find((n) => n.st === "cur") || opts.nodes[opts.nodes.length - 1];
-    requestAnimationFrame(() => {
-      scroll.scrollLeft = (cur.x / 1000) * world.offsetWidth - scroll.clientWidth / 2;
-      scroll.scrollTop = (cur.y / 1000) * world.offsetHeight - scroll.clientHeight * 0.6;
+    // bei Drehung/Größenänderung anpassen
+    let lastLand = land;
+    const ro = new ResizeObserver(() => {
+      if (!document.body.contains(root)) return ro.disconnect();
+      const nowLand = root.clientWidth >= root.clientHeight;
+      if (nowLand !== lastLand) { ro.disconnect(); window.renderWorld(root, opts); } else fit();
     });
-    // Ziehen zum Verschieben (Maus)
-    let drag = null;
-    scroll.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; drag = [e.clientX, e.clientY, scroll.scrollLeft, scroll.scrollTop, false]; });
-    window.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 4) drag[4] = true; scroll.scrollLeft = drag[2] - dx; scroll.scrollTop = drag[3] - dy; });
-    window.addEventListener("pointerup", () => { if (drag && drag[4]) { const stop = (e) => { e.stopPropagation(); e.preventDefault(); }; scroll.addEventListener("click", stop, { capture: true, once: true }); } drag = null; });
+    ro.observe(root);
   };
 })();
