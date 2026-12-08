@@ -72,7 +72,7 @@ function avatarEditor(el, opts) {
       <div class="frames">${AV_FRAMES.map((f) => `<button type="button" class="fr" data-f="${f.id}" aria-label="${esc(f.label)}">
         <span class="av f-${f.id}" style="--avs:2.6rem"><span class="in"></span></span><small>${esc(f.label)}</small></button>`).join("")}</div>
       ${typeof PETS !== "undefined" ? `<label class="lbl">Dein Pet</label>
-      <div class="pets">${PETS.map((x) => `<button type="button" class="pt" data-p="${x.id}">${x.id === "keins" ? `<span class="none">✕</span>` : `<span class="pet">${petSVG(x.id)}</span>`}<small>${esc(x.label)}</small></button>`).join("")}</div>` : ""}
+      <div class="pets">${PETS.map((x) => `<button type="button" class="pt" data-p="${x.id}">${x.id === "keins" ? `<span class="none">✕</span>` : petEl(x.id, "idle")}<small>${esc(x.label)}</small></button>`).join("")}</div>` : ""}
       <label class="lbl">Foto</label>
       <div class="photo-row">
         <label class="btn ghost small" for="avFile">Foto wählen</label>

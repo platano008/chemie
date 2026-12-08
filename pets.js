@@ -1,78 +1,202 @@
-// Eigene Pets im Kawaii-Stil (Hase, Hamster, Bär, Pinguin, Schaf) mit Chemie-Accessoires.
-// Einheitliches Gesicht + einheitliche Animationen (idle, freuen, traurig).
+// Pets im Kawaii-Stil mit „Skelett“ (Kopf, Körper, Arme, Beine, Schwanz) – Vorder- und Seitenansicht.
+// Animationen (CSS-Klassen am .pet-Element): a-idle, a-wave, a-cheer, a-cry, a-side, a-walk
 (function () {
-  const INK = "#29201b";
-  // gemeinsames Gesicht im Kawaii-Stil (Knopfaugen blinzeln, drei Münder je nach Stimmung, Bäckchen, Träne)
-  const face = (cy, nose) => `
-    <g class="pet-face" transform="translate(50 ${cy})">
-      <g class="blink"><ellipse cx="-12" cy="0" rx="3.3" ry="4.6" fill="${INK}"/><ellipse cx="12" cy="0" rx="3.3" ry="4.6" fill="${INK}"/></g>
-      <g class="joy-eyes"><path d="M-16 1.5 q4 -6 8 0" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-        <path d="M8 1.5 q4 -6 8 0" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>
-      <ellipse cx="-19" cy="8" rx="4.6" ry="2.8" fill="#f3a6b4" opacity=".9"/><ellipse cx="19" cy="8" rx="4.6" ry="2.8" fill="#f3a6b4" opacity=".9"/>
-      ${nose || `<ellipse cx="0" cy="4.5" rx="2.6" ry="2" fill="#c97b6f" stroke="${INK}" stroke-width="1.4"/>`}
-      <path class="m-neutral" d="M-3 9 q3 2.6 6 0" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path class="m-happy" d="M-4.5 8.5 q4.5 7 9 0 z" fill="${INK}"/>
-      <path class="m-sad" d="M-3 11 q3 -3 6 0" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path class="tear" d="M16 3 q3 5 0 7 q-3 -2 0 -7z" fill="#8fc4ef"/>
-    </g>`;
-  const S = `stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"`;
-  // kleiner Körper mit Outfit, Ärmchen und Füßchen (bei allen gleich)
-  const body = (fur, shirt, extra) => `
-    <ellipse cx="38" cy="95" rx="8" ry="4.5" fill="${fur}" ${S}/><ellipse cx="62" cy="95" rx="8" ry="4.5" fill="${fur}" ${S}/>
-    <ellipse cx="28" cy="80" rx="6" ry="8" fill="${fur}" ${S} transform="rotate(25 28 80)"/><ellipse cx="72" cy="80" rx="6" ry="8" fill="${fur}" ${S} transform="rotate(-25 72 80)"/>
-    <path d="M33 70 h34 q3 0 3 6 v12 q0 6 -6 6 h-28 q-6 0 -6 -6 v-12 q0 -6 3 -6z" fill="${shirt}" ${S}/>${extra || ""}`;
-  const head = (fill) => `<ellipse cx="50" cy="45" rx="36" ry="28" fill="${fill}" ${S}/>`;
-  const BODY = {
-    hoppel: `<g class="pet-body">
-        <ellipse cx="37" cy="14" rx="7.5" ry="18" fill="#fffaf8" ${S} transform="rotate(-8 37 14)"/><ellipse cx="37" cy="15" rx="3.2" ry="11" fill="#f3b8c4" transform="rotate(-8 37 15)"/>
-        <ellipse cx="63" cy="14" rx="7.5" ry="18" fill="#fffaf8" ${S} transform="rotate(8 63 14)"/><ellipse cx="63" cy="15" rx="3.2" ry="11" fill="#f3b8c4" transform="rotate(8 63 15)"/>
-        ${body("#fffaf8", "#eeb6b7")}${head("#fffaf8")}
-        <rect x="27" y="22" width="46" height="5" rx="2.5" fill="#55647c"/>
-        <circle cx="40" cy="24" r="6.5" fill="#d9e6f5" ${S}/><circle cx="60" cy="24" r="6.5" fill="#d9e6f5" ${S}/>
-      </g>${face(48)}`,
-    kruemel: `<g class="pet-body">
-        <circle cx="22" cy="24" r="8" fill="#f2c695" ${S}/><circle cx="22" cy="24" r="3.6" fill="#f3b8c4"/>
-        <circle cx="78" cy="24" r="8" fill="#f2c695" ${S}/><circle cx="78" cy="24" r="3.6" fill="#f3b8c4"/>
-        ${body("#f2c695", "#9fb0cc", `<path d="M47 75 h6 v5 l6 10 q1 3 -2 3 h-14 q-3 0 -2 -3 l6 -10z" fill="#fff" ${S.replace("3.4", "2.2")}/><path d="M44 88 h12 l2 3 q0 2 -2 2 h-12 q-2 0 -2 -2z" fill="#eeb6b7"/>`)}
-        ${head("#f2c695")}<ellipse cx="50" cy="55" rx="20" ry="14" fill="#fff6ea"/>
-      </g>${face(48)}`,
-    brummi: `<g class="pet-body">
-        <circle cx="20" cy="22" r="10" fill="#c99b78" ${S}/><circle cx="20" cy="22" r="4.6" fill="#e8c3a6"/>
-        <circle cx="80" cy="22" r="10" fill="#c99b78" ${S}/><circle cx="80" cy="22" r="4.6" fill="#e8c3a6"/>
-        ${body("#c99b78", "#ffffff", `<path d="M50 70 l-7 9 M50 70 l7 9" stroke="${INK}" stroke-width="2.4" fill="none"/><circle cx="50" cy="84" r="1.6" fill="${INK}"/><circle cx="50" cy="90" r="1.6" fill="${INK}"/>`)}
-        ${head("#c99b78")}<ellipse cx="50" cy="55" rx="14" ry="10" fill="#f1dcc8"/>
-      </g>${face(46, `<ellipse cx="0" cy="5" rx="3.4" ry="2.4" fill="${INK}"/>`)}`,
-    flocke: `<g class="pet-body">
-        ${body("#f3a65e", "#475469", `<path d="M43 71 l7 4 l7 -4 l0 7 l-7 -3 l-7 3z" fill="#eeb6b7" ${S.replace("3.4", "2")}/>`)}
-        ${head("#55647c")}<path d="M24 50 q0 -18 18 -16 q8 2 8 8 q0 -6 8 -8 q18 -2 18 16 q0 18 -26 19 q-26 -1 -26 -19z" fill="#fffaf8"/>
-      </g>${face(48, `<path d="M-4 4 h8 l-4 5z" fill="#f3a65e" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`)}`,
-    woelkchen: `<g class="pet-body">
-        <ellipse cx="17" cy="40" rx="8" ry="5" fill="#d9c7bf" ${S} transform="rotate(-25 17 40)"/><ellipse cx="83" cy="40" rx="8" ry="5" fill="#d9c7bf" ${S} transform="rotate(25 83 40)"/>
-        ${body("#d9c7bf", "#c9a09d")}
-        <path d="M22 40 q-6 -14 8 -18 q4 -12 16 -8 q6 -8 14 0 q12 -4 15 8 q14 4 9 18 q8 12 -4 20 q-2 12 -16 10 q-6 6 -14 2 q-8 4 -14 -2 q-14 2 -16 -10 q-12 -8 2 -20z" fill="#fffaf8" ${S}/>
-        <ellipse cx="50" cy="50" rx="22" ry="17" fill="#f4e7e2"/>
-      </g>${face(50)}`
+  const LN = "#5e4131";
+  const S = `stroke="${LN}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+  const S1 = `stroke="${LN}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"`;
+  const g = (cls, ox, oy, inner) => `<g class="${cls}" style="transform-origin:${ox}px ${oy}px">${inner}</g>`;
+  const HEAD = "M13 42 C13 22 31 15 50 15 C69 15 87 22 87 42 C87 58 72 66 50 66 C28 66 13 58 13 42 Z";
+
+  // ---------- Figuren-Beschreibungen ----------
+  const C = {
+    hoppel: { fur: "#fffaf6", shirt: "#f6c2cc", head: "#fffaf6", ears: "bunny", inner: "#f6c2cc", nose: ["dot", "#f09aa9"], extra: "goggles" },
+    kruemel: { fur: "#f4cf9f", shirt: "#c7d4ea", head: "#f4cf9f", ears: "round", earR: 7, earXY: [25, 21], inner: "#f6c2cc", nose: ["dot", "#e79a8a"], muzzle: "#fff6ea", muzzleBig: true, deco: "flask" },
+    brummi: { fur: "#d2a985", shirt: "#ffffff", head: "#d2a985", ears: "round", earR: 8.5, earXY: [22, 22], inner: "#f0d6bd", nose: ["dark"], muzzle: "#f3dcc6", deco: "coat" },
+    flocke: { fur: "#596a87", shirt: "#596a87", head: "#596a87", ears: "none", nose: ["beak", "#f4b065"], mask: "#fffaf6", feet: "#f4b065", deco: "tux" },
+    woelkchen: { fur: "#e3d3cb", shirt: "#d6b3af", head: "#f8ede8", ears: "sheep", nose: ["dot", "#e9a3a8"], extra: "wool" },
+    mieze: { fur: "#d9b3ae", shirt: "#c7d4ea", head: "#d9b3ae", ears: "cat", inner: "#f6c2cc", nose: ["tri", "#ec8fa3"], extra: "stripes", tail: true, deco: "tube" }
   };
+
+  // ---------- Gesicht ----------
+  function faceFront(c) {
+    const n = c.nose[0], nc = c.nose[1];
+    const nose = n === "dark" ? `<ellipse cx="0" cy="4.6" rx="2.8" ry="2" fill="${LN}"/>`
+      : n === "tri" ? `<path d="M-2.6 3 h5.2 l-2.6 3z" fill="${nc}" ${S1}/>`
+      : n === "beak" ? `<path d="M-3 3 h6 l-3 3.6z" fill="${nc}" ${S1}/>`
+      : `<ellipse cx="0" cy="4.2" rx="2.3" ry="1.6" fill="${nc}" stroke="${LN}" stroke-width="1.2"/>`;
+    const drops = (x) => [0, 1, 2].map((k) => `<path class="drop d${k}" d="M${x} 3 q2 3.2 0 4.6 q-2 -1.4 0 -4.6z" fill="#8fc4ef"/>`).join("");
+    return `<g class="pet-face" transform="translate(50 45)">
+      <g class="eyes"><ellipse cx="-16" cy="0" rx="2.6" ry="3.5" fill="${LN}"/><ellipse cx="16" cy="0" rx="2.6" ry="3.5" fill="${LN}"/></g>
+      <g class="joy-eyes"><path d="M-19.5 1.5 q3.5 -5 7 0 M12.5 1.5 q3.5 -5 7 0" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+      <g class="cry-eyes"><path d="M-19.5 -2.2 l5.5 2.2 l-5.5 2.2 M19.5 -2.2 l-5.5 2.2 l5.5 2.2" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <ellipse cx="-24" cy="6.5" rx="4" ry="2.4" fill="#f6b8c2" opacity=".75"/><ellipse cx="24" cy="6.5" rx="4" ry="2.4" fill="#f6b8c2" opacity=".75"/>
+      ${nose}
+      <path class="m-neutral" d="M-2.5 8.4 q2.5 2 5 0" stroke="${LN}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <path class="m-happy" d="M-3.6 7.8 q3.6 5.6 7.2 0 z" fill="${LN}"/>
+      <ellipse class="m-cry" cx="0" cy="10" rx="2.4" ry="1.8" fill="${LN}"/>
+      <g class="tears">${drops(-16)}${drops(16)}</g>
+    </g>`;
+  }
+  function faceSide(c) {
+    const n = c.nose[0], nc = c.nose[1];
+    const nose = n === "dark" ? `<ellipse cx="84.2" cy="48.4" rx="2.4" ry="1.9" fill="${LN}"/>`
+      : n === "tri" ? `<path d="M82.6 46.8 l3 1.7 l-3 1.7z" fill="${nc}" ${S1}/>`
+      : n === "beak" ? `<path d="M82 45.6 l8 2.8 l-8 2.8z" fill="${nc}" ${S1}/>`
+      : `<ellipse cx="84.6" cy="48.2" rx="1.9" ry="1.5" fill="${nc}" stroke="${LN}" stroke-width="1.1"/>`;
+    const drops = [0, 1, 2].map((k) => `<path class="drop d${k}" d="M66 48 q2 3.2 0 4.6 q-2 -1.4 0 -4.6z" fill="#8fc4ef"/>`).join("");
+    return `<g class="pet-face">
+      <g class="eyes"><ellipse cx="66" cy="45" rx="2.4" ry="3.5" fill="${LN}"/></g>
+      <g class="joy-eyes"><path d="M62.6 46.5 q3.4 -5 6.8 0" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+      <g class="cry-eyes"><path d="M63.4 42.8 l5 2.2 l-5 2.2" stroke="${LN}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <ellipse cx="73" cy="51.5" rx="3.6" ry="2.2" fill="#f6b8c2" opacity=".75"/>
+      ${nose}
+      <path class="m-neutral" d="M78.6 53.2 q1.8 1.6 3.6 0" stroke="${LN}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path class="m-happy" d="M78 52.6 q2.6 4.6 5.2 0 z" fill="${LN}"/>
+      <ellipse class="m-cry" cx="80.4" cy="54.4" rx="1.8" ry="1.5" fill="${LN}"/>
+      <g class="tears">${drops}</g>
+    </g>`;
+  }
+
+  // ---------- Ohren & Kopf-Extras ----------
+  function earsFront(c) {
+    if (c.ears === "bunny") return `
+      <path d="M33 22 C27 4 31 -6 37 -5 C43 -4 45 8 42 20" fill="${c.fur}" ${S}/><path d="M35 16 C32 6 34 0 37 0 C40 1 41 8 39.5 15" fill="${c.inner}"/>
+      <path d="M67 22 C73 4 69 -6 63 -5 C57 -4 55 8 58 20" fill="${c.fur}" ${S}/><path d="M65 16 C68 6 66 0 63 0 C60 1 59 8 60.5 15" fill="${c.inner}"/>`;
+    if (c.ears === "round") { const [x, y] = c.earXY, r = c.earR;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.fur}" ${S}/><circle cx="${x}" cy="${y}" r="${r * 0.48}" fill="${c.inner}"/>
+        <circle cx="${100 - x}" cy="${y}" r="${r}" fill="${c.fur}" ${S}/><circle cx="${100 - x}" cy="${y}" r="${r * 0.48}" fill="${c.inner}"/>`; }
+    if (c.ears === "cat") return `<path d="M18 30 L19 8 L39 19 Z" fill="${c.fur}" ${S}/><path d="M22 25 L22.5 14 L32 19.5 Z" fill="${c.inner}"/>
+        <path d="M82 30 L81 8 L61 19 Z" fill="${c.fur}" ${S}/><path d="M78 25 L77.5 14 L68 19.5 Z" fill="${c.inner}"/>`;
+    if (c.ears === "sheep") return `<ellipse cx="13" cy="40" rx="7" ry="4" fill="${c.fur}" ${S} transform="rotate(-20 13 40)"/><ellipse cx="87" cy="40" rx="7" ry="4" fill="${c.fur}" ${S} transform="rotate(20 87 40)"/>`;
+    return "";
+  }
+  function earsSide(c) {
+    if (c.ears === "bunny") return `
+      <g transform="rotate(-24 40 22)"><path d="M34 22 C28 4 32 -6 38 -5 C44 -4 46 8 43 20" fill="${c.fur}" ${S}/></g>
+      <g transform="rotate(-12 52 20)"><path d="M46 21 C40 3 44 -7 50 -6 C56 -5 58 7 55 19" fill="${c.fur}" ${S}/><path d="M48 15 C45 5 47 -1 50 -1 C53 0 54 7 52.5 14" fill="${c.inner}"/></g>`;
+    if (c.ears === "round") { const r = c.earR;
+      return `<circle cx="28" cy="23" r="${r}" fill="${c.fur}" ${S}/><circle cx="44" cy="17" r="${r}" fill="${c.fur}" ${S}/><circle cx="44" cy="17" r="${r * 0.48}" fill="${c.inner}"/>`; }
+    if (c.ears === "cat") return `<path d="M30 26 L33 6 L48 17 Z" fill="${c.fur}" ${S}/><path d="M48 19 L56 2 L68 19 Z" fill="${c.fur}" ${S}/><path d="M52 16 L56.5 8 L62 16 Z" fill="${c.inner}"/>`;
+    if (c.ears === "sheep") return `<ellipse cx="26" cy="42" rx="7" ry="4" fill="${c.fur}" ${S} transform="rotate(-30 26 42)"/>`;
+    return "";
+  }
+  function headExtrasFront(c) {
+    let s = "";
+    if (c.muzzle && c.muzzleBig) s += `<path d="M30 50 q20 -16 40 0 q-4 13 -20 13 q-16 0 -20 -13z" fill="${c.muzzle}"/>`;
+    else if (c.muzzle) s += `<ellipse cx="50" cy="52" rx="10" ry="7" fill="${c.muzzle}"/>`;
+    if (c.mask) s += `<path d="M22 46 C22 30 36 26 42 32 C46 36 48 37 50 37 C52 37 54 36 58 32 C64 26 78 30 78 46 C78 58 66 63 50 63 C34 63 22 58 22 46Z" fill="${c.mask}"/>`;
+    if (c.extra === "goggles") s += `<path d="M26 23 q24 -8 48 0" stroke="#7d8ca5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="20" r="5" fill="#dcebf8" ${S}/><circle cx="60" cy="20" r="5" fill="#dcebf8" ${S}/>`;
+    if (c.extra === "wool") s += `<path d="M18 33 q-4 -10 6 -13 q2 -9 12 -7 q5 -7 14 -3 q9 -4 14 3 q10 -2 12 7 q10 3 6 13 q-8 4 -16 0 q-6 5 -16 2 q-10 3 -16 -2 q-8 4 -16 0z" fill="#fffdfb" ${S}/>`;
+    if (c.extra === "stripes") s += `<path d="M44 17 q1.5 5 0 8 M50 16 v9 M56 17 q-1.5 5 0 8" stroke="#a57c76" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    return s;
+  }
+  function headExtrasSide(c) {
+    let s = "";
+    if (c.muzzle && c.muzzleBig) s += `<path d="M58 52 q12 -12 26 -4 q0 12 -14 14 q-10 0 -12 -10z" fill="${c.muzzle}"/>`;
+    else if (c.muzzle) s += `<ellipse cx="78" cy="51" rx="7" ry="5.6" fill="${c.muzzle}"/>`;
+    if (c.mask) s += `<path d="M50 44 C50 30 60 27 66 32 C72 28 84 33 85 44 C86 56 76 62 66 62 C56 62 50 55 50 44Z" fill="${c.mask}"/>`;
+    if (c.extra === "goggles") s += `<path d="M22 30 q24 -14 50 -10" stroke="#7d8ca5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="66" cy="20" r="5" fill="#dcebf8" ${S}/>`;
+    if (c.extra === "wool") s += `<path d="M18 33 q-4 -10 6 -13 q2 -9 12 -7 q5 -7 14 -3 q9 -4 14 3 q10 -2 12 7 q10 3 6 13 q-8 4 -16 0 q-6 5 -16 2 q-10 3 -16 -2 q-8 4 -16 0z" fill="#fffdfb" ${S}/>`;
+    if (c.extra === "stripes") s += `<path d="M46 16.5 q1.5 5 0 8 M53 16 v9 M60 17 q-1.5 5 0 8" stroke="#a57c76" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    return s;
+  }
+
+  // ---------- Körper-Deko ----------
+  function decoFront(c) {
+    if (c.deco === "flask") return `<path d="M47.5 70 h5 v4 l5 8 q1 3 -2 3 h-11 q-3 0 -2 -3 l5 -8z" fill="#fff" ${S}/><path d="M44 81 h12 l1.4 2.2 q0 1.8 -1.8 1.8 h-11.2 q-1.8 0 -1.8 -1.8z" fill="#f6c2cc"/>`;
+    if (c.deco === "coat") return `<path d="M44.5 65 l5.5 8 l5.5 -8" fill="none" ${S}/><path d="M50 73 v13" ${S}/><circle cx="46" cy="78" r="1" fill="${LN}"/><circle cx="46" cy="83" r="1" fill="${LN}"/>`;
+    if (c.deco === "tux") return `<path d="M43 64 q7 5 14 0 l-1 22 h-12z" fill="#fffaf6"/><path d="M45 67 l5 2.5 l5 -2.5 v5 l-5 -2.5 l-5 2.5z" fill="#f6c2cc" ${S}/>`;
+    if (c.deco === "tube") return `<rect x="57" y="70" width="6" height="14" rx="3" fill="#fff" ${S}/><rect x="57.6" y="77" width="4.8" height="6.4" rx="2.4" fill="#bfe59a"/>`;
+    return "";
+  }
+  function decoSide(c) {
+    if (c.deco === "flask") return `<path d="M56 70 h4 v3 l4 7 q1 2.4 -1.6 2.4 h-9 q-2.4 0 -1.6 -2.4 l4 -7z" fill="#fff" ${S1}/>`;
+    if (c.deco === "coat") return `<path d="M58 65 v21" ${S}/><circle cx="61" cy="74" r="1" fill="${LN}"/><circle cx="61" cy="80" r="1" fill="${LN}"/>`;
+    if (c.deco === "tux") return `<path d="M54 64.5 q9 4 10 6 v16 h-8z" fill="#fffaf6"/><path d="M58 66 l4 2 v-3.6z" fill="#f6c2cc" ${S1}/>`;
+    if (c.deco === "tube") return `<rect x="57" y="70" width="5" height="12" rx="2.5" fill="#fff" ${S1}/><rect x="57.5" y="76" width="4" height="5.5" rx="2" fill="#bfe59a"/>`;
+    return "";
+  }
+
+  // ---------- Vorderansicht ----------
+  function front(c) {
+    const feet = (x) => (c.feet ? `<ellipse cx="${x}" cy="98" rx="6.6" ry="2.6" fill="${c.feet}" ${S1}/>` : "");
+    const armL = `<path d="M29 72 q-5 3 -4 9 q1 4 5 3 l4 -2" fill="${c.fur}" ${S}/>`;
+    const armR = `<path d="M71 72 q5 3 4 9 q-1 4 -5 3 l-4 -2" fill="${c.fur}" ${S}/>`;
+    const tail = c.tail ? g("p-tail", 66, 93, `<path d="M66 93 q18 1 16 -13 q-1 -8 -7 -5" fill="none" stroke="${LN}" stroke-width="6.4" stroke-linecap="round"/><path d="M66 93 q18 1 16 -13 q-1 -8 -7 -5" fill="none" stroke="${c.fur}" stroke-width="3" stroke-linecap="round"/>`) : "";
+    // Arme in der vorderen Ebene (über dem Kopf): zum Augenreiben und zum Hochheben
+    const rubL = `<path d="M31 69 q-2.6 -10 -2.4 -17 q0.2 -5.6 5.4 -5.6 q5 0 4.8 5.6 q-0.4 8 -2.2 17z" fill="${c.fur}" ${S}/>`;
+    const rubR = `<path d="M69 69 q2.6 -10 2.4 -17 q-0.2 -5.6 -5.4 -5.6 q-5 0 -4.8 5.6 q0.4 8 2.2 17z" fill="${c.fur}" ${S}/>`;
+    const upL = `<path d="M37 71 q-9 -3 -15 -12 q-3 -5 -7.5 -2 q-3.5 3 0 7.5 q6 8.5 17 11z" fill="${c.fur}" ${S}/>`;
+    const upR = `<path d="M63 71 q9 -3 15 -12 q3 -5 7.5 -2 q3.5 3 0 7.5 q-6 8.5 -17 11z" fill="${c.fur}" ${S}/>`;
+    return `<g class="p-all v-front" style="transform-origin:50px 99px">
+      ${tail}
+      ${g("p-legL", 42, 86, `<path d="M34 86 v9 q0 4 4 4 h12 v-13z" fill="${c.fur}" ${S}/>${feet(42)}`)}
+      ${g("p-legR", 58, 86, `<path d="M66 86 v9 q0 4 -4 4 h-12 v-13z" fill="${c.fur}" ${S}/>${feet(58)}`)}
+      ${g("p-armL", 33, 71, armL)}${g("p-armR", 67, 71, armR)}
+      ${g("p-torso", 50, 86, `<path d="M36 64 q-6 2 -7 8 l3 6 l3 -2 v12 h30 v-12 l3 2 l3 -6 q-1 -6 -7 -8 z" fill="${c.shirt}" ${S}/><path d="M44 64.5 q6 4 12 0" fill="none" ${S}/>${decoFront(c)}`)}
+      ${g("p-head", 50, 64, `${g("p-ears", 50, 24, earsFront(c))}<path d="${HEAD}" fill="${c.head}" ${S}/>${headExtrasFront(c)}${faceFront(c)}`)}
+      ${g("p-rubL", 33, 69, rubL)}${g("p-rubR", 67, 69, rubR)}
+      ${g("p-upL", 34, 70, upL)}${g("p-upR", 66, 70, upR)}
+    </g>`;
+  }
+  // ---------- Seitenansicht (schaut nach rechts) ----------
+  function side(c) {
+    const leg = (cls, shade) => g(cls, 50, 86, `<path d="M43 85 v11 q0 3 3 3 h8 q4 0 4 -3 v-11z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.9)"' : ""}/>${c.feet ? `<path d="M44 97.5 q0 2 2 2 h10 q4 0 4 -2.4 q-1 -1.6 -4 -1.6 h-10 q-2 0 -2 2z" fill="${c.feet}" ${S1}/>` : ""}`);
+    const arm = (cls, shade) => g(cls, 51, 68, `<path d="M48 66.5 q-3.4 7.5 -1.6 14.5 q1.8 3.4 5 1.2 q1.4 -7.6 -0.6 -15.7z" fill="${c.fur}" ${S} ${shade ? 'style="filter:brightness(.9)"' : ""}/>`);
+    const tail = c.tail ? g("p-tail", 37, 84, `<path d="M38 84 q-17 2 -16 -12 q1 -8 7 -5" fill="none" stroke="${LN}" stroke-width="6.4" stroke-linecap="round"/><path d="M38 84 q-17 2 -16 -12 q1 -8 7 -5" fill="none" stroke="${c.fur}" stroke-width="3" stroke-linecap="round"/>`) : "";
+    return `<g class="p-all v-side" style="transform-origin:50px 99px">
+      ${tail}
+      ${arm("p-armB", true)}${leg("p-legB", true)}${leg("p-legF")}
+      ${g("p-torso", 50, 86, `<path d="M41 63.5 q-6 1 -6 7 v16.5 h30 v-16.5 q0 -6 -6 -7z" fill="${c.shirt}" ${S}/><path d="M51 64 q5 3.4 10 0.6" fill="none" ${S}/>${decoSide(c)}`)}
+      ${arm("p-armF")}
+      ${g("p-head", 50, 64, `${g("p-ears", 45, 24, earsSide(c))}<path d="${HEAD}" fill="${c.head}" ${S}/>${headExtrasSide(c)}${faceSide(c)}`)}
+      ${g("p-rubF", 51, 68, `<path d="M49 68 q5 -12 12.5 -19.5 q4 -4 7 -1 q2.6 3 -0.6 6.4 q-7 7 -11 16z" fill="${c.fur}" ${S}/>`)}
+      ${g("p-upF", 51, 68, `<path d="M49 67 q8 -6 12 -16 q2.4 -5 6.6 -3.4 q3.6 2 1.6 6.6 q-4.6 10 -14 16z" fill="${c.fur}" ${S}/>`)}
+    </g>`;
+  }
+
   window.PETS = [
     { id: "keins", label: "Kein Pet" },
     { id: "hoppel", label: "Hoppel" },
     { id: "kruemel", label: "Krümel" },
     { id: "brummi", label: "Brummi" },
     { id: "flocke", label: "Flocke" },
-    { id: "woelkchen", label: "Wölkchen" }
+    { id: "woelkchen", label: "Wölkchen" },
+    { id: "mieze", label: "Mieze" }
   ];
-  window.petSVG = (id) => (BODY[id] ? `<svg viewBox="0 0 100 104" aria-hidden="true">${BODY[id]}</svg>` : "");
+  window.PET_ANIMS = [
+    { id: "idle", label: "Stehen" }, { id: "wave", label: "Winken" }, { id: "cheer", label: "Jubeln" },
+    { id: "cry", label: "Weinen" }, { id: "side", label: "Seitlich" }, { id: "walk", label: "Laufen" }
+  ];
+  window.petSVG = (id, view) => (C[id] ? `<svg viewBox="0 -8 100 110" aria-hidden="true">${view === "side" ? side(C[id]) : front(C[id])}</svg>` : "");
+
+  // Animation setzen: el = .pet (mit data-pet), name aus PET_ANIMS
+  window.petPlay = function (el, name) {
+    const id = el.dataset.pet;
+    const wantSide = name === "side" || name === "walk";
+    if (id && (el.dataset.view === "side") !== wantSide) {
+      const old = el.querySelector("svg"); if (old) old.remove();
+      el.insertAdjacentHTML("afterbegin", petSVG(id, wantSide ? "side" : "front"));
+      el.dataset.view = wantSide ? "side" : "front";
+    }
+    PET_ANIMS.forEach((a) => el.classList.remove("a-" + a.id));
+    el.classList.add("a-" + name);
+  };
+  // fertiges Pet-Element als HTML
+  window.petEl = function (id, anim, extraClass) {
+    const sideV = anim === "side" || anim === "walk";
+    return `<div class="pet ${extraClass || ""} a-${anim || "idle"}" data-pet="${id}" data-view="${sideV ? "side" : "front"}">${petSVG(id, sideV ? "side" : "front")}<div class="pet-say"></div></div>`;
+  };
 
   const SAY_OK = ["Super!", "Yay! 🎉", "Richtig!", "Stark!", "Weiter so!"];
   const SAY_NO = ["Oh nein …", "Nicht schlimm!", "Knapp daneben", "Nächstes Mal!", "Hmm …"];
-  // Reaktion: el = .pet-Element, ok = true/false
+  // Reaktion auf Antworten: jubeln oder weinen, danach zurück
   window.petReact = function (el, ok, quiet) {
     if (!el) return;
-    el.classList.remove("happy", "sad");
-    void el.offsetWidth;
-    el.classList.add(ok ? "happy" : "sad");
+    const back = el.dataset.rest || "idle";
+    petPlay(el, ok ? "cheer" : "cry");
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove("happy", "sad"), ok ? 1900 : 2600);
+    el._t = setTimeout(() => { petPlay(el, back); el.dispatchEvent(new Event("petdone")); }, ok ? 1900 : 2900);
     if (!quiet) {
       const say = el.querySelector(".pet-say");
       if (say) {
