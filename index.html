@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796747870">
+<link rel="stylesheet" href="style.css?v=1796749116">
 <style>
   html,body{height:100%;overflow:hidden}
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
@@ -39,7 +39,7 @@
   <div class="art"><pre id="art" aria-hidden="true"></pre></div>
   <div class="side">
     <a class="panel play" href="play.html">
-      <div><h2>Mitspielen</h2><p>Direkt ins Quiz – mit Lernzettel.</p></div>
+      <div><h2>Mitspielen</h2><p>Übungen, Molekül-Baukasten &amp; Quiz.</p></div>
       <span class="btn go">Los geht's →</span>
     </a>
     <a class="panel avatar" href="play.html?avatar">
@@ -48,9 +48,9 @@
     </a>
   </div>
 </div>
-<script src="net.js?v=1796747870"></script>
-<script src="avatar.js?v=1796747870"></script>
-<script src="ascii.js?v=1796747870"></script>
+<script src="net.js?v=1796749116"></script>
+<script src="avatar.js?v=1796749116"></script>
+<script src="ascii.js?v=1796749116"></script>
 <script>
   if (LOCAL_MODE) document.querySelectorAll("a.panel").forEach((a) => { const u = new URL(a.href); u.searchParams.set("local", "1"); a.href = u.href; });
   moleculeArt(document.getElementById("art"), { scale: 0.92 });

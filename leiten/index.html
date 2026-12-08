@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796747870">
+<link rel="stylesheet" href="../style.css?v=1796749116">
 <style>
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
@@ -76,17 +76,17 @@
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796747870"></script>
-<script src="../avatar.js?v=1796747870"></script>
-<script src="../ascii.js?v=1796747870"></script>
-<script src="fragen.enc.js?v=1796747870"></script>
+<script src="../net.js?v=1796749116"></script>
+<script src="../avatar.js?v=1796749116"></script>
+<script src="../ascii.js?v=1796749116"></script>
+<script src="fragen.enc.js?v=1796749116"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
 const app = document.getElementById("app");
 let QZ = null, N = 0;
 const ROOM = "quiz";
-const S = { players: new Map(), view: "qr", colsEl: null };
+const S = { players: new Map(), view: "qr", colsEl: null, session: Date.now().toString(36) };
 const logo = `<div class="logo">${LOGO_SVG}</div>`;
 
 // ---------- Hilfen ----------
@@ -244,7 +244,7 @@ function refresh() {
 function questionMsg(p) {
   const q = QZ.fragen[p.qi];
   return { t: "question", qi: p.qi, total: N, text: q.frage, answers: q.antworten, score: p.score,
-    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, lz: q.lernzettel };
+    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, lz: q.lernzettel, session: S.session };
 }
 function resultMsg(p, qi) {
   const q = QZ.fragen[qi], a = p.answers[qi];
