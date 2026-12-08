@@ -39,15 +39,7 @@ const AV_DECO = {
   nerd: { front: `<g><rect x="8" y="34" width="36" height="24" rx="8" fill="rgba(255,255,255,.18)" stroke="#8d8bc2" stroke-width="6"/>
       <rect x="56" y="34" width="36" height="24" rx="8" fill="rgba(255,255,255,.18)" stroke="#8d8bc2" stroke-width="6"/>
       <rect x="43" y="36" width="14" height="8" rx="2" fill="#f6e3c8" stroke="#5e4131" stroke-width="1.6"/>
-      <path d="M8 40 l-10 -4 M92 40 l10 -4" stroke="#8d8bc2" stroke-width="6" stroke-linecap="round"/></g>
-      <g class="dk-finger">
-      <rect x="-15" y="50" width="11" height="40" rx="5.5" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4"/>
-      <path d="M-12.5 56 h6" stroke="#e9b896" stroke-width="2" stroke-linecap="round"/>
-      <rect x="-25" y="80" width="30" height="26" rx="10" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4"/>
-      <path d="M-3 86 q5 0 5 4 M-3 93 q5 0 5 4 M-3 100 q4 0 4 3" stroke="#5e4131" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <rect x="-23" y="86" width="17" height="9" rx="4.5" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4"/>
-      <rect x="-27" y="104" width="34" height="11" rx="4" fill="#8d8bc2" stroke="#5e4131" stroke-width="2.4"/>
-      </g>` }
+      <path d="M8 40 l-10 -4 M92 40 l10 -4" stroke="#8d8bc2" stroke-width="6" stroke-linecap="round"/></g>` }
 };
 const AV_FRAME_IDS = AV_FRAMES.map((f) => f.id);
 const AV_COLORS = AV_FRAMES.map((f) => f.color); // (für ältere Stellen)

@@ -252,8 +252,6 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .dk-snow circle{animation:dksnow 3.4s linear infinite}
 .dk-snow circle:nth-child(2n){animation-duration:4.2s;animation-delay:-1.4s}.dk-snow circle:nth-child(3n){animation-duration:2.9s;animation-delay:-2.2s}
 @keyframes dksnow{0%{transform:translateY(-10px);opacity:0}15%{opacity:1}100%{transform:translateY(95px);opacity:0}}
-.dk-finger{transform-origin:50% 100%;animation:dkfinger 1.6s ease-in-out infinite}
-@keyframes dkfinger{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .frames{grid-template-columns:repeat(4,1fr)}
 .fr{padding:.75rem .2rem .55rem}
 @media (prefers-reduced-motion:reduce){.av .dk *,.av .dkb *{animation:none !important}}
