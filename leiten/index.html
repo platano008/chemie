@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796755179">
+<link rel="stylesheet" href="../style.css?v=1796772194">
 <style>
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
@@ -76,10 +76,9 @@
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796755179"></script>
-<script src="../avatar.js?v=1796755179"></script>
-<script src="../ascii.js?v=1796755179"></script>
-<script src="fragen.enc.js?v=1796755179"></script>
+<script src="../net.js?v=1796772105"></script>
+<script src="../avatar.js?v=1796772194"></script>
+<script src="fragen.enc.js?v=1796772105"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -120,12 +119,11 @@ function render() {
 function renderQR() {
   let qrSvg = "";
   try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) {}
-  document.getElementById("stage").innerHTML = `<section class="qrview"><div class="bgart"><pre id="bgart"></pre></div>
+  document.getElementById("stage").innerHTML = `<section class="qrview">
       <h1>Scannen &amp; mitspielen</h1>
       ${qrSvg ? `<div class="qrbox">${qrSvg}</div>` : `<div class="qrbox" style="padding:2rem;color:var(--ink)">QR-Code lädt …</div>`}
       <div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>
       <div class="joined" id="joined"></div><span class="count" id="count"></span></section>`;
-  moleculeArt(document.getElementById("bgart"), { scale: 0.85, stars: false });
   updateQR();
 }
 function updateQR() {

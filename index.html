@@ -4,18 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796771536">
+<link rel="stylesheet" href="style.css?v=1796772194">
 <style>
   html,body{height:100%;overflow:hidden}
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
   .start{position:relative;height:100dvh;display:grid;place-items:center;padding:1.5rem}
-  .menu{position:relative;z-index:1;width:min(34rem,100%);display:flex;flex-direction:column;gap:clamp(1rem,3vh,1.6rem)}
+  .menu{position:relative;z-index:1;width:min(38rem,100%);display:flex;flex-direction:column;gap:clamp(1rem,3vh,1.6rem)}
   .menu h1{margin:0 0 .4rem;text-align:center;font:400 clamp(2.4rem,min(9vw,9vh),4.6rem)/.9 var(--display);text-transform:uppercase;color:var(--ink)}
   .menu .step{text-decoration:none}
-  .menu .step .txt{font-size:clamp(1.2rem,min(4vw,4vh),1.9rem)}
-  .menu .step .card{padding:clamp(1rem,2.6vh,1.4rem) 1.3rem}
-  .menu .step .num{width:3.4rem;height:3.4rem;font-size:1.3rem}
-  .menu .step.avatar .num{background:none;box-shadow:none}
+  .menu .step{grid-template-columns:1fr}
+  .menu .step .txt{font-size:clamp(1.6rem,min(6vw,5.4vh),2.6rem)}
+  .menu .step .txt small{font-size:.85rem;margin-top:.5rem}
+  .menu .step .card{padding:clamp(1.4rem,4vh,2.2rem) clamp(1.3rem,3vw,2rem);border-radius:1.6rem}
+  .menu .step .go{font-size:2rem}
   .roamlayer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
   .roam{position:absolute;left:0;top:0;transform:translate(-50%,-100%)}
   .roam .pet{width:4.2rem;height:4.6rem;pointer-events:auto;cursor:pointer}
@@ -26,20 +27,19 @@
 <div class="start">
   <div class="menu">
     <h1>Chemie Quiz</h1>
-    <a class="step cur" href="play.html"><span class="num">▶</span>
+    <a class="step cur" href="play.html">
       <span class="card"><span class="txt">Mitspielen<small>Übungen, Molekül-Baukasten &amp; Quiz</small></span><span class="go">→</span></span></a>
-    <a class="step avatar" href="play.html?avatar"><span class="num" id="myav"></span>
+    <a class="step avatar" href="play.html?avatar">
       <span class="card"><span class="txt">Avatar bearbeiten<small id="avtxt">Foto, Name, Rahmen &amp; Begleiter</small></span><span class="go">→</span></span></a>
   </div>
   <div class="roamlayer" id="meadow"></div>
 </div>
-<script src="net.js?v=1796771536"></script>
-<script src="avatar.js?v=1796771536"></script>
-<script src="pets.js?v=1796771536"></script>
+<script src="net.js?v=1796772105"></script>
+<script src="avatar.js?v=1796772194"></script>
+<script src="pets.js?v=1796772105"></script>
 <script>
   if (LOCAL_MODE) document.querySelectorAll("a.step").forEach((a) => { const u = new URL(a.href); u.searchParams.set("local", "1"); a.href = u.href; });
   const me = loadProfile();
-  document.getElementById("myav").innerHTML = avatarHTML(me || { name: "?", color: AV_COLORS[8] }, "3.4rem");
   if (me) document.getElementById("avtxt").textContent = "Du spielst als " + me.name + ".";
   // Begleiter laufen auf der Wiese herum (der eigene mit Namen)
   (function meadow() {
@@ -53,15 +53,30 @@
       el.innerHTML = petEl(id, "idle") + (i === 0 && mine ? `<span class="me-tag">${esc(me.name)}</span>` : "");
       box.appendChild(el);
       const o = { el, pe: el.querySelector(".pet"), x: 0, y: 0, t: 0 };
-      o.pe.onclick = () => { clearTimeout(o.t); o.el.style.transition = "none"; const r = o.el.getBoundingClientRect(), b = box.getBoundingClientRect(); o.x = r.left + r.width / 2 - b.left; o.y = r.bottom - b.top; put(o); petPlay(o.pe, Math.random() < 0.5 ? "wave" : "cheer"); o.t = setTimeout(() => { petPlay(o.pe, "idle"); o.t = setTimeout(() => go(o), 1500); }, 1900); };
+      o.pe.onclick = () => {
+        clearTimeout(o.t);
+        const cs = getComputedStyle(o.el); o.x = parseFloat(cs.left); o.y = parseFloat(cs.top);
+        o.el.style.transition = "none"; put(o); o.pe.classList.remove("flip");
+        petPlay(o.pe, Math.random() < 0.5 ? "wave" : "cheer");
+        o.t = setTimeout(() => { petPlay(o.pe, "idle"); o.t = setTimeout(() => go(o), 1500); }, 1900);
+      };
       return o;
     });
     const pw = () => walkers[0] ? walkers[0].pe.offsetWidth : 60, ph = () => walkers[0] ? walkers[0].pe.offsetHeight : 66;
-    const rand = () => { const a = area(), m = pw() / 2 + 6; return [m + Math.random() * Math.max(1, a.w - 2 * m), ph() + 18 + Math.random() * Math.max(1, a.h - ph() - 26)]; };
+    const menu = document.querySelector(".menu");
+    const block = () => { const m = menu.getBoundingClientRect(), b = box.getBoundingClientRect(), pad = 10; return { l: m.left - b.left - pad, r: m.right - b.left + pad, t: m.top - b.top - pad, b: m.bottom - b.top + pad }; };
+    const hits = (x, y, k) => { const w = pw() / 2, h = ph(); return x + w > k.l && x - w < k.r && y > k.t && y - h < k.b; };
+    const free = (x0, y0, x1, y1, k) => { for (let i = 1; i <= 24; i++) { const t = i / 24; if (hits(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, k)) return false; } return true; };
+    const randAny = () => { const a = area(), m = pw() / 2 + 6; return [m + Math.random() * Math.max(1, a.w - 2 * m), ph() + 10 + Math.random() * Math.max(1, a.h - ph() - 16)]; };
+    const rand = (o) => {
+      const k = block();
+      for (let i = 0; i < 60; i++) { const [x, y] = randAny(); if (!hits(x, y, k) && (!o || free(o.x, o.y, x, y, k))) return [x, y]; }
+      return o ? [o.x, o.y] : randAny();
+    };
     function put(o) { o.el.style.left = o.x + "px"; o.el.style.top = o.y + "px"; o.el.style.zIndex = Math.round(o.y) + (o.el.querySelector(".me-tag") ? 2000 : 0); }
     function go(o) {
       if (!document.body.contains(o.el)) return;
-      const [tx, ty] = rand(), dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy), dur = Math.max(0.8, d / 60);
+      const [tx, ty] = rand(o), dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy), dur = Math.max(0.8, d / 60);
       if (Math.abs(dx) > Math.abs(dy) * 0.9) { petPlay(o.pe, "walk"); o.pe.classList.toggle("flip", dx < 0); }
       else { o.pe.classList.remove("flip"); petPlay(o.pe, dy > 0 ? "walkdown" : "walkup"); }
       o.el.style.transition = `left ${dur}s linear, top ${dur}s linear`;

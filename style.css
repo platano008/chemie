@@ -81,39 +81,19 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 
 /* Avatare mit Rahmen */
 .av{--avs:2.4em;--ring:#836763;width:var(--avs);height:var(--avs);flex:none;border-radius:50%;position:relative;display:inline-grid;place-items:center;
-  padding:calc(var(--avs) * .085);vertical-align:middle;isolation:isolate}
+  padding:calc(var(--avs) * .11);vertical-align:middle;isolation:isolate}
 .av::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ring);z-index:-1}
 .av .in{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#836763;color:#fff;
   font:700 calc(var(--avs) * .32)/1 var(--mono);box-shadow:0 0 0 calc(var(--avs) * .025) rgba(255,255,255,.85)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
-@keyframes avspin{to{transform:rotate(360deg)}}
-@keyframes avglow{0%,100%{box-shadow:0 0 calc(var(--avs) * .14) calc(var(--avs) * .02) rgba(238,182,183,.75)}50%{box-shadow:0 0 calc(var(--avs) * .34) calc(var(--avs) * .07) rgba(238,182,183,1)}}
-@keyframes avflick{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
-@keyframes avorbit{from{transform:rotate(0deg) translateX(calc(var(--avs) * .52))}to{transform:rotate(360deg) translateX(calc(var(--avs) * .52))}}
-.f-schlicht{--ring:#836763}
-.f-glow{--ring:linear-gradient(135deg,#f6d3d3,#eeb6b7);border-radius:50%;animation:avglow 2.4s ease-in-out infinite}
-.f-glow .in{background:#c29d9a}
-.f-neon{--ring:#dfe6ff;border-radius:50%;box-shadow:0 0 0 calc(var(--avs) * .02) #8fa4ff,0 0 calc(var(--avs) * .22) #8fa4ff,0 0 calc(var(--avs) * .45) rgba(143,164,255,.55)}
-.f-neon::before{animation:avflick 5s linear infinite;box-shadow:inset 0 0 calc(var(--avs) * .06) #8fa4ff}
-.f-neon .in{background:#55647c}
-.f-gold{--ring:conic-gradient(from 20deg,#a8741d,#f8e08e,#c99a3a,#fff3c4,#b8862b,#f3d77a,#a8741d)}
-.f-silber{--ring:conic-gradient(from 20deg,#8b919c,#f4f6fa,#a9afba,#ffffff,#8e95a1,#e3e7ee,#8b919c)}
-.f-gold .in{background:#836763}.f-silber .in{background:#55647c}
-.f-gold::after,.f-silber::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:conic-gradient(transparent 0 72%,rgba(255,255,255,.95) 80%,transparent 88%);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--avs) * .09),#000 calc(100% - var(--avs) * .085));
-  mask:radial-gradient(farthest-side,transparent calc(100% - var(--avs) * .09),#000 calc(100% - var(--avs) * .085));
-  animation:avspin 2.6s linear infinite}
-.f-kette{--ring:repeating-conic-gradient(#29201b 0 9deg,#a8817c 9deg 12deg,#f8f4f2 12deg 13.5deg,#a8817c 13.5deg 16deg,#29201b 16deg 20deg)}
-.f-kette::before{animation:avspin 24s linear infinite}
-.f-kette .in{background:#3a3230}
-.f-regenbogen{--ring:conic-gradient(#f7a1b5,#f9d48a,#b6e38c,#8fd3f4,#b39cf2,#f7a1b5)}
-.f-regenbogen::before{animation:avspin 4s linear infinite}
-.f-regenbogen .in{background:#836763}
-.f-atom{--ring:#55647c}
-.f-atom .in{background:#475469}
-.f-atom::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--avs) * .17);height:calc(var(--avs) * .17);margin:calc(var(--avs) * -.085);
-  border-radius:50%;background:#eeb6b7;box-shadow:0 0 calc(var(--avs) * .12) #eeb6b7;animation:avorbit 2.2s linear infinite}
+@keyframes avglow{0%,100%{box-shadow:0 0 calc(var(--avs) * .12) calc(var(--avs) * .01) rgba(238,182,183,.7)}50%{box-shadow:0 0 calc(var(--avs) * .28) calc(var(--avs) * .05) rgba(238,182,183,1)}}
+.av::before{display:none}
+.av .in{box-shadow:none}
+.f-glow{animation:avglow 2.8s ease-in-out infinite}
+.f-neon{box-shadow:0 0 calc(var(--avs) * .16) rgba(143,164,255,.7),0 0 calc(var(--avs) * .34) rgba(143,164,255,.35)}
+.neon-tube{filter:drop-shadow(0 0 2px #8fa4ff)}
+.f-schlicht .in,.f-karte .in,.f-gold .in{background:#836763}.f-glow .in,.f-engel .in{background:#c29d9a}.f-neon .in,.f-silber .in,.f-nerd .in{background:#55647c}
+.f-kette .in{background:#3a3230}.f-regenbogen .in{background:#836763}.f-atom .in{background:#475469}.f-banane .in{background:#a8817c}.f-kugel .in{background:#7d8ca5}
 @media (prefers-reduced-motion:reduce){.av,.av::before,.av::after{animation:none !important}}
 .btn.small{padding:.7rem 1rem;font-size:.8rem;border-radius:.8rem}
 /* Avatar-Editor */
@@ -251,9 +231,8 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .av .dk,.av .dkb{position:absolute;inset:calc(var(--avs) * -.35);pointer-events:none}
 .av .dk svg,.av .dkb svg{width:100%;height:100%;overflow:visible;display:block}
 .av .dk{z-index:2}.av .dkb{z-index:-2}
-.av svg g{transform-box:fill-box}
-.f-banane .in{background:#a8817c}.f-karte .in{background:#836763}.f-engel .in{background:#c29d9a}.f-kugel .in{background:#7d8ca5}.f-nerd .in{background:#55647c}
-.f-engel::before{box-shadow:0 0 calc(var(--avs) * .18) rgba(243,223,160,.9)}
+.av svg g[class^="dk-"]{transform-box:fill-box}
+.f-engel{box-shadow:0 0 calc(var(--avs) * .18) rgba(243,223,160,.9)}
 .dk-wob{transform-origin:50% 100%;animation:dkwob 2.6s ease-in-out infinite}
 @keyframes dkwob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .dk-card{transform-origin:50% 100%;animation:dkcard 2.2s ease-in-out infinite}

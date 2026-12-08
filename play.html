@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796755179">
+<link rel="stylesheet" href="style.css?v=1796772194">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
   body{overflow:hidden}
   #app{height:100dvh}
   /* ---------- Split-Layout (wie Startseite) ---------- */
-  .split{height:100dvh;display:grid;grid-template-columns:47fr 53fr}
+  .split{height:100dvh;display:grid;grid-template-columns:1fr}
   .art{position:relative;overflow:hidden;background:var(--grad)}
   .art pre{position:absolute;inset:0;margin:0;font:500 clamp(9px,1.1vmin,15px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
   .side{display:grid;place-items:center;padding:clamp(1rem,3.5vh,2.6rem) clamp(1rem,3.5vw,2.6rem);overflow:auto;min-height:0}
@@ -21,7 +21,6 @@
   .stack{display:grid;gap:.6rem;margin-top:1rem}
   .stack .btn{width:100%}
   @media (orientation:portrait){
-    .split{grid-template-columns:1fr;grid-template-rows:30fr 70fr}
     .art pre{font-size:clamp(7px,1.4vmin,12px)}
   }
   /* ---------- Spiel ---------- */
@@ -171,13 +170,12 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796755179"></script>
-<script src="pets.js?v=1796755179"></script>
-<script src="avatar.js?v=1796755179"></script>
-<script src="ascii.js?v=1796755179"></script>
-<script src="builder.js?v=1796755179"></script>
-<script src="uebungen.js?v=1796755179"></script>
-<script src="testfragen.js?v=1796755179"></script>
+<script src="net.js?v=1796772105"></script>
+<script src="pets.js?v=1796772105"></script>
+<script src="avatar.js?v=1796772194"></script>
+<script src="builder.js?v=1796772105"></script>
+<script src="uebungen.js?v=1796772105"></script>
+<script src="testfragen.js?v=1796772105"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -192,9 +190,7 @@ const safeLz = (s) => (/^lernzettel[-a-z0-9]*\.html$/.test(s || "") ? s : "lernz
 
 // ---------- Split-Bildschirme ----------
 function split(cardHtml) {
-  app.innerHTML = `<div class="split"><div class="art"><pre id="art" aria-hidden="true"></pre></div>
-    <div class="side"><div class="card">${cardHtml}</div></div></div>`;
-  moleculeArt(document.getElementById("art"), { scale: 0.9 });
+  app.innerHTML = `<div class="split"><div class="side"><div class="card">${cardHtml}</div></div></div>`;
 }
 function renderConfirm() {
   if (!P.profile) return renderEditor(true);
