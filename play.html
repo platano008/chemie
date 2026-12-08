@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796749116">
+<link rel="stylesheet" href="style.css?v=1796749812">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -171,12 +171,13 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796749116"></script>
-<script src="avatar.js?v=1796749116"></script>
-<script src="ascii.js?v=1796749116"></script>
-<script src="builder.js?v=1796749116"></script>
-<script src="uebungen.js?v=1796749116"></script>
-<script src="testfragen.js?v=1796749116"></script>
+<script src="net.js?v=1796749812"></script>
+<script src="pets.js?v=1796749812"></script>
+<script src="avatar.js?v=1796749812"></script>
+<script src="ascii.js?v=1796749812"></script>
+<script src="builder.js?v=1796749812"></script>
+<script src="uebungen.js?v=1796749812"></script>
+<script src="testfragen.js?v=1796749812"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -198,8 +199,10 @@ function split(cardHtml) {
 function renderConfirm() {
   if (!P.profile) return renderEditor(true);
   split(`<div class="kicker">Bereit?</div><h2>Mit diesem Avatar losspielen?</h2>
-    <div class="who">${avatarHTML(P.profile, "4.4rem")}<span>${esc(P.profile.name)}</span></div>
+    <div class="who">${avatarHTML(P.profile, "4.4rem")}<span>${esc(P.profile.name)}</span>
+      ${P.profile.pet && P.profile.pet !== "keins" ? `<span class="pet" id="cpet" style="width:4.4rem;height:4.4rem;margin-left:auto">${petSVG(P.profile.pet)}</span>` : ""}</div>
     <div class="stack"><button class="btn" id="go">Weiter →</button><button class="btn ghost" id="edit">Avatar ändern</button></div>`);
+  const cp = document.getElementById("cpet"); if (cp) cp.onclick = () => petReact(cp, true, true);
   document.getElementById("go").onclick = renderPath;
   document.getElementById("edit").onclick = () => renderEditor(true);
 }
@@ -322,6 +325,7 @@ function ensureGame() {
   </div>`;
   P.shown = 0;
   P.lzOff = P.mode === "quiz";
+  setTimeout(petMount, 0);
   document.getElementById("tlz").onclick = () => {
     const narrow = matchMedia("(max-width:960px)").matches;
     const open = narrow ? P.view === "lz" : !P.lzOff;
@@ -336,6 +340,38 @@ function ensureGame() {
   };
   setView("q");
 }
+// ---------- Pet: sitzt auf dem Lernzettel und reagiert ----------
+function petMount() {
+  const old = document.getElementById("petw"); if (old) old.remove();
+  const id = P.profile && P.profile.pet;
+  if (!id || id === "keins" || !petSVG(id) || !document.querySelector(".game")) return;
+  const w = document.createElement("div");
+  w.id = "petw"; w.className = "pet-wrap";
+  w.innerHTML = `<div class="pet" id="pet">${petSVG(id)}<div class="pet-say"></div></div>`;
+  document.querySelector(".game").appendChild(w);
+  document.querySelector(".game").classList.add("has-pet");
+  w.firstElementChild.onclick = () => petReact(w.firstElementChild, true);
+  requestAnimationFrame(petPlace);
+}
+function petPlace() {
+  const w = document.getElementById("petw"); if (!w) return;
+  const lz = document.querySelector(".lz"), r = lz.getBoundingClientRect(), size = w.firstElementChild.offsetWidth || 90;
+  if (r.width > 140 && r.height > 140) {
+    w.classList.remove("mini", "tiny");
+    w.style.left = r.right - size - 14 + "px"; w.style.top = r.bottom - size - 6 + "px";
+  } else if (matchMedia("(max-width:560px)").matches) {
+    const b = document.getElementById("tlz").getBoundingClientRect();
+    w.classList.remove("mini"); w.classList.add("tiny");
+    w.style.left = b.left + b.width / 2 - size * 0.23 + "px"; w.style.top = b.top - size * 0.4 + "px";
+  } else {
+    const b = document.getElementById("tlz").getBoundingClientRect();
+    w.classList.remove("tiny"); w.classList.add("mini");
+    w.style.left = b.right + 8 + "px"; w.style.top = b.top - 10 + "px";
+  }
+}
+function petSay(ok) { const p = document.getElementById("pet"); if (p) petReact(p, ok); }
+window.addEventListener("resize", () => requestAnimationFrame(petPlace));
+
 // Quiz: Lernzettel nur 3-mal (gilt jeweils für die aktuelle Frage)
 function joker() {
   try { const j = JSON.parse(localStorage.getItem("chemiequiz-joker") || "null"); if (j && j.s === P.session) return j; } catch (e) {}
@@ -356,6 +392,7 @@ function setView(v) {
   b.querySelector(".lbl").textContent = P.mode === "quiz"
     ? (open ? "Lernzettel schließen" : `Lernzettel · ${joker().left}×`)
     : (narrow && v === "lz" ? "Zu den Fragen" : "Lernzettel");
+  requestAnimationFrame(petPlace);
 }
 function setTopic(thema, ti, tCount, lz, small) {
   document.getElementById("tname").textContent = thema || "Quiz";
@@ -426,6 +463,7 @@ function showResult(m) {
   if (m.choice !== undefined) P.q.choice = m.choice;
   P.q.answered = true;
   setPoints(m.score, m.ok && m.gained > 0);
+  petSay(!!m.ok);
   document.querySelectorAll(".ans").forEach((b) => {
     const i = +b.dataset.i;
     b.disabled = true;
@@ -451,6 +489,7 @@ function showDone() {
     ${d.parts ? `<div class="parts">${d.parts.map((x) => `<span>${esc(x.thema)}: ${x.correct}/${x.total}</span>`).join("")}</div>` : ""}
     <p class="muted">${d.correct} von ${d.total} Fragen richtig · <span id="rank">Platz ${d.rank} von ${d.of}</span></p>
     <div class="stack" style="max-width:18rem;margin:1.2rem auto 0">${P.test ? `<button class="btn" id="again">Nochmal testen</button>` : ""}<button class="btn ghost" id="back">${P.test ? "Zum Lernpfad" : "Zur Startseite"}</button></div></div>`;
+  setTimeout(() => petSay(true), 300);
   document.getElementById("back").onclick = () => (P.test ? renderPath() : location.href = home());
   const again = document.getElementById("again"); if (again) again.onclick = startTest;
 }
@@ -497,6 +536,7 @@ function pracCheckBar() {
       if (!P.prac.solved[i]) { P.prac.solved[i] = true; P.prac.correct++; }
       pracFeedback(true, "Richtig gebaut! 🎉", r.msg);
     } else {
+      petSay(false);
       document.getElementById("fb").innerHTML = `<div class="fb no pop"><div class="t">Noch nicht ganz<small>${esc(r.msg)}</small></div>
         <button class="btn" id="again">Weiterbauen</button><button class="btn ghost" id="skip" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff">Überspringen</button></div>`;
       document.getElementById("again").onclick = pracCheckBar;
@@ -506,6 +546,7 @@ function pracCheckBar() {
 }
 function pracFeedback(ok, title, text) {
   pracPill();
+  petSay(ok);
   const last = P.prac.i + 1 >= P.prac.U.aufgaben.length;
   document.getElementById("fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"} pop"><div class="t">${esc(title)}<small>${esc(text)}</small></div>
     <button class="btn" id="next">${last ? "Fertig →" : "Weiter →"}</button></div>`;
@@ -525,6 +566,7 @@ function pracNext() {
     <div class="big">${correct}/${total} richtig</div>
     <p class="muted">${nextLabel}</p>
     <div class="stack" style="max-width:18rem;margin:1.2rem auto 0"><button class="btn" id="tp">Zum Lernpfad →</button><button class="btn ghost" id="rp">Übung wiederholen</button></div></div>`;
+  setTimeout(() => petSay(true), 300);
   document.getElementById("tp").onclick = renderPath;
   document.getElementById("rp").onclick = () => startPractice(k);
 }

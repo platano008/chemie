@@ -25,7 +25,8 @@ function cleanProfile(p) {
   const name = String((p && p.name) || "").trim().slice(0, 20);
   const frame = AV_FRAME_IDS.includes(p && p.frame) ? p.frame : "schlicht";
   const photo = p && typeof p.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo) && p.photo.length < 90000 ? p.photo : null;
-  return { name, frame, color: frameOf(frame).color, photo };
+  const pet = typeof PETS !== "undefined" && PETS.some((x) => x.id === (p && p.pet)) ? p.pet : ((p && p.pet) || "kolbi");
+  return { name, frame, color: frameOf(frame).color, photo, pet: /^[a-z]{2,12}$/.test(pet) ? pet : "kolbi" };
 }
 function initials(name) {
   return (String(name || "").trim().split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase()) || "?";
@@ -56,7 +57,7 @@ function photoToDataUrl(file) {
 
 // Editor: el = Container, opts = { title, button, error, onDone(profile), onBack, backLabel, kicker }
 function avatarEditor(el, opts) {
-  let p = Object.assign({ name: "", frame: "glow", photo: null }, loadProfile() || {});
+  let p = Object.assign({ name: "", frame: "glow", photo: null, pet: "kolbi" }, loadProfile() || {});
   el.innerHTML = `
     <div class="aved">
       <div class="aved-top">
@@ -68,6 +69,8 @@ function avatarEditor(el, opts) {
       <label class="lbl">Rahmen</label>
       <div class="frames">${AV_FRAMES.map((f) => `<button type="button" class="fr" data-f="${f.id}" aria-label="${esc(f.label)}">
         <span class="av f-${f.id}" style="--avs:2.6rem"><span class="in"></span></span><small>${esc(f.label)}</small></button>`).join("")}</div>
+      ${typeof PETS !== "undefined" ? `<label class="lbl">Dein Pet</label>
+      <div class="pets">${PETS.map((x) => `<button type="button" class="pt" data-p="${x.id}">${x.id === "keins" ? `<span class="none">✕</span>` : `<span class="pet">${petSVG(x.id)}</span>`}<small>${esc(x.label)}</small></button>`).join("")}</div>` : ""}
       <label class="lbl">Foto</label>
       <div class="photo-row">
         <label class="btn ghost small" for="avFile">Foto wählen</label>
@@ -87,9 +90,11 @@ function avatarEditor(el, opts) {
       b.querySelector(".in").innerHTML = p.photo ? `<img src="${p.photo}" alt="">` : esc(initials(p.name));
     });
     el.querySelector("#avDel").disabled = !p.photo;
+    el.querySelectorAll(".pt").forEach((b) => b.classList.toggle("on", b.dataset.p === p.pet));
   };
   name.addEventListener("input", () => { p.name = name.value; paint(); });
   el.querySelectorAll(".fr").forEach((b) => (b.onclick = () => { p.frame = b.dataset.f; paint(); }));
+  el.querySelectorAll(".pt").forEach((b) => (b.onclick = () => { p.pet = b.dataset.p; paint(); const pe = b.querySelector(".pet"); if (pe && window.petReact) petReact(pe, true, true); }));
   el.querySelector("#avFile").onchange = async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
