@@ -411,3 +411,6 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .pet.a-fish .p-all{animation:fall 8s ease-in-out infinite}
 @keyframes fall{0%,62%,88%,100%{transform:rotate(0)}66%,70%{transform:rotate(-4deg) translateX(-1px)}}
 @media (prefers-reduced-motion:reduce){.pet,.pet *{animation:none !important}}
+
+/* Schneekugel-Sockel ragt unter das Bild: Platz lassen */
+.av.f-kugel{margin-bottom:calc(var(--avs) * .3)}
