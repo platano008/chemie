@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796798309">
+<link rel="stylesheet" href="style.css?v=1796799208">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -15,7 +15,7 @@
   .art{position:relative;overflow:hidden;background:var(--grad)}
   .art pre{position:absolute;inset:0;margin:0;font:500 clamp(9px,1.1vmin,15px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
   .side{display:grid;place-items:center;padding:clamp(1rem,3.5vh,2.6rem) clamp(1rem,3.5vw,2.6rem);overflow:auto;min-height:0}
-  .side .card{width:100%;max-width:30rem;border-radius:2rem;padding:clamp(1.3rem,3vh,2.2rem)}
+  .side .card{width:100%;max-width:30rem;border-radius:2rem;padding:clamp(1.3rem,3vh,2.2rem);box-shadow:inset 0 0 0 2px var(--ink),0 7px 0 var(--ink);margin-bottom:7px}
   .side h2{font:400 clamp(1.9rem,min(4.2vw,6vh),3.4rem)/.92 var(--display);text-transform:uppercase;margin:.4rem 0 .8rem}
   .who{display:flex;align-items:center;gap:1.1rem;margin:1rem 0 1.2rem;font-size:1.3rem;font-weight:700}
   .stack{display:grid;gap:.6rem;margin-top:1rem}
@@ -30,7 +30,7 @@
     padding:.7rem .95rem;border-radius:.9rem;box-shadow:inset 0 0 0 1.5px var(--line);display:flex;align-items:center;gap:.45rem}
   .gleft{justify-self:start;display:flex;gap:.5rem}
   .lzbtn.backb{font-size:1.1rem;padding:.6rem .85rem}
-  .backbtn{position:fixed;top:.8rem;left:clamp(.8rem,2vw,1.4rem);z-index:5}
+  .backbtn{margin:0 0 .9rem}
   .lzbtn.on{background:var(--ink);color:var(--c2);box-shadow:none}
   .topic{text-align:center;min-width:0}
   .topic small{display:block;font:500 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
@@ -56,9 +56,9 @@
   .qtext{font-size:clamp(1.35rem,min(2.6vw,3.8vh),2.3rem);font-weight:700;line-height:1.2;letter-spacing:-.015em;margin:0}
   .answers{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(5.5rem,1fr);gap:.7rem}
   .ans{border:0;border-radius:1.4rem;font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:.8rem;padding:1rem 1.1rem;text-align:left;
-    min-width:0;overflow-wrap:break-word;hyphens:auto;transition:transform .08s,opacity .2s}
+    min-width:0;overflow-wrap:break-word;hyphens:auto;transition:transform .08s,box-shadow .08s,opacity .2s;box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--ink);margin-bottom:5px}
   .ans .tag{font-size:1.4rem}
-  .ans:active:not(:disabled){transform:scale(.97)}
+  .ans:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 0 0 2px var(--ink),0 1px 0 var(--ink)}
   .ans:disabled{cursor:default}
   .ans.dim{opacity:.3}
   .ans.right{outline:.25rem solid var(--c7);outline-offset:.2rem;opacity:1}
@@ -173,12 +173,13 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796797624"></script>
-<script src="pets.js?v=1796798309"></script>
-<script src="avatar.js?v=1796797624"></script>
-<script src="builder.js?v=1796797068"></script>
-<script src="uebungen.js?v=1796797068"></script>
-<script src="testfragen.js?v=1796797068"></script>
+<script src="net.js?v=1796799208"></script>
+<script src="pets.js?v=1796799208"></script>
+<script src="avatar.js?v=1796799208"></script>
+<script src="builder.js?v=1796799208"></script>
+<script src="games.js?v=1796799234"></script>
+<script src="uebungen.js?v=1796799234"></script>
+<script src="testfragen.js?v=1796799208"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -193,7 +194,7 @@ const safeLz = (s) => (/^lernzettel[-a-z0-9]*\.html$/.test(s || "") ? s : "lernz
 
 // ---------- Split-Bildschirme ----------
 function split(cardHtml, back) {
-  app.innerHTML = `<div class="split"><button class="btn ghost small backbtn" id="backbtn">← Zurück</button><div class="side"><div class="card">${cardHtml}</div></div></div>`;
+  app.innerHTML = `<div class="split"><div class="side"><div class="card"><button class="btn ghost small backbtn" id="backbtn">← Zurück</button>${cardHtml}</div></div></div>`;
   document.getElementById("backbtn").onclick = back || (() => (location.href = home()));
 }
 function renderConfirm() {
@@ -568,7 +569,8 @@ function pracPill() { document.getElementById("pts").textContent = `${P.prac.cor
 function pracShow() {
   const { U, i } = P.prac, a = U.aufgaben[i], qa = document.getElementById("qa");
   pracPill();
-  const head = `<div class="qnum">Aufgabe ${i + 1} von ${U.aufgaben.length}${a.typ === "bauen" ? " · Baukasten" : ""}</div><h1 class="qtext">${esc(a.frage)}</h1>`;
+  const KIND = { bauen: " · Baukasten", luecke: " · Periodensystem", namen: " · Namens-Puzzle", sortieren: " · Sortieren" };
+  const head = `<div class="qnum">Aufgabe ${i + 1} von ${U.aufgaben.length}${KIND[a.typ] || ""}</div><h1 class="qtext">${esc(a.frage)}</h1>`;
   if (a.typ === "mc") {
     qa.innerHTML = head + `<div class="answers">${a.antworten.map((x, j) => `<button class="ans ${ANSWER_TAGS[j].cls}" data-i="${j}"><span class="tag">${ANSWER_TAGS[j].sym}</span><span>${esc(x)}</span><span class="mark"></span></button>`).join("")}</div><div id="fb"></div>`;
     qa.querySelectorAll(".ans").forEach((b) => (b.onclick = () => {
@@ -581,6 +583,12 @@ function pracShow() {
       });
       pracFeedback(ok, ok ? "Richtig!" : "Leider falsch", ok ? "Weiter so." : "Richtig ist: " + a.antworten[a.richtig]);
     }));
+  } else if (window.MINIGAMES && MINIGAMES[a.typ]) {
+    qa.innerHTML = head + `<div id="gm"></div><div id="fb"></div>`;
+    MINIGAMES[a.typ](document.getElementById("gm"), a, (clean, mistakes) => {
+      if (clean && !P.prac.solved[i]) { P.prac.solved[i] = true; P.prac.correct++; }
+      pracFeedback(clean, clean ? "Perfekt! 🎉" : "Geschafft!", clean ? "Alles beim ersten Versuch richtig." : `Mit ${mistakes} Fehlversuch${mistakes === 1 ? "" : "en"} – nächstes Mal klappt's ohne!`);
+    });
   } else {
     qa.innerHTML = head + `<p class="tip">💡 ${esc(a.tipp || "")}</p><div class="mbwrap" id="mbw"></div><div id="fb"></div>`;
     P.builder = moleculeBuilder(document.getElementById("mbw"), { target: a.ziel });

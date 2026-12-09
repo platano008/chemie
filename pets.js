@@ -161,7 +161,6 @@
         <g class="p-steam"><path d="M108 36 q-2 -4 0 -8 q2 -4 0 -8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/><path d="M112.6 37 q2 -4 0 -7 q-2 -3 0 -6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/></g>
         <ellipse cx="110" cy="98.6" rx="8.6" ry="2.2" fill="#8e95a1" ${S1}/><rect x="107.4" y="82" width="5.2" height="16.4" rx="1" fill="#b9bec8" ${S1}/><rect x="106.6" y="90" width="6.8" height="2.6" rx="1" fill="#7f8693" ${S1}/>
         <g class="p-bflame"><path d="M110 70 C106.4 75 106.8 80 107.8 82 H112.2 C113.2 80 113.6 75 110 70z" fill="#8fb4ff" ${S1}/><path d="M110 74.6 C108.6 77 108.8 80 109.2 82 H110.8 C111.2 80 111.4 77 110 74.6z" fill="#e8f0ff"/></g>
-        <g class="p-say"><path d="M86 6 h40 a5 5 0 0 1 5 5 v10 a5 5 0 0 1 -5 5 h-30 l-6 5 v-5 h-4 a5 5 0 0 1 -5 -5 v-10 a5 5 0 0 1 5 -5z" fill="#fff" ${S}/><text x="106" y="19.4" text-anchor="middle" font-family="Archivo Black,Inter Tight,sans-serif" font-size="7.2" fill="#b8442e">ALDEHYD!</text></g>
       </g>
       <g class="p-flask">
         <path d="M45.6 58 h8.8 v8 l9 21 q1.6 5 -3.4 5 h-20 q-5 0 -3.4 -5 l9 -21z" fill="rgba(255,255,255,.7)" ${S}/>

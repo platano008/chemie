@@ -481,8 +481,6 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 @keyframes fonly{0%{opacity:0}24%{opacity:1}86%{opacity:0}}
 .pet.a-fehling .p-steam{animation:fsteam 7s ease-in-out infinite}
 @keyframes fsteam{0%,40%{opacity:0;transform:translateY(4px)}55%,86%{opacity:1;transform:translateY(0)}92%,100%{opacity:0;transform:translateY(-4px)}}
-.pet.a-fehling .p-say{transform-box:fill-box;transform-origin:20% 100%;animation:fsay 7s ease-out infinite}
-@keyframes fsay{0%,69%{opacity:0;transform:scale(.3)}72%{opacity:1;transform:scale(1.12)}74%,90%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.8)}}
 .pet.a-fehling .look{animation:flook 7s ease-in-out infinite}
 @keyframes flook{0%,8%{transform:translateX(0)}14%,68%{transform:translateX(4px)}}
 .pet.a-fehling .p-head{animation:fhd 7s ease-in-out infinite}
@@ -555,3 +553,52 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 
 /* Schneekugel-Sockel ragt unter das Bild: Platz lassen */
 .av.f-kugel{margin-bottom:calc(var(--avs) * .3)}
+
+/* ---------- Mini-Spiele (games.js) ---------- */
+.g-wrap{display:flex;flex-direction:column;gap:1rem;margin-top:.4rem;user-select:none;-webkit-user-select:none;touch-action:none}
+.g-hint{font:500 .8rem/1.4 var(--mono);color:var(--muted);margin:0}
+.g-ghost{position:fixed;left:0;top:0;z-index:999;pointer-events:none;box-shadow:0 12px 24px rgba(0,0,0,.25),inset 0 0 0 2px var(--ink) !important;transition:none}
+.g-lift{opacity:.35}
+.g-sel{outline:3px solid var(--c7);outline-offset:3px}
+.g-picking [data-drop]:not(.g-done){animation:gpulse 1s ease-in-out infinite}
+@keyframes gpulse{50%{box-shadow:0 0 0 4px rgba(85,100,124,.25)}}
+.g-over{background:var(--c1) !important;transform:scale(1.06)}
+.g-shake{animation:gshake .45s}
+@keyframes gshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.g-pop{animation:gpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gpop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+/* Lücken + Periodensystem */
+.g-formel{display:grid;justify-content:center;align-items:center;gap:.2rem .3rem;background:var(--card);border-radius:1.4rem;padding:1.2rem;box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--ink);margin-bottom:5px}
+.g-cell{font:700 clamp(1.4rem,3.4vw,2.2rem)/1 var(--mono);text-align:center;min-width:1ch}
+.g-slot{display:grid;place-items:center;min-width:3.2rem;height:3.2rem;border-radius:.9rem;border:3px dashed var(--c5);font:400 1.6rem/1 var(--display);color:var(--ink);background:#fff;transition:transform .15s,background .15s}
+.g-slot.g-done{border-style:solid;border-color:var(--c7);background:#e2ecdf}
+.g-slot.g-bad{border-style:solid;border-color:var(--bad);background:#f7dede}
+.g-pse{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:.35rem;max-width:34rem;width:100%;margin:0 auto}
+.g-el{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:.7rem;font:400 clamp(1rem,2.4vw,1.4rem)/1 var(--display);cursor:grab;touch-action:none;
+  box-shadow:inset 0 0 0 2px var(--ink),0 3px 0 var(--ink);margin-bottom:3px;transition:transform .1s}
+.g-el small{position:absolute;left:.3rem;top:.25rem;font:500 .55rem/1 var(--mono)}
+.g-el:active{transform:translateY(2px)}
+.g-el.k-nm{background:#d6e1f2}.g-el.k-ed{background:#e9dcf5}.g-el.k-am{background:#f6d3d3}.g-el.k-ea{background:#f9e3c4}.g-el.k-hm{background:#dfeccd}.g-el.k-ha{background:#fff2b8}.g-el.k-me{background:#e3e3e3}
+/* Namens-Puzzle */
+.g-struct{font:700 clamp(1.5rem,3.6vw,2.4rem)/1 var(--mono);text-align:center;background:var(--card);border-radius:1.4rem;padding:1.3rem;box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--ink);margin-bottom:5px;transition:background .3s}
+.g-struct.g-win{background:var(--c2)}
+.g-slots{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
+.g-slot.wide{min-width:5.4rem;padding:0 .6rem;font:400 1.5rem/1 var(--display);text-transform:none}
+.g-slot.g-filled{border-style:solid;border-color:var(--ink);cursor:pointer}
+.g-name{text-align:center;font:400 clamp(1.6rem,4vw,2.6rem)/1 var(--display);text-transform:uppercase;color:var(--c7);animation:gpop .4s cubic-bezier(.3,1.6,.5,1)}
+.g-tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:.55rem}
+.g-tile{padding:.75rem 1.1rem;border-radius:1rem;background:#fff2b8;font:400 1.4rem/1 var(--display);cursor:grab;touch-action:none;box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink);margin-bottom:4px;transition:transform .1s,opacity .2s}
+.g-tile:active{transform:translateY(3px)}
+.g-tile.g-used{opacity:.25;pointer-events:none}
+/* Sortieren */
+.g-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;min-height:3.6rem}
+.g-card{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.7rem .9rem;border-radius:1rem;background:#fff;cursor:grab;touch-action:none;box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink);margin-bottom:4px}
+.g-card b{font:700 1.05rem/1 var(--mono)}.g-card small{font:500 .7rem/1 var(--mono);color:var(--muted)}
+.g-card.g-sorted{cursor:default;transform:scale(.9);box-shadow:inset 0 0 0 2px var(--ink);margin:0}
+.g-bins{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.g-bin{min-height:9rem;border-radius:1.4rem;padding:.8rem;display:flex;flex-direction:column;gap:.5rem;transition:transform .15s,background .2s;box-shadow:inset 0 0 0 2px var(--ink),0 6px 0 var(--ink);margin-bottom:6px}
+.g-bin.b-al{background:#f6d3d3}.g-bin.b-ke{background:#d6e1f2}
+.g-binlbl{font:400 1.5rem/1 var(--display);text-transform:uppercase;text-align:center}
+.g-binlbl small{display:block;font:500 .7rem/1.3 var(--mono);text-transform:none;color:var(--muted);margin-top:.25rem}
+.g-in{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem}
+.g-bin.g-yes{background:#e2ecdf}.g-bin.g-no{animation:gshake .45s;background:#f7dede}
