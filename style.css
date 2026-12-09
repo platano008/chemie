@@ -410,6 +410,147 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 @keyframes fhead{0%,12%{transform:rotate(0)}20%,56%{transform:rotate(5deg)}60%,64%{transform:rotate(7deg)}68%,86%{transform:rotate(-5deg)}92%,100%{transform:rotate(0)}}
 .pet.a-fish .p-all{animation:fall 8s ease-in-out infinite}
 @keyframes fall{0%,62%,88%,100%{transform:rotate(0)}66%,70%{transform:rotate(-4deg) translateX(-1px)}}
+
+/* ---------- Chemie- und Lagerfeuer-Animationen ---------- */
+.pet .p-lab,.pet .p-flask,.pet .p-boom,.pet .p-soot,.pet .p-mol,.pet .p-sitS,.pet .p-camp,.pet .p-stick,.pet .p-mm2,.pet .p-yum{display:none}
+
+/* Lagerfeuer & Marshmallow (10 s, Seitenansicht) */
+.pet.a-camp .p-sitS,.pet.a-camp .p-camp,.pet.a-camp .p-stick,.pet.a-camp .p-mm2,.pet.a-camp .p-yum,.pet.a-camp .joy-eyes,.pet.a-camp .m-happy{display:inline}
+.pet.a-camp .p-sitS{animation:csit 10s step-end infinite}
+@keyframes csit{0%{opacity:0}6%{opacity:1}93%{opacity:0}}
+.pet.a-camp .p-legF,.pet.a-camp .p-legB{animation:cstand 10s step-end infinite}
+@keyframes cstand{0%{opacity:1}6%{opacity:0}93%{opacity:1}}
+.pet.a-camp .p-torso,.pet.a-camp .p-armB,.pet.a-camp .p-tail{animation:cdown 10s ease-in-out infinite}
+@keyframes cdown{0%,100%{transform:translateY(0)}6%,92%{transform:translateY(8px)}}
+.pet.a-camp .p-head{animation:chead 10s ease-in-out infinite}
+@keyframes chead{0%,100%{transform:translateY(0)}6%,16%{transform:translateY(8px) rotate(0)}22%,52%{transform:translateY(8px) rotate(4deg)}58%{transform:translateY(8px) rotate(-2deg)}62%,66%,70%{transform:translateY(8px) rotate(-1deg)}64%,68%,72%{transform:translateY(9px) rotate(1deg)}78%{transform:translateY(7px) rotate(-3deg)}84%{transform:translateY(7px) rotate(3deg)}92%{transform:translateY(8px) rotate(0)}}
+.pet.a-camp .p-armF{animation:carm 10s ease-in-out infinite}
+@keyframes carm{0%,6%{transform:translateY(0) rotate(0)}8%,13%{transform:translateY(8px) rotate(0)}19%,54%{transform:translateY(8px) rotate(-60deg)}30%{transform:translateY(8px) rotate(-58deg)}42%{transform:translateY(8px) rotate(-62deg)}60%,74%{transform:translateY(8px) rotate(-115deg)}80%,90%{transform:translateY(8px) rotate(-10deg)}96%,100%{transform:translateY(0) rotate(0)}}
+.pet.a-camp .p-logs{animation:clogs 10s ease-out infinite}
+@keyframes clogs{0%,4%{opacity:0;transform:scale(.2)}9%{opacity:1;transform:scale(1.08)}11%,93%{opacity:1;transform:scale(1)}98%,100%{opacity:0;transform:scale(.6)}}
+.pet.a-camp .p-flames{animation:cflames 10s ease-in-out infinite}
+@keyframes cflames{0%,8%{transform:scale(0,0)}14%{transform:scale(1.1,1.15)}17%,84%{transform:scale(1,1)}91%,100%{transform:scale(.2,0)}}
+.pet.a-camp .p-flames .fl1{transform-box:fill-box;transform-origin:50% 100%;animation:flick .45s ease-in-out infinite alternate}
+.pet.a-camp .p-flames .fl2{transform-box:fill-box;transform-origin:50% 100%;animation:flick .33s ease-in-out infinite alternate-reverse}
+.pet.a-camp .p-flames .fl3{transform-box:fill-box;transform-origin:50% 100%;animation:flick .27s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1) skewX(-4deg)}to{transform:scale(.94,1.08) skewX(4deg)}}
+.pet.a-camp .p-glow{transform-box:fill-box;transform-origin:center;animation:cglow 10s ease-in-out infinite}
+@keyframes cglow{0%,10%{opacity:0}16%,84%{opacity:1}30%,50%,70%{opacity:.75}90%,100%{opacity:0}}
+.pet.a-camp .p-sparks circle{animation:cspark 1.4s ease-out infinite;opacity:0}
+.pet.a-camp .p-sparks circle:nth-child(2){animation-delay:.5s}.pet.a-camp .p-sparks circle:nth-child(3){animation-delay:.9s}
+@keyframes cspark{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translate(2px,-14px)}}
+.pet.a-camp .p-sparks{animation:conly 10s step-end infinite}
+@keyframes conly{0%{opacity:0}15%{opacity:1}86%{opacity:0}}
+.pet.a-camp .p-smoke circle{opacity:0}
+.pet.a-camp .p-smoke{animation:csmoke 10s ease-out infinite}
+@keyframes csmoke{0%,86%{opacity:0;transform:translateY(6px)}90%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.pet.a-camp .p-smoke circle{opacity:1}
+.pet.a-camp .p-stick{animation:cstick 10s ease-in-out infinite}
+@keyframes cstick{0%,13%{opacity:0;transform:scale(0)}17%{opacity:1;transform:scale(1.05)}19%{transform:scale(1)}30%{transform:rotate(-2deg)}42%{transform:rotate(2deg)}54%{opacity:1;transform:rotate(0)}56.9%{opacity:1}57%,100%{opacity:0;transform:scale(1)}}
+.pet.a-camp .p-mm1{animation:cmm 10s linear infinite}
+@keyframes cmm{0%,20%{fill:#fffaf0}34%{fill:#f8e7c2}46%{fill:#eec894}55%,100%{fill:#e3b27a}}
+.pet.a-camp .p-mmtop{animation:cmmtop 10s linear infinite}
+@keyframes cmmtop{0%,30%{opacity:0}50%,100%{opacity:1}}
+.pet.a-camp .p-mmsteam{animation:csteam 10s linear infinite}
+@keyframes csteam{0%,30%{opacity:0}36%,54%{opacity:.85}57%,100%{opacity:0}}
+.pet.a-camp .p-mm2{animation:cmm2 10s step-end infinite}
+@keyframes cmm2{0%{opacity:0;transform:scale(1)}57%{opacity:1;transform:scale(1)}64%{opacity:1;transform:scale(.72,.8)}68%{opacity:1;transform:scale(.45,.6)}72%{opacity:0}}
+.pet.a-camp .m-neutral{animation:cmn 10s step-end infinite}
+.pet.a-camp .m-happy{animation:cmh 10s step-end infinite}
+@keyframes cmn{0%{opacity:1}60%{opacity:0}61.5%{opacity:1}63%{opacity:0}65.5%{opacity:1}67%{opacity:0}69.5%{opacity:1}71%{opacity:0}92%{opacity:1}}
+@keyframes cmh{0%{opacity:0}60%{opacity:1}61.5%{opacity:0}63%{opacity:1}65.5%{opacity:0}67%{opacity:1}69.5%{opacity:0}71%{opacity:1}92%{opacity:0}}
+.pet.a-camp .eyes{animation:cey 10s step-end infinite}
+.pet.a-camp .joy-eyes{animation:cjy 10s step-end infinite}
+@keyframes cey{0%{opacity:1}60%{opacity:0}92%{opacity:1}}
+@keyframes cjy{0%{opacity:0}60%{opacity:1}92%{opacity:0}}
+.pet.a-camp .p-yum{transform-box:fill-box;transform-origin:center;animation:cyum 10s ease-out infinite}
+@keyframes cyum{0%,73%{opacity:0;transform:translateY(8px) scale(.4)}76%{opacity:1;transform:translateY(0) scale(1.1)}86%{opacity:1;transform:translateY(-4px) scale(1)}90%,100%{opacity:0;transform:translateY(-8px) scale(.9)}}
+
+/* Fehling-Probe (7 s): Aufbau → Brenner an → blau → grün → orange → ziegelrot → „Aldehyd!“ */
+.pet.a-fehling .p-lab,.pet.a-fehling .joy-eyes,.pet.a-fehling .m-happy,.pet.a-fehling .p-upL,.pet.a-fehling .p-upR{display:inline}
+.pet.a-fehling .p-lab{transform-origin:115px 100px;animation:flab 7s ease-out infinite}
+@keyframes flab{0%{opacity:0;transform:scale(.3)}7%{opacity:1;transform:scale(1.05)}10%,92%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+.pet.a-fehling .p-bflame{transform-box:fill-box;transform-origin:50% 100%;animation:fbfl 7s ease-out infinite}
+@keyframes fbfl{0%,10%{transform:scale(0)}15%{transform:scale(1.2)}17%,86%{transform:scale(1)}20%,30%,40%,50%,60%,70%,80%{transform:scale(.92,1.06)}25%,35%,45%,55%,65%,75%{transform:scale(1.04,.95)}90%,100%{transform:scale(0)}}
+.pet.a-fehling .p-liq{animation:fliqc 7s linear infinite}
+@keyframes fliqc{0%,22%{fill:#5b8fe0}40%{fill:#6fae9a}52%{fill:#9cb85a}60%{fill:#e8973f}68%,100%{fill:#b8442e}}
+.pet.a-fehling .p-lbub circle{animation:flb 1s ease-in infinite;opacity:0}
+.pet.a-fehling .p-lbub circle:nth-child(2){animation-delay:.35s}.pet.a-fehling .p-lbub circle:nth-child(3){animation-delay:.7s}
+@keyframes flb{0%{opacity:0;transform:translateY(2px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-9px)}}
+.pet.a-fehling .p-lbub{animation:fonly 7s step-end infinite}
+@keyframes fonly{0%{opacity:0}24%{opacity:1}86%{opacity:0}}
+.pet.a-fehling .p-steam{animation:fsteam 7s ease-in-out infinite}
+@keyframes fsteam{0%,40%{opacity:0;transform:translateY(4px)}55%,86%{opacity:1;transform:translateY(0)}92%,100%{opacity:0;transform:translateY(-4px)}}
+.pet.a-fehling .p-say{transform-box:fill-box;transform-origin:20% 100%;animation:fsay 7s ease-out infinite}
+@keyframes fsay{0%,69%{opacity:0;transform:scale(.3)}72%{opacity:1;transform:scale(1.12)}74%,90%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.8)}}
+.pet.a-fehling .look{animation:flook 7s ease-in-out infinite}
+@keyframes flook{0%,8%{transform:translateX(0)}14%,68%{transform:translateX(4px)}}
+.pet.a-fehling .p-head{animation:fhd 7s ease-in-out infinite}
+@keyframes fhd{0%,8%,92%,100%{transform:rotate(0)}14%,66%{transform:rotate(5deg)}70%{transform:rotate(0) translateY(-2px)}}
+.pet.a-fehling .eyes,.pet.a-fehling .m-neutral{animation:feye 7s step-end infinite}
+.pet.a-fehling .joy-eyes,.pet.a-fehling .m-happy{animation:fjoy 7s step-end infinite}
+@keyframes feye{0%{opacity:1}70%{opacity:0}92%{opacity:1}}
+@keyframes fjoy{0%{opacity:0}70%{opacity:1}92%{opacity:0}}
+.pet.a-fehling .p-upL{animation:fupL 7s ease-in-out infinite}.pet.a-fehling .p-upR{animation:fupR 7s ease-in-out infinite}
+@keyframes fupL{0%,69.9%{opacity:0}70%{opacity:1;transform:rotate(-4deg)}75%,83%{opacity:1;transform:rotate(14deg)}79%,87%{opacity:1;transform:rotate(-4deg)}90%{opacity:1}90.1%,100%{opacity:0}}
+@keyframes fupR{0%,69.9%{opacity:0}70%{opacity:1;transform:rotate(4deg)}75%,83%{opacity:1;transform:rotate(-14deg)}79%,87%{opacity:1;transform:rotate(4deg)}90%{opacity:1}90.1%,100%{opacity:0}}
+.pet.a-fehling .p-armL,.pet.a-fehling .p-armR{animation:farms 7s step-end infinite}
+@keyframes farms{0%{opacity:1}70%{opacity:0}90%{opacity:1}}
+
+/* Experiment geht schief (5 s): Kolben blubbert immer stärker → PUFF → rußiges Gesicht, Husten */
+.pet.a-boom .p-flask,.pet.a-boom .p-boom,.pet.a-boom .p-soot,.pet.a-boom .cry-eyes{display:inline}
+.pet.a-boom .p-flask{transform-origin:50px 92px;animation:bflask 5s ease-in-out infinite}
+@keyframes bflask{0%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:scale(1)}20%{transform:rotate(0)}30%,38%{transform:rotate(-3deg)}34%,42%{transform:rotate(3deg)}44%,48%{transform:translateX(-1px) rotate(-5deg)}46%,50%{transform:translateX(1px) rotate(5deg)}52%{transform:scale(1.06)}53.9%{opacity:1}54%,100%{opacity:0}}
+.pet.a-boom .p-fliq{transform-box:fill-box;transform-origin:50% 100%;animation:bliq 5s ease-in infinite}
+@keyframes bliq{0%,16%{transform:scaleY(1);fill:#8bd17c}50%{transform:scaleY(1.6);fill:#b6e38c}}
+.pet.a-boom .p-fbub circle{animation:bbub .5s ease-out infinite;opacity:0}
+.pet.a-boom .p-fbub circle:nth-child(2n){animation-delay:.25s}
+@keyframes bbub{0%{opacity:0;transform:translateY(3px)}30%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.pet.a-boom .p-armL{animation:barmL 5s ease-in-out infinite}.pet.a-boom .p-armR{animation:barmR 5s ease-in-out infinite}
+@keyframes barmL{0%,4%,56%,100%{transform:rotate(0)}10%,53%{transform:rotate(-34deg)}}
+@keyframes barmR{0%,4%,56%,100%{transform:rotate(0)}10%,53%{transform:rotate(34deg)}}
+.pet.a-boom .p-boom{transform-origin:50px 50px;animation:bboom 5s ease-out infinite}
+@keyframes bboom{0%,53.9%{opacity:0;transform:scale(.2)}54%{opacity:1;transform:scale(.5)}60%{opacity:1;transform:scale(1.15)}66%{opacity:1;transform:scale(1.05)}76%,100%{opacity:0;transform:scale(1.4)}}
+.pet.a-boom .p-soot{animation:bsoot 5s step-end infinite}
+@keyframes bsoot{0%{opacity:0}58%{opacity:1}95%{opacity:0}}
+.pet.a-boom .p-cough{animation:bcough 5s ease-out infinite}
+@keyframes bcough{0%,74%{opacity:0;transform:translate(0,0)}77%{opacity:1}84%{opacity:0;transform:translate(6px,-6px)}86%{opacity:0;transform:translate(0,0)}88%{opacity:1}95%,100%{opacity:0;transform:translate(6px,-6px)}}
+.pet.a-boom .eyes,.pet.a-boom .m-neutral{animation:beye 5s step-end infinite}
+.pet.a-boom .cry-eyes,.pet.a-boom .m-o{animation:bdaze 5s step-end infinite}
+.pet.a-boom .m-o{display:inline}
+@keyframes beye{0%{opacity:1}56%{opacity:0}86%{opacity:1}}
+@keyframes bdaze{0%{opacity:0}56%{opacity:1}86%{opacity:0}}
+.pet.a-boom .p-all{animation:ball 5s ease-in-out infinite}
+@keyframes ball{0%,52%,100%{transform:translate(0,0)}56%{transform:translate(0,2px) scale(1.06,.92)}60%{transform:translate(-1px,0) scale(.98,1.02)}64%{transform:translate(1px,0)}68%{transform:translate(0,0)}86%{transform:rotate(0)}89%{transform:rotate(-3deg)}92%{transform:rotate(3deg)}95%{transform:rotate(0)}}
+.pet.a-boom .p-ears{animation:bears 5s ease-out infinite}
+@keyframes bears{0%,55%,100%{transform:rotate(0)}58%{transform:rotate(-8deg) scale(1.06)}62%{transform:rotate(6deg)}66%{transform:rotate(-3deg)}70%{transform:rotate(0)}}
+
+/* Molekül bauen (6 s): Atome jonglieren → rasten als Methanal (H₂C=O) ein */
+.pet.a-molekuel .p-mol,.pet.a-molekuel .p-upL,.pet.a-molekuel .p-upR,.pet.a-molekuel .joy-eyes,.pet.a-molekuel .m-happy{display:inline}
+.pet.a-molekuel .p-armL,.pet.a-molekuel .p-armR{opacity:0}
+.pet.a-molekuel .p-mol{animation:mmol 6s ease-in-out infinite}
+@keyframes mmol{0%{opacity:0}5%,92%{opacity:1}100%{opacity:0}}
+.pet.a-molekuel .at{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.pet.a-molekuel .at-c{animation-name:mc}.pet.a-molekuel .at-o{animation-name:mo}.pet.a-molekuel .at-h1{animation-name:mh1}.pet.a-molekuel .at-h2{animation-name:mh2}
+@keyframes mc{0%,4%{transform:translate(25px,46px) scale(.6)}14%{transform:translate(10px,-24px) scale(1)}24%{transform:translate(-25px,-8px) scale(1)}34%{transform:translate(-5px,-28px) scale(1)}44%{transform:translate(20px,-10px) scale(1)}54%{transform:translate(0,-3px) scale(1.06)}58%,100%{transform:translate(0,0) scale(1)}}
+@keyframes mo{0%,4%{transform:translate(-49px,46px) scale(.6)}14%{transform:translate(-44px,-20px) scale(1)}24%{transform:translate(-4px,-26px) scale(1)}34%{transform:translate(8px,-4px) scale(1)}44%{transform:translate(-34px,-24px) scale(1)}54%{transform:translate(0,-3px) scale(1.06)}58%,100%{transform:translate(0,0) scale(1)}}
+@keyframes mh1{0%,4%{transform:translate(50px,64px) scale(.6)}14%{transform:translate(57px,10px) scale(1)}24%{transform:translate(27px,-18px) scale(1)}34%{transform:translate(-8px,0px) scale(1)}44%{transform:translate(32px,-16px) scale(1)}54%{transform:translate(0,-3px) scale(1.06)}58%,100%{transform:translate(0,0) scale(1)}}
+@keyframes mh2{0%,4%{transform:translate(-6px,36px) scale(.6)}14%{transform:translate(-10px,-14px) scale(1)}24%{transform:translate(12px,-44px) scale(1)}34%{transform:translate(47px,-36px) scale(1)}44%{transform:translate(-12px,-18px) scale(1)}54%{transform:translate(0,-3px) scale(1.06)}58%,100%{transform:translate(0,0) scale(1)}}
+.pet.a-molekuel .p-bonds{animation:mbond 6s ease-out infinite}
+@keyframes mbond{0%,55%{opacity:0}60%,100%{opacity:1}}
+.pet.a-molekuel .p-mspark{animation:mspark 6s ease-out infinite}
+@keyframes mspark{0%,56%{opacity:0}60%{opacity:1}64%{opacity:.3}68%{opacity:1}72%{opacity:.3}76%{opacity:1}88%,100%{opacity:0}}
+.pet.a-molekuel .p-upL{animation:mupL 6s ease-in-out infinite}.pet.a-molekuel .p-upR{animation:mupR 6s ease-in-out infinite}
+@keyframes mupL{0%,4%,58%,100%{transform:rotate(0)}14%,34%{transform:rotate(22deg)}24%,44%{transform:rotate(-8deg)}}
+@keyframes mupR{0%,4%,58%,100%{transform:rotate(0)}14%,34%{transform:rotate(8deg)}24%,44%{transform:rotate(-22deg)}}
+.pet.a-molekuel .look{animation:mlook 6s ease-in-out infinite}
+@keyframes mlook{0%,100%{transform:translateY(0)}10%,90%{transform:translateY(-2px)}}
+.pet.a-molekuel .eyes,.pet.a-molekuel .m-neutral{animation:meye 6s step-end infinite}
+.pet.a-molekuel .joy-eyes,.pet.a-molekuel .m-happy{animation:mjoy 6s step-end infinite}
+@keyframes meye{0%{opacity:1}58%{opacity:0}94%{opacity:1}}
+@keyframes mjoy{0%{opacity:0}58%{opacity:1}94%{opacity:0}}
+.pet.a-molekuel .p-all{animation:mall 6s ease-in-out infinite}
+@keyframes mall{0%,56%,100%{transform:translateY(0)}60%{transform:translateY(-4px)}64%{transform:translateY(0)}68%{transform:translateY(-3px)}72%{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.pet,.pet *{animation:none !important}}
 
 /* Schneekugel-Sockel ragt unter das Bild: Platz lassen */
