@@ -1,14 +1,8 @@
 // Avatare: Profil speichern, anzeigen und bearbeiten.
 // Statt Farben wählt man einen Rahmen (Glow, Gold, Kette …).
 const AV_FRAMES = [
-  { id: "glow", label: "Glow", color: "#eeb6b7" },
-  { id: "neon", label: "Neon", color: "#7d8ca5" },
-  { id: "gold", label: "Gold poliert", color: "#d4a94a" },
-  { id: "silber", label: "Silber poliert", color: "#b9bec8" },
-  { id: "kette", label: "Kette", color: "#3a3230" },
-  { id: "regenbogen", label: "Regenbogen", color: "linear-gradient(180deg,#f7a1b5,#f9d48a,#b6e38c,#8fd3f4,#b39cf2)" },
-  { id: "atom", label: "Atom", color: "#55647c" },
   { id: "schlicht", label: "Schlicht", color: "#836763" },
+  { id: "atom", label: "Atom", color: "#55647c" },
   { id: "banane", label: "Bananenschale", color: "#f2d16b" },
   { id: "karte", label: "Rote Karte", color: "#e05a4f" },
   { id: "engel", label: "Engel", color: "#f3dfa0" },
@@ -17,12 +11,26 @@ const AV_FRAMES = [
 ];
 // Deko-Zeichnungen um das Profilbild (Koordinaten: Profilbild = 0..100)
 const AV_DECO = {
-  banane: { front: `<g class="dk-wob"><path d="M28 -2 q-14 -2 -18 8 q10 -4 20 0z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M72 -2 q14 -2 18 8 q-10 -4 -20 0z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M50 -2 q-4 14 6 18 q-12 4 -14 -6" fill="#f7e19a" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M30 0 q20 -16 40 0 q-2 6 -20 6 q-18 0 -20 -6z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M48 -10 q2 -6 6 -6" stroke="#5e4131" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <circle cx="44" cy="-3" r="1.6" fill="#5e4131"/><circle cx="56" cy="-3" r="1.6" fill="#5e4131"/><path d="M47 1 q3 2 6 0" stroke="#5e4131" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>` },
+  banane: { front: `<g class="dk-wob">
+      <path d="M58 -8 C74 -8 90 4 95 26 Q96 31 91 30 C86 14 74 4 55 -1 Z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M56 -2.6 C72 2 84 12 89.4 27" fill="none" stroke="#fbf0c4" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M62 -6 C75 -4 86 6 91 20" fill="none" stroke="#d9b146" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M94.6 25 Q96 31 91 30 Q91.4 27 92.4 24.6z" fill="#7a4e27"/>
+      <path d="M42 -8 C26 -8 10 4 5 26 Q4 31 9 30 C14 14 26 4 45 -1 Z" fill="#f2d16b" stroke="#5e4131" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M44 -2.6 C28 2 16 12 10.600000000000001 27" fill="none" stroke="#fbf0c4" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M38 -6 C25 -4 14 6 9 20" fill="none" stroke="#d9b146" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M5.399999999999999 25 Q4 31 9 30 Q8.600000000000001 27 7.600000000000001 24.6z" fill="#7a4e27"/>
+      <path d="M43 -5 C40 6 42 16 50 22 C58 16 60 6 57 -5 Z" fill="#f6dc82" stroke="#5e4131" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M46.4 -2 C45 6 46.4 13 50 17.6" fill="none" stroke="#fff6d2" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M53.6 -1 C54.4 5 54 10 52 14" fill="none" stroke="#d9b146" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M47.4 18.8 Q50 23.4 52.6 18.8 Q50 21 47.4 18.8z" fill="#7a4e27"/>
+      <path d="M37 -9 C42 -16 58 -16 63 -9 C60 -4 40 -4 37 -9z" fill="#ecc85a" stroke="#5e4131" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M41.6 -10.2 C46 -13.4 54 -13.4 58.4 -10.2" fill="none" stroke="#fbf0c4" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M47.4 -13.6 L46.8 -23 Q47 -25.4 49.4 -25.6 L51.6 -25.6 Q53.8 -25.2 53.6 -23 L52.8 -13.6" fill="#c6ae55" stroke="#5e4131" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M49.2 -22 v7" stroke="#e3d083" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="46.4" y="-29" width="7.2" height="4.4" rx="1.6" fill="#5b3b22" stroke="#5e4131" stroke-width="1.6"/>
+      <circle cx="24" cy="5" r="1.1" fill="#8a5a2b"/><circle cx="15" cy="15" r=".9" fill="#8a5a2b"/><circle cx="77" cy="4" r="1" fill="#8a5a2b"/><circle cx="86" cy="14" r="1.2" fill="#8a5a2b"/><circle cx="55" cy="8" r=".9" fill="#8a5a2b"/><circle cx="44" cy="3" r=".7" fill="#8a5a2b"/>
+    </g>` },
   karte: { front: `<g class="dk-card"><rect x="86" y="30" width="26" height="36" rx="4" fill="#e05a4f" stroke="#5e4131" stroke-width="2.4"/>
       <path d="M90 34 h8" stroke="#f6a39b" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M84 70 q-2 -10 6 -12 l8 -1 q5 0 5 5 v12 q0 10 -10 12 l-5 1 q-6 0 -6 -6z" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
@@ -30,16 +38,34 @@ const AV_DECO = {
   engel: { back: `<g class="dk-wingL"><path d="M6 46 q-20 -10 -26 4 q8 0 8 6 q-8 2 -6 10 q8 -2 10 2 q-4 6 2 10 q8 -8 16 -14z" fill="#fff" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8 52 q4 4 8 2 M-6 64 q4 2 8 -1" stroke="#f3b8c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>
       <g class="dk-wingR"><path d="M94 46 q20 -10 26 4 q-8 0 -8 6 q8 2 6 10 q-8 -2 -10 2 q4 6 -2 10 q-8 -8 -16 -14z" fill="#fff" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/><path d="M108 52 q-4 4 -8 2 M106 64 q-4 2 -8 -1" stroke="#f3b8c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
     front: `<ellipse class="dk-halo" cx="50" cy="-12" rx="26" ry="7" fill="none" stroke="#e8c15a" stroke-width="5"/><ellipse class="dk-halo" cx="50" cy="-12" rx="26" ry="7" fill="none" stroke="#fff3c4" stroke-width="1.6"/>` },
-  kugel: { front: `<circle cx="50" cy="46" r="66" fill="rgba(220,236,250,.16)" stroke="#bcd6ee" stroke-width="2.4"/>
-      <path d="M8 30 q6 -26 34 -36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><path d="M98 70 q-4 14 -16 22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
-      <g class="dk-snow"><circle cx="14" cy="10" r="2.4" fill="#fff"/><circle cx="84" cy="0" r="2" fill="#fff"/><circle cx="30" cy="-12" r="1.8" fill="#fff"/><circle cx="96" cy="30" r="2.2" fill="#fff"/><circle cx="66" cy="-14" r="2" fill="#fff"/><circle cx="2" cy="50" r="1.8" fill="#fff"/></g>
-      <path d="M-6 100 q56 18 112 0 l6 14 q-62 18 -124 0z" fill="#bcd6ee" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-12 118 q62 18 124 0 l2 10 q-64 18 -128 0z" fill="#9fc0e2" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-4 104 q54 14 108 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>` },
-  nerd: { front: `<g><rect x="8" y="34" width="36" height="24" rx="8" fill="rgba(255,255,255,.18)" stroke="#8d8bc2" stroke-width="6"/>
-      <rect x="56" y="34" width="36" height="24" rx="8" fill="rgba(255,255,255,.18)" stroke="#8d8bc2" stroke-width="6"/>
-      <rect x="43" y="36" width="14" height="8" rx="2" fill="#f6e3c8" stroke="#5e4131" stroke-width="1.6"/>
-      <path d="M8 40 l-10 -4 M92 40 l10 -4" stroke="#8d8bc2" stroke-width="6" stroke-linecap="round"/></g>` }
+  kugel: { back: `<defs><radialGradient id="kgl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".6" stop-color="#dcebf8" stop-opacity=".12"/><stop offset="1" stop-color="#9fc0e2" stop-opacity=".5"/></radialGradient></defs>
+      <circle cx="50" cy="46" r="64" fill="url(#kgl)"/>
+      <path d="M-10 92 q14 -14 30 -8 q10 -12 26 -6 q14 -10 30 0 q14 -6 32 10 q-8 18 -60 22 q-50 -2 -58 -18z" fill="#fff" stroke="#9fc0e2" stroke-width="2"/>
+      <g><path d="M-1 82 l7 -15 l7 15z" fill="#738650" stroke="#5e4131" stroke-width="1.8" stroke-linejoin="round"/><path d="M1 74 l5 -10 l5 10z" fill="#869a5e" stroke="#5e4131" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 66 l3 -5 l3 4" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect x="4.8" y="82" width="2.6" height="4" fill="#a16854"/></g>
+      <g><path d="M90 84 l7 -15 l7 15z" fill="#738650" stroke="#5e4131" stroke-width="1.8" stroke-linejoin="round"/><path d="M92 76 l5 -10 l5 10z" fill="#869a5e" stroke="#5e4131" stroke-width="1.8" stroke-linejoin="round"/><path d="M94 68 l3 -5 l3 4" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect x="95.8" y="84" width="2.6" height="4" fill="#a16854"/></g>`,
+    front: `<path d="M-12 96 C-2 88 10 90 18 94 C26 88 38 90 46 96 C54 91 66 90 74 95 C82 89 96 89 112 98 C108 110 84 112 50 112 C16 112 -8 110 -12 96z" fill="#fff" stroke="#9fc0e2" stroke-width="2"/>
+      <path d="M-4 98 C4 94 12 95 18 98 M30 98 C36 95 42 96 46 99 M62 98 C68 95 76 95 82 98" stroke="#dcebf8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="26" cy="104" r="1.2" fill="#bcd6ee"/><circle cx="70" cy="106" r="1.2" fill="#bcd6ee"/><circle cx="52" cy="104" r="1" fill="#bcd6ee"/>
+      <circle cx="50" cy="46" r="64" fill="none" stroke="#5e4131" stroke-width="2.4"/><circle cx="50" cy="46" r="61.4" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/>
+      <path d="M4 22 q8 -24 34 -34" stroke="#fff" stroke-width="5.4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M-2 40 q0 -6 2 -10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M102 70 q-4 14 -16 22" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".55"/>
+      <g class="dk-snow"><g transform="translate(14 8)"><path d="M0 -3 V3 M-2.61 -1.50 L2.61 1.50 M-2.61 1.50 L2.61 -1.50" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g><g transform="translate(84 -2)"><path d="M0 -2.6 V2.6 M-2.26 -1.30 L2.26 1.30 M-2.26 1.30 L2.26 -1.30" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g><g transform="translate(28 -14)"><path d="M0 -2.2 V2.2 M-1.91 -1.10 L1.91 1.10 M-1.91 1.10 L1.91 -1.10" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g><g transform="translate(98 28)"><path d="M0 -2.8 V2.8 M-2.44 -1.40 L2.44 1.40 M-2.44 1.40 L2.44 -1.40" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g><g transform="translate(66 -12)"><path d="M0 -2.4 V2.4 M-2.09 -1.20 L2.09 1.20 M-2.09 1.20 L2.09 -1.20" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g><g transform="translate(0 52)"><path d="M0 -2.2 V2.2 M-1.91 -1.10 L1.91 1.10 M-1.91 1.10 L1.91 -1.10" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g><circle cx="40" cy="-6" r="1.4" fill="#fff"/><circle cx="92" cy="52" r="1.4" fill="#fff"/><circle cx="6" cy="30" r="1.2" fill="#fff"/></g>
+      <path d="M-4 104 q54 16 108 0 l8 16 q-62 18 -124 0z" fill="#c0504d" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-1 108 q51 14 102 0" stroke="#e98a84" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M-9 114 q59 17 118 0 l2 5 q-61 18 -122 0z" fill="#e8c15a" stroke="#5e4131" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-14 120 q64 18 128 0 l3 8 q-67 19 -134 0z" fill="#8f3a38" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="38" y="111" width="24" height="9" rx="2" fill="#fff3c4" stroke="#5e4131" stroke-width="1.6"/><path d="M50 112.6 l1.1 2.2 l2.4 .3 l-1.8 1.6 l.5 2.4 l-2.2 -1.2 l-2.2 1.2 l.5 -2.4 l-1.8 -1.6 l2.4 -.3z" fill="#e8c15a"/>` },
+  nerd: { front: `<g>
+      <path d="M6 40 L-6 37" stroke="#2f2a3f" stroke-width="4.6" stroke-linecap="round"/><path d="M94 40 L106 37" stroke="#2f2a3f" stroke-width="4.6" stroke-linecap="round"/>
+      ${[[6, 44], [56, 94]].map(([a, b]) => `<path d="M${a + 9} 32 H${b - 9} q9 0 9 9 v8 q0 12 -12 12 H${a + 12} q-12 0 -12 -12 v-8 q0 -9 9 -9z" fill="rgba(214,230,255,.28)" stroke="#2f2a3f" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M${a + 9} 35.2 H${b - 9} q6 0 6 6" fill="none" stroke="#6d6494" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M${a + 8} 52 l9 -14 M${a + 14} 54 l6 -9" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/>`).join("")}
+      <path d="M44 41 q6 -5 12 0" fill="none" stroke="#2f2a3f" stroke-width="4.6" stroke-linecap="round"/>
+      <rect x="45" y="35.6" width="10" height="9" rx="1.6" fill="#f7f3ea" stroke="#5e4131" stroke-width="1.5" transform="rotate(-6 50 40)"/><path d="M47.4 37 v6.4 M50 36.8 v6.4 M52.6 36.6 v6.4" stroke="#d9cfae" stroke-width=".9" transform="rotate(-6 50 40)"/>
+      <rect x="2.6" y="35.6" width="5" height="6" rx="1.4" fill="#6d6494" stroke="#2f2a3f" stroke-width="1.2"/><circle cx="5.1" cy="38.6" r=".9" fill="#d9cfae"/>
+      <rect x="92.4" y="35.6" width="5" height="6" rx="1.4" fill="#6d6494" stroke="#2f2a3f" stroke-width="1.2"/><circle cx="94.9" cy="38.6" r=".9" fill="#d9cfae"/>
+      <ellipse cx="42" cy="55" rx="1.8" ry="2.6" fill="rgba(255,255,255,.6)" stroke="#2f2a3f" stroke-width="1"/><ellipse cx="58" cy="55" rx="1.8" ry="2.6" fill="rgba(255,255,255,.6)" stroke="#2f2a3f" stroke-width="1"/>
+    </g>` }
 };
 // ---------- Rahmen als saubere SVG-Ringe (Profilbild = Kreis 0..100, Rand zwischen r 41.5 und 50) ----------
 let AV_UID = 0;
@@ -80,11 +106,11 @@ function avRing(id) {
       const e = [[30, 1], [-30, 1], [90, 0.92]].map(([r, k]) => { const [x, y] = [C + Math.cos((r * Math.PI) / 180) * 62 * k, C + Math.sin((r * Math.PI) / 180) * 62 * k]; return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4.6" fill="#eeb6b7" stroke="${AV_INK}" stroke-width="1.6"/><circle cx="${(x - 1.4).toFixed(2)}" cy="${(y - 1.4).toFixed(2)}" r="1.3" fill="#fff"/>`; }).join("");
       return `${band("#55647c")}<circle cx="50" cy="50" r="${R}" fill="none" stroke="#7d8ca5" stroke-width="3"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#a9b5cc" stroke-width=".8" stroke-dasharray="2 4"/>${edge()}${shine(0.5)}${e}`;
     }
-    case "banane": return `${band("#f2d16b")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#e2b847" stroke-width="2.6"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff3c0" stroke-width="1.4"/>${[30, 110, 160, 230, 300].map((d) => { const [x, y] = pol(R, d); return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="1.6" ry="1.1" fill="#8a5a2b"/>`; }).join("")}${edge()}${shine()}`;
+    case "banane": return `${band("#f2d16b")}<path d="${arc(R, 150, 390)}" stroke="#fbe8a0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><path d="${arc(42.2, 20, 160)}" stroke="#d9b146" stroke-width="1.4" fill="none"/><path d="${arc(R, 255, 285)}" stroke="#b8c86a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>${[60, 75, 200, 320, 345].map((d) => { const [x, y] = pol(R + 1.5, d); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".8" fill="#8a5a2b" opacity=".8"/>`; }).join("")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#e2b847" stroke-width="2.6"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff3c0" stroke-width="1.4"/>${[30, 110, 160, 230, 300].map((d) => { const [x, y] = pol(R, d); return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="1.6" ry="1.1" fill="#8a5a2b"/>`; }).join("")}${edge()}${shine()}`;
     case "karte": return `${band("#e05a4f")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#b8433a" stroke-width="2.6"/><circle cx="50" cy="50" r="41" fill="none" stroke="#f6a39b" stroke-width="1.2"/>${edge()}${shine(0.6)}`;
     case "engel": return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset=".55" stop-color="#f3dfa0"/><stop offset="1" stop-color="#e2c472"/></linearGradient></defs>${band(`url(#${u})`)}${edge()}${shine(0.9)}`;
-    case "kugel": return `${band("#dcebf8")}<circle cx="50" cy="50" r="${R}" fill="none" stroke="#bcd6ee" stroke-width="4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.2"/>${edge()}${shine(1)}`;
-    case "nerd": return `${band("#8d8bc2")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#6f6da6" stroke-width="2.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#c4c3ea" stroke-width="1.2"/>${edge()}${shine(0.6)}`;
+    case "kugel": return `${band("#eef5fc")}<path d="${arc(R, 150, 390)}" stroke="#fff" stroke-width="2" fill="none" opacity=".9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#bcd6ee" stroke-width="4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.2"/>${edge()}${shine(1)}`;
+    case "nerd": return `${band("#8d8bc2")}<path d="${arc(R, 0, 360 - 0.01)}" stroke="#7b79b4" stroke-width="1" stroke-dasharray="1.2 3" fill="none"/><circle cx="50" cy="50" r="47.6" fill="none" stroke="#6f6da6" stroke-width="2.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#c4c3ea" stroke-width="1.2"/>${edge()}${shine(0.6)}`;
     default: return `${band("#836763")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#6e5551" stroke-width="2.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#a8817c" stroke-width="1.2"/>${edge()}${shine(0.55)}`;
   }
 }
@@ -142,7 +168,7 @@ function photoToDataUrl(file) {
 
 // Editor: el = Container, opts = { title, button, error, onDone(profile), onBack, backLabel, kicker }
 function avatarEditor(el, opts) {
-  let p = Object.assign({ name: "", frame: "glow", photo: null, pet: "hoppel" }, loadProfile() || {});
+  let p = Object.assign({ name: "", frame: "schlicht", photo: null, pet: "hoppel" }, loadProfile() || {});
   el.innerHTML = `
     <div class="aved">
       <div class="aved-top">

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Begleiter – Animationsliste</title>
-<link rel="stylesheet" href="style.css?v=1796773205">
+<link rel="stylesheet" href="style.css?v=1796797068">
 <style>
   body{padding:1.4rem;background:#fbf7f4}
   h1{font:400 2.4rem/1 var(--display);text-transform:uppercase;margin:0 0 .3rem}
@@ -19,10 +19,11 @@
 </style>
 </head>
 <body>
+<a href="index.html" onclick="if(history.length>1){history.back();return false}" style="position:fixed;top:.8rem;left:.8rem;z-index:50;font:700 .8rem/1 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:#29201b;background:#f6f1ef;border:1.5px solid #29201b;border-radius:.9rem;padding:.6rem .9rem;text-decoration:none">← Zurück</a>
   <h1>Begleiter – Animationsliste</h1>
   <p class="sub">Stehen · Winken · Jubeln · Weinen · Seitlich · Laufen (auf der Stelle und über eine Fläche)</p>
   <table id="t"></table>
-<script src="pets.js?v=1796773819"></script>
+<script src="pets.js?v=1796797068"></script>
 <script>
   const t = document.getElementById("t");
   const anims = PET_ANIMS;

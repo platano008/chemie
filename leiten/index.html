@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1796773205">
+<link rel="stylesheet" href="../style.css?v=1796797068">
 <style>
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
@@ -76,9 +76,9 @@
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796772518"></script>
-<script src="../avatar.js?v=1796772518"></script>
-<script src="fragen.enc.js?v=1796772518"></script>
+<script src="../net.js?v=1796797068"></script>
+<script src="../avatar.js?v=1796797068"></script>
+<script src="fragen.enc.js?v=1796797068"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -101,7 +101,7 @@ function joinUrl() {
 // ---------- Rahmen ----------
 function header() {
   const b = (v, label) => `<button class="btn ${S.view === v ? "" : "ghost"}" data-v="${v}">${label}</button>`;
-  return `<header class="bar"><div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Quiz leiten</div></div></div>
+  return `<header class="bar"><a class="btn ghost" href="../index.html">← Start</a><div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Quiz leiten</div></div></div>
     <div class="sp"></div>${b("qr", "QR-Code")}${b("board", "Rangliste")}${b("report", "Auswertung")}
     <button class="btn ghost" id="bots">+ 5 Test-Bots</button>
     <button class="btn ghost" id="lock">Sperren</button></header>`;
