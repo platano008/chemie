@@ -1,10 +1,10 @@
 // Molekül-Baukasten: Atome aus dem Periodensystem ziehen, Bindungen bilden, Molekül prüfen.
 (function () {
   const EL = {
-    H: { ve: 1, max: 1, fill: "#f8f4f2", ink: "#29201b", name: "Wasserstoff" },
-    C: { ve: 4, max: 4, fill: "#29201b", ink: "#eeb6b7", name: "Kohlenstoff" },
+    H: { ve: 1, max: 1, fill: "#ffffff", ink: "#111827", name: "Wasserstoff" },
+    C: { ve: 4, max: 4, fill: "#111827", ink: "#c9d9f0", name: "Kohlenstoff" },
     N: { ve: 5, max: 3, fill: "#55647c", ink: "#ffffff", name: "Stickstoff" },
-    O: { ve: 6, max: 2, fill: "#eeb6b7", ink: "#29201b", name: "Sauerstoff" }
+    O: { ve: 6, max: 2, fill: "#c9d9f0", ink: "#111827", name: "Sauerstoff" }
   };
   const PSE = [
     ["H", "", "", "", "", "", "", "He"],

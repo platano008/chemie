@@ -1,7 +1,7 @@
 // Avatare: Profil speichern, anzeigen und bearbeiten.
 // Statt Farben wählt man einen Rahmen (Glow, Gold, Kette …).
 const AV_FRAMES = [
-  { id: "schlicht", label: "Schlicht", color: "#836763" },
+  { id: "schlicht", label: "Schlicht", color: "#5b6678" },
   { id: "atom", label: "Atom", color: "#55647c" },
   { id: "banane", label: "Bananenschale", color: "#f2d16b" },
   { id: "karte", label: "Rote Karte", color: "#e05a4f" },
@@ -34,7 +34,7 @@ const AV_DECO = {
   karte: { front: `<g class="dk-card"><rect x="86" y="30" width="26" height="36" rx="4" fill="#e05a4f" stroke="#5e4131" stroke-width="2.4"/>
       <path d="M90 34 h8" stroke="#f6a39b" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M84 70 q-2 -10 6 -12 l8 -1 q5 0 5 5 v12 q0 10 -10 12 l-5 1 q-6 0 -6 -6z" fill="#f6d2b4" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M88 64 h9 M88 70 h9" stroke="#5e4131" stroke-width="1.8" stroke-linecap="round"/><path d="M86 86 l-4 10 h16 l-2 -9" fill="#3a3230"/></g>` },
+      <path d="M88 64 h9 M88 70 h9" stroke="#5e4131" stroke-width="1.8" stroke-linecap="round"/><path d="M86 86 l-4 10 h16 l-2 -9" fill="#1f2937"/></g>` },
   engel: { back: `<g class="dk-wingL"><path d="M6 46 q-20 -10 -26 4 q8 0 8 6 q-8 2 -6 10 q8 -2 10 2 q-4 6 2 10 q8 -8 16 -14z" fill="#fff" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8 52 q4 4 8 2 M-6 64 q4 2 8 -1" stroke="#f3b8c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>
       <g class="dk-wingR"><path d="M94 46 q20 -10 26 4 q-8 0 -8 6 q8 2 6 10 q-8 -2 -10 2 q4 6 -2 10 q-8 -8 -16 -14z" fill="#fff" stroke="#5e4131" stroke-width="2.4" stroke-linejoin="round"/><path d="M108 52 q-4 4 -8 2 M106 64 q-4 2 -8 -1" stroke="#f3b8c4" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
     front: `<ellipse class="dk-halo" cx="50" cy="-12" rx="26" ry="7" fill="none" stroke="#e8c15a" stroke-width="5"/><ellipse class="dk-halo" cx="50" cy="-12" rx="26" ry="7" fill="none" stroke="#fff3c4" stroke-width="1.6"/>` },
@@ -69,7 +69,7 @@ const AV_DECO = {
 };
 // ---------- Rahmen als saubere SVG-Ringe (Profilbild = Kreis 0..100, Rand zwischen r 41.5 und 50) ----------
 let AV_UID = 0;
-const AV_INK = "#3a2a25";
+const AV_INK = "#1f2937";
 function avRing(id) {
   const u = "r" + ++AV_UID, C = 50, R = 44.5, W = 11;
   const pol = (r, deg) => { const a = (deg * Math.PI) / 180; return [C + Math.cos(a) * r, C + Math.sin(a) * r]; };
@@ -85,10 +85,10 @@ function avRing(id) {
   switch (id) {
     case "gold": return metal(["#fff4c9", "#f3d77a", "#c99a3a", "#a8741d", "#e8c15a", "#fff0b0", "#b8862b"], "#7a5512") + edge() + shine(0.9) + star(82, 14, 5) + star(90, 24, 2.6);
     case "silber": return metal(["#ffffff", "#e3e7ee", "#a9afba", "#7f8693", "#d5dae2", "#ffffff", "#8e95a1"], "#5b616c") + edge() + shine(0.95) + star(82, 14, 5) + star(90, 24, 2.6);
-    case "glow": return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe4e4"/><stop offset=".5" stop-color="#eeb6b7"/><stop offset="1" stop-color="#e29a9d"/></linearGradient></defs>${band(`url(#${u})`)}<circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>${edge()}${shine()}`;
+    case "glow": return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe4e4"/><stop offset=".5" stop-color="#c9d9f0"/><stop offset="1" stop-color="#e29a9d"/></linearGradient></defs>${band(`url(#${u})`)}<circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>${edge()}${shine()}`;
     case "neon": return `${band("#2b3550")}<circle cx="50" cy="50" r="${R}" fill="none" stroke="#8fa4ff" stroke-width="4.6" class="neon-tube"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#f2f5ff" stroke-width="1.5"/>${edge()}`;
     case "regenbogen": {
-      const cols = ["#b39cf2", "#8fd3f4", "#b6e38c", "#f9d48a", "#f7a1b5"];
+      const cols = ["#b39cf2", "#8fd3f4", "#b6e38c", "#f9d48a", "#9fbbe3"];
       return cols.map((c, i) => `<circle cx="50" cy="50" r="${(40.1 + i * 2.2).toFixed(2)}" fill="none" stroke="${c}" stroke-width="2.3"/>`).join("") + edge() + shine(0.6);
     }
     case "kette": {
@@ -103,7 +103,7 @@ function avRing(id) {
       return `<circle cx="50" cy="50" r="${R}" fill="none" stroke="#6d676f" stroke-width="2"/>${links}`;
     }
     case "atom": {
-      const e = [[30, 1], [-30, 1], [90, 0.92]].map(([r, k]) => { const [x, y] = [C + Math.cos((r * Math.PI) / 180) * 62 * k, C + Math.sin((r * Math.PI) / 180) * 62 * k]; return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4.6" fill="#eeb6b7" stroke="${AV_INK}" stroke-width="1.6"/><circle cx="${(x - 1.4).toFixed(2)}" cy="${(y - 1.4).toFixed(2)}" r="1.3" fill="#fff"/>`; }).join("");
+      const e = [[30, 1], [-30, 1], [90, 0.92]].map(([r, k]) => { const [x, y] = [C + Math.cos((r * Math.PI) / 180) * 62 * k, C + Math.sin((r * Math.PI) / 180) * 62 * k]; return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="4.6" fill="#c9d9f0" stroke="${AV_INK}" stroke-width="1.6"/><circle cx="${(x - 1.4).toFixed(2)}" cy="${(y - 1.4).toFixed(2)}" r="1.3" fill="#fff"/>`; }).join("");
       return `${band("#55647c")}<circle cx="50" cy="50" r="${R}" fill="none" stroke="#7d8ca5" stroke-width="3"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#a9b5cc" stroke-width=".8" stroke-dasharray="2 4"/>${edge()}${shine(0.5)}${e}`;
     }
     case "banane": return `${band("#f2d16b")}<path d="${arc(R, 150, 390)}" stroke="#fbe8a0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/><path d="${arc(42.2, 20, 160)}" stroke="#d9b146" stroke-width="1.4" fill="none"/><path d="${arc(R, 255, 285)}" stroke="#b8c86a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>${[60, 75, 200, 320, 345].map((d) => { const [x, y] = pol(R + 1.5, d); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".8" fill="#8a5a2b" opacity=".8"/>`; }).join("")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#e2b847" stroke-width="2.6"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff3c0" stroke-width="1.4"/>${[30, 110, 160, 230, 300].map((d) => { const [x, y] = pol(R, d); return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="1.6" ry="1.1" fill="#8a5a2b"/>`; }).join("")}${edge()}${shine()}`;
@@ -111,11 +111,11 @@ function avRing(id) {
     case "engel": return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset=".55" stop-color="#f3dfa0"/><stop offset="1" stop-color="#e2c472"/></linearGradient></defs>${band(`url(#${u})`)}${edge()}${shine(0.9)}`;
     case "kugel": return `${band("#eef5fc")}<path d="${arc(R, 150, 390)}" stroke="#fff" stroke-width="2" fill="none" opacity=".9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#bcd6ee" stroke-width="4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.2"/>${edge()}${shine(1)}`;
     case "nerd": return `${band("#8d8bc2")}<path d="${arc(R, 0, 360 - 0.01)}" stroke="#7b79b4" stroke-width="1" stroke-dasharray="1.2 3" fill="none"/><circle cx="50" cy="50" r="47.6" fill="none" stroke="#6f6da6" stroke-width="2.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#c4c3ea" stroke-width="1.2"/>${edge()}${shine(0.6)}`;
-    default: return `${band("#836763")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#6e5551" stroke-width="2.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#a8817c" stroke-width="1.2"/>${edge()}${shine(0.55)}`;
+    default: return `${band("#5b6678")}<circle cx="50" cy="50" r="47.6" fill="none" stroke="#6e5551" stroke-width="2.4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#7d8aa0" stroke-width="1.2"/>${edge()}${shine(0.55)}`;
   }
 }
 // Atom-Bahnen liegen hinter dem Bild (wirken dadurch räumlich)
-const AV_BACK = { atom: [30, -30, 90].map((r, i) => `<ellipse cx="50" cy="50" rx="${i === 2 ? 57 : 62}" ry="17" transform="rotate(${r} 50 50)" fill="none" stroke="#3a2a25" stroke-width="3.6"/><ellipse cx="50" cy="50" rx="${i === 2 ? 57 : 62}" ry="17" transform="rotate(${r} 50 50)" fill="none" stroke="#a9b5cc" stroke-width="1.6"/>`).join("") };
+const AV_BACK = { atom: [30, -30, 90].map((r, i) => `<ellipse cx="50" cy="50" rx="${i === 2 ? 57 : 62}" ry="17" transform="rotate(${r} 50 50)" fill="none" stroke="#1f2937" stroke-width="3.6"/><ellipse cx="50" cy="50" rx="${i === 2 ? 57 : 62}" ry="17" transform="rotate(${r} 50 50)" fill="none" stroke="#a9b5cc" stroke-width="1.6"/>`).join("") };
 const AV_FRAME_IDS = AV_FRAMES.map((f) => f.id);
 const AV_COLORS = AV_FRAMES.map((f) => f.color); // (für ältere Stellen)
 const AV_KEY = "chemiequiz-profil";
@@ -205,7 +205,6 @@ function avatarEditor(el, opts) {
   };
   name.addEventListener("input", () => { p.name = name.value; paint(); });
   el.querySelectorAll(".fr").forEach((b) => (b.onclick = () => { p.frame = b.dataset.f; paint(); }));
-  el.querySelectorAll(".pt").forEach((b) => (b.onclick = () => { p.pet = b.dataset.p; paint(); const pe = b.querySelector(".pet"); if (pe && window.petReact) petReact(pe, true, true); }));
   el.querySelector("#avFile").onchange = async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;

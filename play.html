@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Mitspielen – Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796799208">
+<link rel="stylesheet" href="style.css?v=1796901670">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -48,7 +48,7 @@
   @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
   .gbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0;gap:0}
   .gbody.lz-off{grid-template-columns:0 1fr}
-  .lz{min-height:0;margin:.4rem 0 1rem clamp(.8rem,2vw,1.4rem);border-radius:1.4rem;background:var(--card);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+  .lz{position:relative;min-height:0;margin:.4rem 0 1rem clamp(.8rem,2vw,1.4rem);border-radius:1.4rem;background:var(--card);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
   .gbody.lz-off .lz{margin:0;box-shadow:none}
   .lz iframe{width:100%;height:100%;border:0;display:block}
   .qa{min-height:0;overflow:auto;display:flex;flex-direction:column;padding:.6rem clamp(1rem,3vw,2.2rem) 1.2rem;gap:1rem}
@@ -99,7 +99,7 @@
   .node.done .c{background:var(--c7);color:#fff}
   .node.cur .c{background:var(--c2);animation:nodepulse 1.8s ease-in-out infinite}
   .node.lock .c{background:#ddd5d1;color:#9d908c;box-shadow:0 .5rem 0 #c5bab6;filter:grayscale(1)}
-  @keyframes nodepulse{0%,100%{box-shadow:0 .5rem 0 rgba(0,0,0,.2),0 0 0 0 rgba(238,182,183,.85)}50%{box-shadow:0 .5rem 0 rgba(0,0,0,.2),0 0 0 1.1rem rgba(238,182,183,0)}}
+  @keyframes nodepulse{0%,100%{box-shadow:0 .5rem 0 rgba(0,0,0,.2),0 0 0 0 rgba(201,217,240,.85)}50%{box-shadow:0 .5rem 0 rgba(0,0,0,.2),0 0 0 1.1rem rgba(201,217,240,0)}}
   .node .nl{font:700 .8rem/1.25 var(--mono);letter-spacing:.04em;text-transform:uppercase;text-align:center;background:var(--card);padding:.45rem .7rem;border-radius:.8rem;box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
   .node .nl small{display:block;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
   .bubble{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--c2);font:700 .8rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
@@ -126,16 +126,16 @@
   .mb-trash{align-self:stretch;display:grid;place-items:center;max-width:7rem;font:500 .65rem/1.3 var(--mono);color:var(--muted);text-align:center;border:1.5px dashed var(--line);border-radius:.6rem;padding:.45rem}
   .mb-del .mb-trash{border-color:var(--bad);color:var(--bad);background:#fbe5e5}
   .mb-canvas{position:relative;border-radius:1.2rem;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;touch-action:none;min-height:14rem;
-    background:#fff radial-gradient(rgba(41,32,27,.09) 1px,transparent 1px);background-size:1.2rem 1.2rem}
+    background:#fff radial-gradient(rgba(17,24,39,.09) 1px,transparent 1px);background-size:1.2rem 1.2rem}
   .mb-svg{position:absolute;inset:0;width:100%;height:100%;user-select:none}
   .mb-svg text{font:700 18px "Inter Tight",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .mb-atom{cursor:grab}
   .mb-atom .body{stroke:rgba(0,0,0,.18);stroke-width:1.5}
   .mb-atom .e{fill:var(--c7)}
-  .mb-atom .e.single{fill:#e0607e}
+  .mb-atom .e.single{fill:#2f5d9e}
   .mb-bond .ln{stroke:var(--ink);stroke-width:3.2;stroke-linecap:round}
   .mb-bond .hit{stroke:transparent;stroke-width:24;cursor:pointer}
-  .mb-target{fill:none;stroke:#eeb6b7;stroke-width:6;animation:tgt 1s ease-in-out infinite}
+  .mb-target{fill:none;stroke:#c9d9f0;stroke-width:6;animation:tgt 1s ease-in-out infinite}
   @keyframes tgt{50%{stroke-width:11;stroke-opacity:.5}}
   .mb-preview{stroke:var(--c7);stroke-width:3;stroke-dasharray:6 6}
   .mb-ghost{opacity:.8}
@@ -173,14 +173,14 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1796799208"></script>
-<script src="pets.js?v=1796799208"></script>
-<script src="snow.js?v=1796806520" defer></script>
-<script src="avatar.js?v=1796799208"></script>
-<script src="builder.js?v=1796799208"></script>
-<script src="games.js?v=1796799234"></script>
-<script src="uebungen.js?v=1796799234"></script>
-<script src="testfragen.js?v=1796799208"></script>
+<script src="net.js?v=1796901670"></script>
+<script src="teacher.js?v=1796901670"></script>
+<script src="snow.js?v=1796901670" defer></script>
+<script src="avatar.js?v=1796901670"></script>
+<script src="builder.js?v=1796901670"></script>
+<script src="games.js?v=1796901670"></script>
+<script src="uebungen.js?v=1796901670"></script>
+<script src="testfragen.js?v=1796901670"></script>
 <script>
 const app = document.getElementById("app");
 const params = new URLSearchParams(location.search);
@@ -201,11 +201,8 @@ function split(cardHtml, back) {
 function renderConfirm() {
   if (!P.profile) return renderEditor(true);
   split(`<div class="kicker">Bereit?</div><h2>Mit diesem Avatar losspielen?</h2>
-    <div class="who">${avatarHTML(P.profile, "4.4rem")}<span>${esc(P.profile.name)}</span>
-      ${P.profile.pet ? `<span id="cpetw" style="margin-left:auto">${petEl(P.profile.pet, "wave")}</span>` : ""}</div>
+    <div class="who">${avatarHTML(P.profile, "4.4rem")}<span>${esc(P.profile.name)}</span></div>
     <div class="stack"><button class="btn" id="go">Weiter →</button><button class="btn ghost" id="edit">Avatar ändern</button></div>`);
-  const cp = document.querySelector("#cpetw .pet");
-  if (cp) { cp.style.width = "4.6rem"; cp.style.height = "5rem"; cp.dataset.rest = "idle"; setTimeout(() => petPlay(cp, "idle"), 2400); cp.onclick = () => petReact(cp, true, true); }
   document.getElementById("go").onclick = renderPath;
   document.getElementById("edit").onclick = () => renderEditor(true);
 }
@@ -229,7 +226,7 @@ function renderPath() {
       <span class="num">${n.st === "done" ? "✓" : n.st === "lock" ? "🔒" : i + 1}</span>
       <span class="card"><span class="txt">${esc(n.sub === "mit Punkten" ? "Quiz" : n.sub)}<small>${esc(n.res || n.t)}</small></span>
       <span class="go">${n.st === "lock" ? "" : "→"}</span></span></button></li>`).join("")}</ol>
-      </div><div class="roamlayer" id="proam"></div></div>`;
+      </div></div>`;
   app.querySelectorAll(".step").forEach((b) => (b.onclick = () => {
     const n = nodes.find((x) => x.k === b.dataset.k);
     if (n.st === "lock") return toast(n.k === "u2" ? "Schaff erst Übung 1 🔒" : "Schaff erst Übung 2 🔒", 2400);
@@ -237,7 +234,7 @@ function renderPath() {
     if (n.k === "quiz") { P.mode = "quiz"; P.test = false; connect(); } else startPractice(n.k);
   }));
   if (P.roam) P.roam.stop();
-  P.roam = P.profile.pet && petSVG(P.profile.pet) ? petRoam(document.getElementById("proam"), [{ id: P.profile.pet, name: P.profile.name }], ".steps .step, .wtop > *") : null;
+  P.roam = null;
   document.getElementById("test").onclick = () => { if (P.roam) P.roam.stop(); startTest(); };
 }
 function renderEditor(thenPlay, error) {
@@ -277,7 +274,7 @@ function sendJoin() { P.conn.send({ t: "join", id: MY_ID, name: P.profile.name, 
 function leaveGame() {
   clearTimeout(P.retry);
   if (P.mode === "quiz" && !P.test && P.conn) { const c = P.conn; P.conn = null; try { c.off && c.off("close", lost); } catch (e) {} try { c.close(); } catch (e) {} }
-  if (typeof petStop === "function") petStop();
+  if (window.Teacher) Teacher.unmount();
   P.q = null; P.done = null; P.prac = null; P.test = false; P.mode = null;
   renderPath();
 }
@@ -349,90 +346,20 @@ function ensureGame() {
   };
   setView("q");
 }
-// ---------- Pet: sitzt auf dem Lernzettel und reagiert ----------
+// ---------- Herr Mertz: steht unten am Lernzettel und gibt Tipps ----------
 function petMount() {
-  const old = document.getElementById("petw"); if (old) old.remove();
-  clearTimeout(P.petWalkT); clearTimeout(P.petNextT);
-  const id = P.profile && P.profile.pet;
-  if (!id || id === "keins" || !petSVG(id) || !document.querySelector(".game")) return;
-  const w = document.createElement("div");
-  w.id = "petw"; w.className = "pet-wrap";
-  w.innerHTML = petEl(id, "idle");
-  document.querySelector(".game").appendChild(w);
-  document.querySelector(".game").classList.add("has-pet");
-  const el = w.firstElementChild;
-  el.id = "pet"; el.dataset.rest = "idle";
-  el.onclick = () => { petStop(); petPlay(el, "wave"); clearTimeout(el._t); el._t = setTimeout(() => petPlay(el, "idle"), 1700); petLater(); };
-  P.petX = null;
-  requestAnimationFrame(petPlace);
-  petLater();
+  const lz = document.querySelector(".game .lz");
+  if (!lz || !window.Teacher) return;
+  Teacher.mount(lz);
 }
-// Position: groß auf dem Lernzettel (unten, läuft hin und her) – sonst klein auf dem Lernzettel-Knopf
-function petPlace() {
-  const w = document.getElementById("petw"); if (!w) return;
-  const lz = document.querySelector(".lz"), r = lz.getBoundingClientRect(), size = w.firstElementChild.offsetWidth || 90;
-  if (r.width > 160 && r.height > 160) {
-    w.classList.remove("mini", "tiny");
-    P.petBase = r.left + 12; P.petRange = Math.max(0, r.width - size - 24);
-    if (P.petX == null || P.petX > P.petRange) P.petX = P.petRange;
-    if (!P.petWalking) { w.style.left = P.petBase + P.petX + "px"; }
-    w.style.top = r.bottom - w.firstElementChild.offsetHeight - 4 + "px";
-    P.petBig = true;
-  } else {
-    petStop();
-    P.petBig = false;
-    const b = document.getElementById("tlz").getBoundingClientRect();
-    if (matchMedia("(max-width:560px)").matches) {
-      w.classList.remove("mini"); w.classList.add("tiny");
-      w.style.left = b.left + b.width / 2 - size * 0.23 + "px"; w.style.top = b.top - size * 0.46 + "px";
-    } else {
-      w.classList.remove("tiny"); w.classList.add("mini");
-      w.style.left = b.right + 8 + "px"; w.style.top = b.top - 14 + "px";
-    }
-  }
-}
-// Spazierengehen auf dem Lernzettel
-function petLater() {
-  clearTimeout(P.petNextT);
-  P.petNextT = setTimeout(petWander, 4000 + Math.random() * 5000);
-}
-function petWander() {
-  const w = document.getElementById("petw"), el = document.getElementById("pet");
-  if (!w || !el) return;
-  if (!P.petBig || el.classList.contains("a-cheer") || el.classList.contains("a-cry") || el.classList.contains("a-wave") || matchMedia("(prefers-reduced-motion: reduce)").matches) return petLater();
-  let to = Math.random() * P.petRange;
-  if (Math.abs(to - P.petX) < 40) to = P.petX > P.petRange / 2 ? to * 0.3 : P.petRange - to * 0.3;
-  const dist = Math.abs(to - P.petX), dur = Math.max(0.8, dist / 55);
-  petPlay(el, "walk");
-  el.classList.toggle("flip", to < P.petX);
-  P.petWalking = true;
-  w.style.transition = `left ${dur}s linear`;
-  w.style.left = P.petBase + to + "px";
-  P.petX = to;
-  P.petWalkT = setTimeout(() => {
-    P.petWalking = false; w.style.transition = "";
-    el.classList.remove("flip");
-    petPlay(el, Math.random() < 0.35 ? "side" : "idle");
-    el.dataset.rest = "idle";
-    petLater();
-  }, dur * 1000);
-}
-function petStop() {
-  const w = document.getElementById("petw"), el = document.getElementById("pet");
-  clearTimeout(P.petWalkT);
-  if (!w || !el || !P.petWalking) return;
-  const x = w.getBoundingClientRect().left;
-  w.style.transition = "none"; w.style.left = x + "px";
-  P.petX = x - (P.petBase || 0); P.petWalking = false;
-  el.classList.remove("flip");
-  requestAnimationFrame(() => (w.style.transition = ""));
-}
+function petPlace() {}
+function petStop() {}
 function petSay(ok) {
-  const p = document.getElementById("pet"); if (!p) return;
-  petStop(); p.dataset.rest = "idle";
-  petReact(p, ok); petLater();
+  if (!window.Teacher) return;
+  let hint = "";
+  if (!ok && P.prac && P.prac.U) { const a = P.prac.U.aufgaben[P.prac.i]; if (a && a.tipp) hint = a.tipp; }
+  Teacher.react(ok, hint);
 }
-window.addEventListener("resize", () => requestAnimationFrame(petPlace));
 
 // Quiz: Lernzettel nur 3-mal (gilt jeweils für die aktuelle Frage)
 function joker() {
@@ -481,7 +408,7 @@ function setPoints(score, animate) {
   const plus = document.createElement("span");
   plus.className = "plus"; plus.textContent = "+" + (score - from);
   w.appendChild(plus); setTimeout(() => plus.remove(), 1400);
-  const cols = ["#eeb6b7", "#55647c", "#f6d3d3", "#c29d9a", "#d4a94a"];
+  const cols = ["#c9d9f0", "#55647c", "#e4ecf7", "#9aa8bb", "#d4a94a"];
   for (let i = 0; i < 14; i++) {
     const s = document.createElement("span");
     const a = (i / 14) * Math.PI * 2, r = 2.2 + Math.random() * 1.8;

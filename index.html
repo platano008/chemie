@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1796799208">
+<link rel="stylesheet" href="style.css?v=1796901670">
 <style>
   html,body{height:100%;overflow:hidden}
   html{font-size:clamp(14px,calc(.55vw + .7vh + 6px),22px)}
@@ -28,21 +28,15 @@
     <a class="step avatar" href="play.html?avatar">
       <span class="card"><span class="txt">Avatar bearbeiten<small id="avtxt">Foto, Name, Rahmen &amp; Begleiter</small></span><span class="go">→</span></span></a>
   </div>
-  <div class="roamlayer" id="meadow"></div>
 </div>
-<script src="net.js?v=1796799208"></script>
-<script src="avatar.js?v=1796799208"></script>
-<script src="pets.js?v=1796799208"></script>
-<script src="snow.js?v=1796806520" defer></script>
+<script src="net.js?v=1796901670"></script>
+<script src="avatar.js?v=1796901670"></script>
+<script src="snow.js?v=1796901670" defer></script>
 <script>
   if (LOCAL_MODE) document.querySelectorAll("a.step").forEach((a) => { const u = new URL(a.href); u.searchParams.set("local", "1"); a.href = u.href; });
   const me = loadProfile();
   if (me) document.getElementById("avtxt").textContent = "Du spielst als " + me.name + ".";
-  // Begleiter laufen frei herum (der eigene mit Namen) und weichen Titel und Knöpfen aus
-  const mine = me && me.pet ? me.pet : null;
-  petRoam(document.getElementById("meadow"),
-    (mine ? [{ id: mine, name: me.name }] : []).concat(PETS.map((p) => p.id).filter((id) => id !== mine).map((id) => ({ id }))).slice(0, 6),
-    ".menu h1, .menu .step");
+
 </script>
 </body>
 </html>

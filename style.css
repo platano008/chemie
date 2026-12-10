@@ -1,15 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;700&family=Inter+Tight:wght@500;600;700;800&display=swap");
 
 :root{
-  /* Palette aus dem Poster: 836763 c29d9a 55647c 29201b eeb6b7 */
-  --c1:#f6d3d3; --c2:#eeb6b7; --c3:#c29d9a; --c4:#a8817c; --c5:#836763;
-  --c6:#7d8ca5; --c7:#55647c; --c8:#475469; --c9:#3a3230; --c10:#29201b;
-  --bg:#ece6e3; --card:#f8f4f2; --ink:#29201b; --muted:#7a6a66; --line:#dccfcb;
-  --brand:#55647c; --brand-deep:#475469; --brand-ink:#ffffff;
-  --lime:#eeb6b7;
-  --grad:linear-gradient(160deg,#5d6d87 0%,#55647c 50%,#4a576d 100%);
-  --a0:#55647c; --a1:#29201b; --a2:#836763; --a3:#eeb6b7;
-  --ok:#55647c; --bad:#d9534f;
+  /* Professionelle Palette: Blau / Schiefer / Grau */
+  --c1:#e4ecf7; --c2:#c9d9f0; --c3:#9aa8bb; --c4:#7d8aa0; --c5:#5b6678;
+  --c6:#7d8ca5; --c7:#2f5d9e; --c8:#24497d; --c9:#1f2937; --c10:#111827;
+  --bg:#eef1f5; --card:#ffffff; --ink:#111827; --muted:#5b6575; --line:#d5dbe4;
+  --brand:#2f5d9e; --brand-deep:#24497d; --brand-ink:#ffffff;
+  --lime:#c9d9f0;
+  --grad:linear-gradient(160deg,#3a6aae 0%,#2f5d9e 50%,#24497d 100%);
+  --a0:#2f5d9e; --a1:#111827; --a2:#5b6678; --a3:#c9d9f0;
+  --ok:#2e7d4f; --bad:#c0392b;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --display:"Archivo Black","Inter Tight",system-ui,sans-serif;
@@ -18,7 +18,7 @@
 html,body{height:100%}
 body{
   margin:0;color:var(--ink);font:1.0625rem/1.45 var(--sans);background:var(--bg);
-  background-image:radial-gradient(rgba(41,32,27,.08) 1px,transparent 1px);background-size:1.15rem 1.15rem;
+  background-image:radial-gradient(rgba(17,24,39,.08) 1px,transparent 1px);background-size:1.15rem 1.15rem;
   -webkit-font-smoothing:antialiased;
 }
 button{font:inherit;cursor:pointer}
@@ -64,8 +64,8 @@ label.lbl{display:block;font:500 .75rem/1 var(--mono);letter-spacing:.08em;text-
 .a1{background:var(--a1);color:var(--c2)}
 .a2{background:var(--a2);color:#fff}
 .a3{background:var(--a3);color:var(--ink)}
-.a3 .tag{background:rgba(41,32,27,.1)}
-.a1 .tag{background:rgba(238,182,183,.18)}
+.a3 .tag{background:rgba(17,24,39,.1)}
+.a1 .tag{background:rgba(201,217,240,.18)}
 
 .pill{display:inline-flex;align-items:center;gap:.5em;padding:.5em .9em;border-radius:999px;background:#fff;
   font:500 1rem/1.2 var(--mono);box-shadow:inset 0 0 0 1px var(--line)}
@@ -80,20 +80,20 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 
 /* Avatare mit Rahmen */
-.av{--avs:2.4em;--ring:#836763;width:var(--avs);height:var(--avs);flex:none;border-radius:50%;position:relative;display:inline-grid;place-items:center;
+.av{--avs:2.4em;--ring:#5b6678;width:var(--avs);height:var(--avs);flex:none;border-radius:50%;position:relative;display:inline-grid;place-items:center;
   padding:calc(var(--avs) * .11);vertical-align:middle;isolation:isolate}
 .av::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ring);z-index:-1}
-.av .in{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#836763;color:#fff;
+.av .in{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#5b6678;color:#fff;
   font:700 calc(var(--avs) * .32)/1 var(--mono);box-shadow:0 0 0 calc(var(--avs) * .025) rgba(255,255,255,.85)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
-@keyframes avglow{0%,100%{box-shadow:0 0 calc(var(--avs) * .12) calc(var(--avs) * .01) rgba(238,182,183,.7)}50%{box-shadow:0 0 calc(var(--avs) * .28) calc(var(--avs) * .05) rgba(238,182,183,1)}}
+@keyframes avglow{0%,100%{box-shadow:0 0 calc(var(--avs) * .12) calc(var(--avs) * .01) rgba(201,217,240,.7)}50%{box-shadow:0 0 calc(var(--avs) * .28) calc(var(--avs) * .05) rgba(201,217,240,1)}}
 .av::before{display:none}
 .av .in{box-shadow:none}
 .f-glow{animation:avglow 2.8s ease-in-out infinite}
 .f-neon{box-shadow:0 0 calc(var(--avs) * .16) rgba(143,164,255,.7),0 0 calc(var(--avs) * .34) rgba(143,164,255,.35)}
 .neon-tube{filter:drop-shadow(0 0 2px #8fa4ff)}
-.f-schlicht .in,.f-karte .in,.f-gold .in{background:#836763}.f-glow .in,.f-engel .in{background:#c29d9a}.f-neon .in,.f-silber .in,.f-nerd .in{background:#55647c}
-.f-kette .in{background:#3a3230}.f-regenbogen .in{background:#836763}.f-atom .in{background:#475469}.f-banane .in{background:#a8817c}.f-kugel .in{background:#7d8ca5}
+.f-schlicht .in,.f-karte .in,.f-gold .in{background:#5b6678}.f-glow .in,.f-engel .in{background:#9aa8bb}.f-neon .in,.f-silber .in,.f-nerd .in{background:#55647c}
+.f-kette .in{background:#1f2937}.f-regenbogen .in{background:#5b6678}.f-atom .in{background:#475469}.f-banane .in{background:#7d8aa0}.f-kugel .in{background:#7d8ca5}
 @media (prefers-reduced-motion:reduce){.av,.av::before,.av::after{animation:none !important}}
 .btn.small{padding:.7rem 1rem;font-size:.8rem;border-radius:.8rem}
 /* Avatar-Editor */
@@ -104,7 +104,7 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .fr{border:0;background:var(--bg);border-radius:1rem;padding:.6rem .2rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--ink)}
 .fr small{font:600 .68rem/1.1 var(--mono);text-align:center}
 .fr.on{background:#fff;box-shadow:0 0 0 2px var(--ink)}
-.sw{aspect-ratio:1;border:0;border-radius:.8rem;box-shadow:inset 0 0 0 1px rgba(41,32,27,.12);transition:transform .1s}
+.sw{aspect-ratio:1;border:0;border-radius:.8rem;box-shadow:inset 0 0 0 1px rgba(17,24,39,.12);transition:transform .1s}
 .sw.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink);transform:scale(.92)}
 .photo-row{display:flex;gap:.6rem;flex-wrap:wrap}
 .photo-row .btn{cursor:pointer}
@@ -210,7 +210,7 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
   padding:.45rem .6rem;border-radius:.6rem;white-space:nowrap;opacity:0;pointer-events:none}
 .pet-say.show{animation:petsay 2s ease forwards}
 @keyframes petsay{0%{opacity:0;transform:translate(-50%,.4rem)}12%,75%{opacity:1;transform:translate(-50%,-.2rem)}100%{opacity:0;transform:translate(-50%,-.6rem)}}
-.pet-fx{position:absolute;left:50%;top:30%;color:#e0607e;font-size:1.1rem;pointer-events:none;animation:petfx 1.2s ease-out forwards}
+.pet-fx{position:absolute;left:50%;top:30%;color:#2f5d9e;font-size:1.1rem;pointer-events:none;animation:petfx 1.2s ease-out forwards}
 @keyframes petfx{0%{transform:translate(-50%,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) scale(1.1);opacity:0}}
 .pets{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
 .pt{border:0;background:var(--bg);border-radius:1rem;padding:.4rem .1rem .45rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;color:var(--ink);min-width:0}
@@ -271,10 +271,10 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .step.cur .card{background:var(--c2)}
 .step.cur .num{background:var(--c2);color:var(--ink);box-shadow:0 0 0 5px var(--bg),inset 0 0 0 3px var(--ink)}
 .step.done .num{background:var(--c7);color:#fff}
-.step.lock{color:#9b8e89;cursor:default}
-.step.lock .card{background:#ebe4e0;box-shadow:inset 0 0 0 2px #cdbfb9}
-.step.lock .num{background:#cdbfb9;color:#fff}
-.step.lock:active .card{transform:none;box-shadow:inset 0 0 0 2px #cdbfb9}
+.step.lock{color:#8a94a3;cursor:default}
+.step.lock .card{background:#e6eaf0;box-shadow:inset 0 0 0 2px #c3cbd6}
+.step.lock .num{background:#c3cbd6;color:#fff}
+.step.lock:active .card{transform:none;box-shadow:inset 0 0 0 2px #c3cbd6}
 .fr .av.f-kugel{margin-bottom:.5rem}
 
 /* ---------- Weitere Begleiter-Animationen ---------- */
@@ -578,7 +578,7 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
   box-shadow:inset 0 0 0 2px var(--ink),0 3px 0 var(--ink);margin-bottom:3px;transition:transform .1s}
 .g-el small{position:absolute;left:.3rem;top:.25rem;font:500 .55rem/1 var(--mono)}
 .g-el:active{transform:translateY(2px)}
-.g-el.k-nm{background:#d6e1f2}.g-el.k-ed{background:#e9dcf5}.g-el.k-am{background:#f6d3d3}.g-el.k-ea{background:#f9e3c4}.g-el.k-hm{background:#dfeccd}.g-el.k-ha{background:#fff2b8}.g-el.k-me{background:#e3e3e3}
+.g-el.k-nm{background:#d6e1f2}.g-el.k-ed{background:#e9dcf5}.g-el.k-am{background:#e4ecf7}.g-el.k-ea{background:#f9e3c4}.g-el.k-hm{background:#dfeccd}.g-el.k-ha{background:#fff2b8}.g-el.k-me{background:#e3e3e3}
 /* Namens-Puzzle */
 .g-struct{font:700 clamp(1.5rem,3.6vw,2.4rem)/1 var(--mono);text-align:center;background:var(--card);border-radius:1.4rem;padding:1.3rem;box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--ink);margin-bottom:5px;transition:background .3s}
 .g-struct.g-win{background:var(--c2)}
@@ -597,8 +597,40 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .g-card.g-sorted{cursor:default;transform:scale(.9);box-shadow:inset 0 0 0 2px var(--ink);margin:0}
 .g-bins{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
 .g-bin{min-height:9rem;border-radius:1.4rem;padding:.8rem;display:flex;flex-direction:column;gap:.5rem;transition:transform .15s,background .2s;box-shadow:inset 0 0 0 2px var(--ink),0 6px 0 var(--ink);margin-bottom:6px}
-.g-bin.b-al{background:#f6d3d3}.g-bin.b-ke{background:#d6e1f2}
+.g-bin.b-al{background:#e4ecf7}.g-bin.b-ke{background:#d6e1f2}
 .g-binlbl{font:400 1.5rem/1 var(--display);text-transform:uppercase;text-align:center}
 .g-binlbl small{display:block;font:500 .7rem/1.3 var(--mono);text-transform:none;color:var(--muted);margin-top:.25rem}
 .g-in{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem}
 .g-bin.g-yes{background:#e2ecdf}.g-bin.g-no{animation:gshake .45s;background:#f7dede}
+
+/* ---------- Herr Mertz (teacher.js) ---------- */
+.teacher{position:absolute;right:.6rem;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:.4rem;pointer-events:none;max-width:calc(100% - 1.2rem)}
+.teacher-btn{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;flex:none}
+.teacher-fig{width:6.6rem;height:9.9rem}
+.teacher-fig svg{width:100%;height:100%;overflow:visible;display:block}
+.teacher-name{font:700 .62rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--card);padding:.2rem .4rem;border-radius:.4rem;margin:-.2rem 0 .35rem;box-shadow:inset 0 0 0 1px var(--line)}
+.teacher-say{order:-1;align-self:flex-start;margin-top:.4rem;background:#fff;color:var(--ink);font:500 .88rem/1.4 var(--sans);padding:.75rem .9rem;border-radius:1rem 1rem .25rem 1rem;max-width:15rem;
+  box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink);opacity:0;transform:translateY(.4rem) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:auto}
+.teacher-say.on{opacity:1;transform:none}
+.teacher-fig .t-armUp,.teacher-fig .t-armThumb,.teacher-fig .t-flat,.teacher-fig .t-open{display:none}
+.teacher-fig .t-all{animation:tbreathe 4s ease-in-out infinite}
+@keyframes tbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
+.teacher-fig .t-eyes{transform-box:fill-box;transform-origin:center;animation:tblink 5s infinite}
+@keyframes tblink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+/* Tipp: Zeigefinger hoch, Mund offen */
+.teacher-fig.t-tip .t-armR{display:none}.teacher-fig.t-tip .t-armUp{display:inline;animation:tup .5s cubic-bezier(.3,1.5,.5,1)}
+.teacher-fig.t-tip .t-smile{display:none}.teacher-fig.t-tip .t-open{display:inline;animation:ttalk .45s steps(2) 4}
+@keyframes tup{from{transform:rotate(40deg)}to{transform:rotate(0)}}
+@keyframes ttalk{50%{opacity:0}}
+.teacher-fig.t-tip .t-head{animation:ttilt 2.6s ease-in-out}
+@keyframes ttilt{30%,70%{transform:rotate(-4deg)}}
+/* Richtig: Daumen hoch, Nicken */
+.teacher-fig.t-nod .t-armR{display:none}.teacher-fig.t-nod .t-armThumb{display:inline;animation:tup .45s cubic-bezier(.3,1.5,.5,1)}
+.teacher-fig.t-nod .t-head{animation:tnod .9s ease-in-out 2}
+@keyframes tnod{30%{transform:translateY(2px) rotate(2deg)}60%{transform:translateY(-1px)}}
+/* Falsch: Kopf leicht schütteln, gerader Mund */
+.teacher-fig.t-shake .t-smile{display:none}.teacher-fig.t-shake .t-flat{display:inline}
+.teacher-fig.t-shake .t-head{animation:tshake .7s ease-in-out 2}
+@keyframes tshake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.teacher-fig.t-shake .t-brows{transform-box:fill-box;transform-origin:center;transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){.teacher-fig *{animation:none !important}}
