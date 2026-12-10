@@ -20,11 +20,10 @@
       <!-- Schuhe -->
       <path d="M41 186 q0 -4 5 -4 h20 q4 0 4 4 v3 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
       <path d="M70 186 q0 -4 4 -4 h20 q5 0 5 4 v3 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
-      <!-- Arme (hinter dem Pulli-Körper) -->
-      <path d="M30 108 q-10 6 -11 24 q0 8 3 14" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
-      <path d="M30 108 q-10 6 -11 24 q0 8 3 14" fill="none" stroke="${PULLI}" stroke-width="13.4" stroke-linecap="round"/>
-      <path d="M110 108 q10 6 11 24 q0 8 -3 14" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
-      <path d="M110 108 q10 6 11 24 q0 8 -3 14" fill="none" stroke="${PULLI}" stroke-width="13.4" stroke-linecap="round"/>
+      <!-- Arme: gerade wie die Beine (hinter dem Pulli-Körper) -->
+      <path d="M14 112 q0 -8 8 -8 h4 q8 0 8 8 v28 q0 4 -4 4 h-12 q-4 0 -4 -4z" fill="${PULLI}" ${S}/>
+      <path d="M106 112 q0 -8 8 -8 h4 q8 0 8 8 v28 q0 4 -4 4 h-12 q-4 0 -4 -4z" fill="${PULLI}" ${S}/>
+      <path d="M24 114 v24 M116 114 v24" stroke="${SH}" stroke-width="1.3" stroke-linecap="round"/>
       <!-- Pulli: breite Schultern, kräftig -->
       <path d="M26 122 q0 -24 22 -28 q22 -4 44 0 q22 4 22 28 v22 q0 8 -8 8 h-72 q-8 0 -8 -8z" fill="${PULLI}" ${S}/>
       <path d="M26 141 h88 v3 q0 8 -8 8 h-72 q-8 0 -8 -8z" fill="${PULLI_D}" ${S}/>
@@ -33,10 +32,10 @@
       <path d="M53.6 92.6 q16.4 12 32.8 0" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>
       <path d="M58 116 q12 4 24 0" fill="none" stroke="${SH}" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
       <!-- Ärmelbündchen + Hände -->
-      <rect x="13" y="140" width="17" height="6" rx="2.4" fill="${PULLI_D}" ${S}/>
-      <rect x="110" y="140" width="17" height="6" rx="2.4" fill="${PULLI_D}" ${S}/>
-      <circle cx="21.6" cy="152" r="7" fill="${SKIN}" ${S}/>
-      <circle cx="118.4" cy="152" r="7" fill="${SKIN}" ${S}/>
+      <rect x="14" y="139" width="20" height="7" rx="2.4" fill="${PULLI_D}" ${S}/>
+      <rect x="106" y="139" width="20" height="7" rx="2.4" fill="${PULLI_D}" ${S}/>
+      <circle cx="24" cy="152" r="7" fill="${SKIN}" ${S}/>
+      <circle cx="116" cy="152" r="7" fill="${SKIN}" ${S}/>
       <!-- Kopf (groß und rund) -->
       <ellipse cx="31" cy="64" rx="6.5" ry="9" fill="${SKIN}" ${S}/><path d="M30 60 q3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <ellipse cx="109" cy="64" rx="6.5" ry="9" fill="${SKIN}" ${S}/><path d="M110 60 q-3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
