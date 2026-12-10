@@ -8,50 +8,50 @@
   const hand = (x, y) => `<path d="M${x - 6} ${y - 2} q0 9 6 9 q6 0 6 -9 q0 -4 -6 -4 q-6 0 -6 4z" fill="${SKIN}" ${S}/>`;
 
   function svg() {
-    return `<svg viewBox="0 0 140 210" aria-hidden="true">
-      <ellipse cx="70" cy="206" rx="40" ry="4" fill="#000" opacity=".1"/>
-      <g class="t-all" style="transform-origin:70px 206px">
-        <!-- Beine / Jeans -->
-        <path d="M45 128 L43 196 h21 l3 -58 l3 58 h21 l-2 -68z" fill="${JEANS}" ${S}/>
-        <path d="M70 138 v4 M54 150 q2 20 1 40 M86 150 q-2 20 -1 40" stroke="${JEANS_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        <path d="M47 132 q8 4 16 2 M93 132 q-8 4 -16 2" stroke="#d9a441" stroke-width="1" fill="none" opacity=".8"/>
-        <path d="M42 196 h23 q2 7 -4 8 h-21 q-4 0 -3 -4z M75 196 h23 q4 4 1 8 h-21 q-5 -1 -3 -8z" fill="${SHOE}" ${S}/>
-        <!-- Pulli (kräftig, breite Schultern) -->
-        <g class="t-body" style="transform-origin:70px 128px">
-          <path d="M28 82 q2 -20 22 -24 q10 -2 20 -2 q10 0 20 2 q20 4 22 24 l-6 40 q-36 10 -72 0z" fill="${PULLI}" ${S}/>
-          <path d="M34 116 q36 9 72 0 l-1 8 q-35 9 -70 0z" fill="${PULLI_D}" ${S}/>
-          ${[40, 48, 56, 64, 72, 80, 88, 96].map((x) => `<path d="M${x} ${118 + (x < 70 ? (70 - x) * -0.03 : 0)} v6" stroke="#566376" stroke-width="1"/>`).join("")}
-          <path d="M55 58 q15 10 30 0" fill="none" stroke="${PULLI_D}" stroke-width="6" stroke-linecap="round"/>
-          <path d="M55 58 q15 10 30 0" fill="none" ${S}/>
-          <path d="M70 72 v38" stroke="#566376" stroke-width="1" opacity=".6"/>
-        </g>
-        <!-- Arme -->
-        ${g("t-armL", 34, 66, `<path d="M34 62 q-12 4 -14 22 l-2 30 q6 4 12 0 l4 -28z" fill="${PULLI}" ${S}/><path d="M17 110 h14 v5 h-14z" fill="${PULLI_D}" ${S}/>${hand(24, 121)}`)}
-        ${g("t-armR", 106, 66, `<path d="M106 62 q12 4 14 22 l2 30 q-6 4 -12 0 l-4 -28z" fill="${PULLI}" ${S}/><path d="M109 110 h14 v5 h-14z" fill="${PULLI_D}" ${S}/>${hand(116, 121)}`)}
-        ${g("t-armUp", 106, 66, `<path d="M106 64 L124 90 L127 58" fill="none" stroke="${L}" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="M106 64 L124 90 L127 58" fill="none" stroke="${PULLI}" stroke-width="12.4" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M120.6 60 h13 v5 h-13z" fill="${PULLI_D}" ${S}/>
-          <path d="M120.4 60 v-14 q0 -3 3 -3 h8 q3 0 3 3 v14z" fill="${SKIN}" ${S}/>
-          <path d="M120.4 47 q-5 1 -6 7 q-.4 3 2.6 3 q2 0 3.4 -4" fill="${SKIN}" ${S}/>
-          <path d="M123.6 43 v-5 q0 -2.4 2 -2.4 q2 0 2 2.4 v5 M127.6 43 v-6 q0 -2.4 2 -2.4 q2 0 2 2.4 v6 M131.6 43.4 v-4.4 q0 -2.2 1.6 -2.2 q1.8 0 1.8 2.2 v5" fill="${SKIN}" ${S}/>`)}
-        ${g("t-armThumb", 106, 66, `<path d="M106 64 L120 95 L124 76" fill="none" stroke="${L}" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/><path d="M106 64 L120 95 L124 76" fill="none" stroke="${PULLI}" stroke-width="12.4" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M117.6 77 h13 v5 h-13z" fill="${PULLI_D}" ${S}/>
-          <path d="M117.6 77 v-9 q0 -3 3 -3 h8 q3 0 3 3 v9z" fill="${SKIN}" ${S}/>
-          <path d="M119.6 65.4 v-10 q0 -3 2.6 -3 q2.6 0 2.6 3 v10" fill="${SKIN}" ${S}/>
-          <path d="M126 68.6 h5 M126 72.6 h5" stroke="${L}" stroke-width="1.2" stroke-linecap="round"/>`)}
-        <!-- Kopf -->
-        ${g("t-head", 70, 58, `
-          <path d="M60 48 v12 q10 5 20 0 v-12z" fill="${SKIN_D}" ${S}/>
-          <ellipse cx="47" cy="33" rx="4" ry="6" fill="${SKIN}" ${S}/><ellipse cx="93" cy="33" rx="4" ry="6" fill="${SKIN}" ${S}/>
-          <path d="M48 26 q0 -22 22 -22 q22 0 22 22 v8 q0 18 -22 20 q-22 -2 -22 -20z" fill="${SKIN}" ${S}/>
-          <path d="M48.6 24 q0 -19 21.4 -19 q21.4 0 21.4 19 q-4 -9 -9 -11 q-12 -4 -24.8 0 q-5 2 -9 11z" fill="#7a6656" opacity=".38"/>
-          ${Array.from({ length: 26 }, (_, i) => { const a = Math.PI * (1.08 + (i / 25) * 0.84), r = 17 + (i % 3) * 1.6; return `<circle cx="${(70 + Math.cos(a) * r).toFixed(1)}" cy="${(24 + Math.sin(a) * r * 1.05).toFixed(1)}" r=".55" fill="#5e4d40" opacity=".55"/>`; }).join("")}
-          <g class="t-brows"><path d="M56 26 q5 -3 10 0 M74 26 q5 -3 10 0" stroke="${L}" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-          <g class="t-eyes"><circle cx="61" cy="32" r="1.9" fill="${L}"/><circle cx="79" cy="32" r="1.9" fill="${L}"/></g>
-          <path d="M70 34 q-2 6 1 7" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-          <path class="t-smile" d="M62 44 q8 5 16 0" stroke="${L}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <path class="t-flat" d="M63 45 h14" stroke="${L}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <path class="t-open" d="M64 43 q6 6 12 0z" fill="#7a2e2e" ${S}/>`)}
-      </g></svg>`;
+    // Süßer Stil: großer runder Kopf, kleiner kräftiger Körper. Statisch, ohne Animation.
+    const SH = "#2f3a48";
+    return `<svg viewBox="0 0 140 200" aria-hidden="true">
+      <ellipse cx="70" cy="194" rx="38" ry="4.5" fill="#000" opacity=".1"/>
+      <!-- Beine: Jeans -->
+      <path d="M44 146 h25 v38 q0 4 -4 4 h-17 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
+      <path d="M71 146 h25 v38 q0 4 -4 4 h-17 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
+      <path d="M56 152 v30 M84 152 v30" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M45 178 h23 M72 178 h23" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- Schuhe -->
+      <path d="M41 186 q0 -4 5 -4 h20 q4 0 4 4 v3 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
+      <path d="M70 186 q0 -4 4 -4 h20 q5 0 5 4 v3 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
+      <!-- Arme (hinter dem Pulli-Körper) -->
+      <path d="M30 108 q-10 6 -11 24 q0 8 3 14" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
+      <path d="M30 108 q-10 6 -11 24 q0 8 3 14" fill="none" stroke="${PULLI}" stroke-width="13.4" stroke-linecap="round"/>
+      <path d="M110 108 q10 6 11 24 q0 8 -3 14" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/>
+      <path d="M110 108 q10 6 11 24 q0 8 -3 14" fill="none" stroke="${PULLI}" stroke-width="13.4" stroke-linecap="round"/>
+      <!-- Pulli: breite Schultern, kräftig -->
+      <path d="M26 122 q0 -24 22 -28 q22 -4 44 0 q22 4 22 28 v22 q0 8 -8 8 h-72 q-8 0 -8 -8z" fill="${PULLI}" ${S}/>
+      <path d="M26 141 h88 v3 q0 8 -8 8 h-72 q-8 0 -8 -8z" fill="${PULLI_D}" ${S}/>
+      ${[38, 50, 62, 74, 86, 98].map((x) => `<path d="M${x} 143 v6" stroke="${SH}" stroke-width="1.2" stroke-linecap="round"/>`).join("")}
+      <path d="M57 94 q13 9 26 0" fill="none" stroke="${PULLI_D}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M53.6 92.6 q16.4 12 32.8 0" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M58 116 q12 4 24 0" fill="none" stroke="${SH}" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+      <!-- Ärmelbündchen + Hände -->
+      <rect x="13" y="140" width="17" height="6" rx="2.4" fill="${PULLI_D}" ${S}/>
+      <rect x="110" y="140" width="17" height="6" rx="2.4" fill="${PULLI_D}" ${S}/>
+      <circle cx="21.6" cy="152" r="7" fill="${SKIN}" ${S}/>
+      <circle cx="118.4" cy="152" r="7" fill="${SKIN}" ${S}/>
+      <!-- Kopf (groß und rund) -->
+      <ellipse cx="31" cy="64" rx="6.5" ry="9" fill="${SKIN}" ${S}/><path d="M30 60 q3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="109" cy="64" rx="6.5" ry="9" fill="${SKIN}" ${S}/><path d="M110 60 q-3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M34 54 q0 -36 36 -36 q36 0 36 36 v10 q0 30 -36 30 q-36 0 -36 -30z" fill="${SKIN}" ${S}/>
+      <!-- 1-mm-Haare: dunkle Kappe mit klarem Haaransatz -->
+      <path d="M35 50 q1 -31 35 -31 q34 0 35 31 q-3 -9 -9 -12 q-4 -2 -6 1 q-8 -5 -20 -5 q-12 0 -20 5 q-2 -3 -6 -1 q-6 3 -9 12z" fill="#6f5a4a" opacity=".55"/>
+      ${Array.from({ length: 40 }, (_, i) => { const a = Math.PI * (1.12 + (i / 39) * 0.76), r = 26 + (i % 4) * 2.2; return `<circle cx="${(70 + Math.cos(a) * r * 1.15).toFixed(1)}" cy="${(52 + Math.sin(a) * r).toFixed(1)}" r=".7" fill="#4f3e32" opacity=".5"/>`; }).join("")}
+      <!-- Gesicht -->
+      <path d="M50 58 q6 -4 12 -1 M78 57 q6 -3 12 1" stroke="#4f3e32" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="56" cy="68" rx="4.2" ry="5" fill="${L}"/><circle cx="57.4" cy="66.2" r="1.5" fill="#fff"/>
+      <ellipse cx="84" cy="68" rx="4.2" ry="5" fill="${L}"/><circle cx="85.4" cy="66.2" r="1.5" fill="#fff"/>
+      <ellipse cx="46" cy="78" rx="6" ry="3.6" fill="#e59a8a" opacity=".35"/><ellipse cx="94" cy="78" rx="6" ry="3.6" fill="#e59a8a" opacity=".35"/>
+      <path d="M68 74 q2 2.4 4 0" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M61 82 q9 7 18 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>`;
   }
 
   const TIPPS = {
@@ -77,12 +77,7 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   let root = null, bubble = null, fig = null, hideT = 0, poseT = 0, idleT = 0, lastTip = "";
-  function pose(name, ms) {
-    if (!fig) return;
-    fig.className = "teacher-fig t-" + name;
-    clearTimeout(poseT);
-    if (ms) poseT = setTimeout(() => fig && (fig.className = "teacher-fig t-idle"), ms);
-  }
+  function pose() {}
   function say(text, mood, ms) {
     if (!root) return;
     bubble.textContent = text;
@@ -108,7 +103,7 @@
       this.unmount();
       root = document.createElement("div");
       root.className = "teacher";
-      root.innerHTML = `<div class="teacher-say" role="status"></div><button class="teacher-btn" type="button" aria-label="Herr Mertz – Tipp anzeigen"><div class="teacher-fig t-idle">${svg()}</div><span class="teacher-name">Herr Mertz</span></button>`;
+      root.innerHTML = `<div class="teacher-say" role="status"></div><button class="teacher-btn" type="button" aria-label="Herr Mertz – Tipp anzeigen"><div class="teacher-fig">${svg()}</div><span class="teacher-name">Herr Mertz</span></button>`;
       container.appendChild(root);
       bubble = root.querySelector(".teacher-say");
       fig = root.querySelector(".teacher-fig");

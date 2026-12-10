@@ -606,31 +606,10 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 /* ---------- Herr Mertz (teacher.js) ---------- */
 .teacher{position:absolute;right:.6rem;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:.4rem;pointer-events:none;max-width:calc(100% - 1.2rem)}
 .teacher-btn{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;flex:none}
-.teacher-fig{width:6.6rem;height:9.9rem}
+.teacher-fig{width:6.4rem;height:9.1rem}
 .teacher-fig svg{width:100%;height:100%;overflow:visible;display:block}
 .teacher-name{font:700 .62rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--card);padding:.2rem .4rem;border-radius:.4rem;margin:-.2rem 0 .35rem;box-shadow:inset 0 0 0 1px var(--line)}
 .teacher-say{order:-1;align-self:flex-start;margin-top:.4rem;background:#fff;color:var(--ink);font:500 .88rem/1.4 var(--sans);padding:.75rem .9rem;border-radius:1rem 1rem .25rem 1rem;max-width:15rem;
-  box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink);opacity:0;transform:translateY(.4rem) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:auto}
-.teacher-say.on{opacity:1;transform:none}
-.teacher-fig .t-armUp,.teacher-fig .t-armThumb,.teacher-fig .t-flat,.teacher-fig .t-open{display:none}
-.teacher-fig .t-all{animation:tbreathe 4s ease-in-out infinite}
-@keyframes tbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.012)}}
-.teacher-fig .t-eyes{transform-box:fill-box;transform-origin:center;animation:tblink 5s infinite}
-@keyframes tblink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-/* Tipp: Zeigefinger hoch, Mund offen */
-.teacher-fig.t-tip .t-armR{display:none}.teacher-fig.t-tip .t-armUp{display:inline;animation:tup .5s cubic-bezier(.3,1.5,.5,1)}
-.teacher-fig.t-tip .t-smile{display:none}.teacher-fig.t-tip .t-open{display:inline;animation:ttalk .45s steps(2) 4}
-@keyframes tup{from{transform:rotate(40deg)}to{transform:rotate(0)}}
-@keyframes ttalk{50%{opacity:0}}
-.teacher-fig.t-tip .t-head{animation:ttilt 2.6s ease-in-out}
-@keyframes ttilt{30%,70%{transform:rotate(-4deg)}}
-/* Richtig: Daumen hoch, Nicken */
-.teacher-fig.t-nod .t-armR{display:none}.teacher-fig.t-nod .t-armThumb{display:inline;animation:tup .45s cubic-bezier(.3,1.5,.5,1)}
-.teacher-fig.t-nod .t-head{animation:tnod .9s ease-in-out 2}
-@keyframes tnod{30%{transform:translateY(2px) rotate(2deg)}60%{transform:translateY(-1px)}}
-/* Falsch: Kopf leicht schütteln, gerader Mund */
-.teacher-fig.t-shake .t-smile{display:none}.teacher-fig.t-shake .t-flat{display:inline}
-.teacher-fig.t-shake .t-head{animation:tshake .7s ease-in-out 2}
-@keyframes tshake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
-.teacher-fig.t-shake .t-brows{transform-box:fill-box;transform-origin:center;transform:translateY(1px)}
-@media (prefers-reduced-motion:reduce){.teacher-fig *{animation:none !important}}
+  box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink);visibility:hidden;pointer-events:auto}
+.teacher-say.on{visibility:visible}
+
