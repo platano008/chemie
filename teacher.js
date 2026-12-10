@@ -41,16 +41,24 @@
       <ellipse cx="31" cy="64" rx="6.5" ry="9" fill="${SKIN}" ${S}/><path d="M30 60 q3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <ellipse cx="109" cy="64" rx="6.5" ry="9" fill="${SKIN}" ${S}/><path d="M110 60 q-3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <path d="M34 54 q0 -36 36 -36 q36 0 36 36 v10 q0 30 -36 30 q-36 0 -36 -30z" fill="${SKIN}" ${S}/>
-      <!-- 1-mm-Haare: dunkle Kappe mit klarem Haaransatz -->
-      <path d="M35 50 q1 -31 35 -31 q34 0 35 31 q-3 -9 -9 -12 q-4 -2 -6 1 q-8 -5 -20 -5 q-12 0 -20 5 q-2 -3 -6 -1 q-6 3 -9 12z" fill="#6f5a4a" opacity=".55"/>
-      ${Array.from({ length: 40 }, (_, i) => { const a = Math.PI * (1.12 + (i / 39) * 0.76), r = 26 + (i % 4) * 2.2; return `<circle cx="${(70 + Math.cos(a) * r * 1.15).toFixed(1)}" cy="${(52 + Math.sin(a) * r).toFixed(1)}" r=".7" fill="#4f3e32" opacity=".5"/>`; }).join("")}
+      <!-- Bartschatten (leicht) -->
+      <path d="M40 72 q2 20 30 21 q28 -1 30 -21 q-3 14 -30 15 q-27 -1 -30 -15z" fill="#8a7564" opacity=".18"/>
+      <!-- 1-mm-Haare: Kappe mit Geheimratsecken, etwas grau meliert -->
+      <path d="M35 50 q1 -31 35 -31 q34 0 35 31 q-3 -10 -8 -14 q-4 -3 -7 0 q-8 -3 -20 -3 q-12 0 -20 3 q-3 -3 -7 0 q-5 4 -8 14z" fill="#7d6f66" opacity=".5"/>
+      ${Array.from({ length: 44 }, (_, i) => { const a = Math.PI * (1.12 + (i / 43) * 0.76), r = 26 + (i % 4) * 2.2; return `<circle cx="${(70 + Math.cos(a) * r * 1.15).toFixed(1)}" cy="${(52 + Math.sin(a) * r).toFixed(1)}" r=".7" fill="${i % 3 ? "#4f3e32" : "#b9b3ad"}" opacity=".6"/>`; }).join("")}
+      <!-- Stirnfalten -->
+      <path d="M58 41 q12 -3 24 0 M61 46 q9 -2 18 0" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       <!-- Gesicht -->
-      <path d="M50 58 q6 -4 12 -1 M78 57 q6 -3 12 1" stroke="#4f3e32" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <ellipse cx="56" cy="68" rx="4.2" ry="5" fill="${L}"/><circle cx="57.4" cy="66.2" r="1.5" fill="#fff"/>
-      <ellipse cx="84" cy="68" rx="4.2" ry="5" fill="${L}"/><circle cx="85.4" cy="66.2" r="1.5" fill="#fff"/>
-      <ellipse cx="46" cy="78" rx="6" ry="3.6" fill="#e59a8a" opacity=".35"/><ellipse cx="94" cy="78" rx="6" ry="3.6" fill="#e59a8a" opacity=".35"/>
-      <path d="M68 74 q2 2.4 4 0" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M61 82 q9 7 18 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M49 59 q7 -4.4 13 -1.4 M78 57.6 q6 -3 13 1.4" stroke="#4f3e32" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M52 58.4 l3 -1.4 M84 56.8 l3 1.2" stroke="#b9b3ad" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="56" cy="68" rx="3.6" ry="4.2" fill="${L}"/><circle cx="57.2" cy="66.6" r="1.2" fill="#fff"/>
+      <ellipse cx="84" cy="68" rx="3.6" ry="4.2" fill="${L}"/><circle cx="85.2" cy="66.6" r="1.2" fill="#fff"/>
+      <path d="M51 74 q5 2.6 10 0 M79 74 q5 2.6 10 0" stroke="${SKIN_D}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M44 66 l-3 -1.6 M44 69.6 l-3.4 .6 M96 66 l3 -1.6 M96 69.6 l3.4 .6" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="46" cy="79" rx="5.4" ry="3" fill="#e59a8a" opacity=".2"/><ellipse cx="94" cy="79" rx="5.4" ry="3" fill="#e59a8a" opacity=".2"/>
+      <path d="M68 72 q-1 5 2 6 q2 0 3 -1" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M58 79 q-2 4 0 7 M82 79 q2 4 0 7" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M62 83 q8 5.4 16 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     </svg>`;
   }
 
