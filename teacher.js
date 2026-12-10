@@ -47,17 +47,14 @@
       <path d="M35 50 q1 -31 35 -31 q34 0 35 31 q-3 -10 -8 -14 q-4 -3 -7 0 q-8 -3 -20 -3 q-12 0 -20 3 q-3 -3 -7 0 q-5 4 -8 14z" fill="#7d6f66" opacity=".5"/>
       ${Array.from({ length: 44 }, (_, i) => { const a = Math.PI * (1.12 + (i / 43) * 0.76), r = 26 + (i % 4) * 2.2; return `<circle cx="${(70 + Math.cos(a) * r * 1.15).toFixed(1)}" cy="${(52 + Math.sin(a) * r).toFixed(1)}" r=".7" fill="${i % 3 ? "#4f3e32" : "#b9b3ad"}" opacity=".6"/>`; }).join("")}
       <!-- Stirnfalten -->
-      <path d="M58 41 q12 -3 24 0 M61 46 q9 -2 18 0" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M60 44 q10 -2.6 20 0" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       <!-- Gesicht -->
       <path d="M49 59 q7 -4.4 13 -1.4 M78 57.6 q6 -3 13 1.4" stroke="#4f3e32" stroke-width="3.4" fill="none" stroke-linecap="round"/>
       <path d="M52 58.4 l3 -1.4 M84 56.8 l3 1.2" stroke="#b9b3ad" stroke-width="1.4" stroke-linecap="round"/>
       <ellipse cx="56" cy="68" rx="3.6" ry="4.2" fill="${L}"/><circle cx="57.2" cy="66.6" r="1.2" fill="#fff"/>
       <ellipse cx="84" cy="68" rx="3.6" ry="4.2" fill="${L}"/><circle cx="85.2" cy="66.6" r="1.2" fill="#fff"/>
-      <path d="M51 74 q5 2.6 10 0 M79 74 q5 2.6 10 0" stroke="${SKIN_D}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-      <path d="M44 66 l-3 -1.6 M44 69.6 l-3.4 .6 M96 66 l3 -1.6 M96 69.6 l3.4 .6" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round"/>
       <ellipse cx="46" cy="79" rx="5.4" ry="3" fill="#e59a8a" opacity=".2"/><ellipse cx="94" cy="79" rx="5.4" ry="3" fill="#e59a8a" opacity=".2"/>
       <path d="M68 72 q-1 5 2 6 q2 0 3 -1" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M58 79 q-2 4 0 7 M82 79 q2 4 0 7" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       <path d="M62 83 q8 5.4 16 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     </svg>`;
   }
