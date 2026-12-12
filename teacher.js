@@ -108,6 +108,7 @@
   let root = null, bubble = null, fig = null, hideT = 0, poseT = 0, idleT = 0, lastTip = "";
   function pose(name, ms) {
     if (!fig) return;
+    fig.className = "teacher-fig t-idle"; void fig.offsetWidth;
     fig.className = "teacher-fig t-" + name;
     clearTimeout(poseT);
     if (ms) poseT = setTimeout(() => fig && (fig.className = "teacher-fig t-idle"), ms);
@@ -116,7 +117,7 @@
     if (!root) return;
     bubble.textContent = text;
     bubble.classList.add("on");
-    pose(mood === "ok" ? "nod" : mood === "no" ? "shake" : "tip", 2600);
+    pose(mood === "ok" || mood === "love" ? "nod" : mood === "no" ? "shake" : "tip", 2600);
     clearTimeout(hideT);
     hideT = setTimeout(() => bubble.classList.remove("on"), ms || 6500);
     idleLater();
@@ -141,7 +142,9 @@
       container.appendChild(root);
       bubble = root.querySelector(".teacher-say");
       fig = root.querySelector(".teacher-fig");
-      root.querySelector(".teacher-btn").onclick = () => say(topicTip(), "tip");
+      // Antippen: abwechselnd Herzchen-Hüpfen und Sternchen, dazu ein Tipp
+      let clicks = 0;
+      root.querySelector(".teacher-btn").onclick = () => say(topicTip(), clicks++ % 2 === 0 ? "love" : "tip");
       setTimeout(() => say("Hallo! Wenn du nicht weiterweißt: Tipp mich an.", "tip", 4500), 700);
     },
     unmount() { clearTimeout(hideT); clearTimeout(poseT); clearTimeout(idleT); if (root) root.remove(); root = bubble = fig = null; },
