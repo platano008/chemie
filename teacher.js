@@ -14,17 +14,26 @@
     return `<svg viewBox="0 0 140 200" aria-hidden="true">
       <ellipse class="t-shadow" cx="70" cy="194" rx="40" ry="4.5" fill="#000" opacity=".1"/>
       <g class="t-all" style="transform-origin:70px 192px">
-      <!-- Jeans: kräftige Beine -->
-      <path d="M40 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
-      <path d="M71 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
-      <path d="M55 152 v30 M85 152 v30 M41 178 h27 M72 178 h27" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M37 186 q0 -4 5 -4 h24 q4 0 4 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
-      <path d="M70 186 q0 -4 4 -4 h24 q5 0 5 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
-      <!-- Oberarme (Haut), dick und muskulös -->
-      <path d="M4 116 q0 -8 12 -8 q12 0 12 8 v20 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/>
-      <path d="M112 116 q0 -8 12 -8 q12 0 12 8 q4 8 1 16 l-1 16 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/><path d="M122 127 q8 1 12 -2" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <path d="M126 130 q4 6 0 13" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <circle cx="124" cy="160" r="9" fill="${SKIN}" ${S}/><path d="M118 158 h6 M118 162 h6" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- Beine (einzeln beweglich) -->
+      <g class="t-legL" style="transform-origin:55px 148px">
+        <path d="M40 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
+        <path d="M55 152 v30 M41 178 h27" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M37 186 q0 -4 5 -4 h24 q4 0 4 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
+      </g>
+      <g class="t-legR" style="transform-origin:85px 148px">
+        <path d="M71 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
+        <path d="M85 152 v30 M72 178 h27" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M70 186 q0 -4 4 -4 h24 q5 0 5 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
+      </g>
+      <!-- Oberarme (Haut), dick und muskulös – hinter dem Körper -->
+      <g class="t-armL" style="transform-origin:16px 112px">
+        <path d="M4 116 q0 -8 12 -8 q12 0 12 8 v20 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/>
+      </g>
+      <g class="t-armR" style="transform-origin:124px 112px">
+        <path d="M112 116 q0 -8 12 -8 q12 0 12 8 q4 8 1 16 l-1 16 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/><path d="M122 127 q8 1 12 -2" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M126 130 q4 6 0 13" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="124" cy="160" r="9" fill="${SKIN}" ${S}/><path d="M118 158 h6 M118 162 h6" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
       <!-- T-Shirt: massiver Oberkörper mit Nacken-/Trapezmuskeln -->
       <path d="M50 92 C36 93 22 97 15 106 C11 112 13 120 16 124 L30 122 L32 148 Q32 152 36 152 L104 152 Q108 152 108 148 L110 122 L124 124 C127 120 129 112 125 106 C118 97 104 93 90 92 Z" fill="${PULLI}" ${S}/>
       <path d="M33 146 q37 6 74 0" stroke="${SH}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
@@ -32,9 +41,10 @@
       <path d="M52.6 92 q17.4 11 34.8 0" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>
       <path d="M44 114 q12 7 24 2 M72 116 q12 5 24 -2" stroke="${SH}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       <path d="M70 118 v18" stroke="${SH}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
-      <!-- kurze Ärmel, eng um die Oberarme -->
+      <!-- kurze Ärmel, eng um die Oberarme (bewegen sich mit den Armen) -->
+      <g class="t-armR" style="transform-origin:124px 112px"><path d="M138 118 q0 -13 -14 -13 q-12 0 -15 9 l1 12 q14 4 28 0z" fill="${PULLI}" ${S}/></g>
+      <g class="t-armL" style="transform-origin:16px 112px">
       <path d="M2 118 q0 -13 14 -13 q12 0 15 9 l-1 12 q-14 4 -28 0z" fill="${PULLI}" ${S}/>
-      <path d="M138 118 q0 -13 -14 -13 q-12 0 -15 9 l1 12 q14 4 28 0z" fill="${PULLI}" ${S}/>
       <!-- linker Unterarm vor dem Körper (dick), Daumen hoch -->
       <g class="t-thumb" style="transform-origin:17px 138px">
       <path d="M14 134 q8 -2 12 6" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
@@ -43,6 +53,7 @@
       <path d="M35.6 101.6 q-1.8 -9.4 1.6 -11.6 q4 -2.4 6.6 1.6 q1.6 2.8 .6 10" fill="${SKIN}" ${S}/>
       <path d="M50.6 105 q5 0 5 3.6 M50.6 109.8 q5 0 5 3.6 M50.6 114.6 q4.4 0 4.4 3" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       <path d="M44.4 102.4 q2.2 4.4 4.8 3.2" stroke="${SKIN_D}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      </g>
       </g>
       <!-- Kopf: breit, rund -->
       <g class="t-head" style="transform-origin:70px 94px">
