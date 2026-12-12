@@ -63,6 +63,7 @@
       <g class="t-brows"><path d="M49 56 q7 -4 13 -1.4 M78 54.6 q6 -2.6 13 1.4" stroke="${HAIR}" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
       <g class="t-eyes" style="transform-origin:70px 65px"><ellipse cx="56" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="57.2" cy="63.4" r="1.3" fill="#fff"/>
       <ellipse cx="84" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="85.2" cy="63.4" r="1.3" fill="#fff"/></g>
+      <g class="t-hearteyes"><path d="M56 61.6 c-2.2 -3.6 -8 -1.4 -5.6 3.4 l5.6 5.4 l5.6 -5.4 c2.4 -4.8 -3.4 -7 -5.6 -3.4z M84 61.6 c-2.2 -3.6 -8 -1.4 -5.6 3.4 l5.6 5.4 l5.6 -5.4 c2.4 -4.8 -3.4 -7 -5.6 -3.4z" fill="#ef4f74" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round"/><circle cx="53.6" cy="63" r="1" fill="#fff"/><circle cx="81.6" cy="63" r="1" fill="#fff"/></g>
       <g class="t-joy"><path d="M51.6 66.4 q4.4 -6 8.8 0 M79.6 66.4 q4.4 -6 8.8 0" stroke="#2c3e5c" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
       <g class="t-blush"><ellipse cx="45" cy="73" rx="6" ry="3.4" fill="#f08a8a"/><ellipse cx="95" cy="73" rx="6" ry="3.4" fill="#f08a8a"/></g>
       <path d="M68 68 q-1.4 5 2 6.2 q2 .2 3 -1" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -133,6 +134,50 @@
     clearTimeout(idleT);
     idleT = setTimeout(() => { if (root && document.body.contains(root) && !document.hidden) say(topicTip(), "tip"); }, 22000 + Math.random() * 10000);
   }
+  const LOVE = ["Hach, Chemie! 💖", "Ihr schafft das! 💕", "Ich liebe Aldehyde! 😍", "Ketone? Wunderschön! 💗", "Daumen hoch für dich! 👍💖", "Du bist der Hammer! 💞"];
+  const HEART = (c) => `<svg viewBox="0 0 24 22" width="100%" height="100%"><path d="M12 21 C5 15 1 11.4 1 7 A5.6 5.6 0 0 1 12 4.2 A5.6 5.6 0 0 1 23 7 C23 11.4 19 15 12 21Z" fill="${c}" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="7" cy="7.4" rx="2" ry="1.4" fill="#fff" opacity=".7" transform="rotate(-30 7 7.4)"/></svg>`;
+  function loveBurst(el) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
+    const COLS = ["#ef4f74", "#f2708a", "#f7a1b5", "#ff8fab", "#e8436a", "#ffc2d1"];
+    // Druckwelle
+    const ring = document.createElement("div");
+    ring.className = "mz-ring"; ring.style.left = cx + "px"; ring.style.top = cy + "px";
+    document.body.appendChild(ring);
+    ring.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0.9 }, { transform: "translate(-50%,-50%) scale(3.2)", opacity: 0 }], { duration: 700, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => ring.remove();
+    // Herzen fliegen in alle Richtungen
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const h = document.createElement("div");
+      h.className = "mz-heart";
+      const size = 14 + Math.random() * 26;
+      h.style.width = size + "px"; h.style.height = size * 0.92 + "px";
+      h.style.left = cx + "px"; h.style.top = cy + "px";
+      h.innerHTML = HEART(COLS[i % COLS.length]);
+      document.body.appendChild(h);
+      const ang = (i / N) * Math.PI * 2 + Math.random() * 0.4, dist = 110 + Math.random() * 230;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 60, rot = (Math.random() - 0.5) * 70;
+      h.animate([
+        { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.55}px)) scale(1.25) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.3 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 80}px)) scale(.8) rotate(${rot}deg)`, opacity: 0 }
+      ], { duration: 1100 + Math.random() * 700, easing: "cubic-bezier(.15,.7,.4,1)", delay: Math.random() * 120 }).onfinish = () => h.remove();
+    }
+    // ein paar große Herzen schweben langsam nach oben
+    for (let i = 0; i < 5; i++) {
+      const h = document.createElement("div");
+      h.className = "mz-heart"; const size = 30 + Math.random() * 22;
+      h.style.width = size + "px"; h.style.height = size * 0.92 + "px";
+      h.style.left = cx + (Math.random() - 0.5) * 120 + "px"; h.style.top = cy + "px";
+      h.innerHTML = HEART(COLS[i % 3]);
+      document.body.appendChild(h);
+      h.animate([
+        { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+        { transform: "translate(-50%,-80%) scale(1.1)", opacity: 1, offset: 0.2 },
+        { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 60}px), -${260 + Math.random() * 120}px) scale(.9)`, opacity: 0 }
+      ], { duration: 2000 + Math.random() * 600, easing: "ease-out", delay: 150 + i * 120 }).onfinish = () => h.remove();
+    }
+  }
   window.Teacher = {
     mount(container) {
       this.unmount();
@@ -142,9 +187,12 @@
       container.appendChild(root);
       bubble = root.querySelector(".teacher-say");
       fig = root.querySelector(".teacher-fig");
-      // Antippen: abwechselnd Herzchen-Hüpfen und Sternchen, dazu ein Tipp
-      let clicks = 0;
-      root.querySelector(".teacher-btn").onclick = () => say(topicTip(), clicks++ % 2 === 0 ? "love" : "tip");
+      // Antippen: Liebesexplosion!
+      root.querySelector(".teacher-btn").onclick = () => {
+        bubble.textContent = pick(LOVE); bubble.classList.add("on");
+        clearTimeout(hideT); hideT = setTimeout(() => bubble.classList.remove("on"), 4000);
+        pose("love", 2400); loveBurst(fig); idleLater();
+      };
       setTimeout(() => say("Hallo! Wenn du nicht weiterweißt: Tipp mich an.", "tip", 4500), 700);
     },
     unmount() { clearTimeout(hideT); clearTimeout(poseT); clearTimeout(idleT); if (root) root.remove(); root = bubble = fig = null; },
