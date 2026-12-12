@@ -13,33 +13,34 @@
     const SH = "#3a3e46", BEARD = "#9b6a48", HAIR = "#9a7a58";
     return `<svg viewBox="0 0 140 200" aria-hidden="true">
       <ellipse cx="70" cy="194" rx="40" ry="4.5" fill="#000" opacity=".1"/>
-      <!-- Jeans -->
-      <path d="M43 146 h26 v38 q0 4 -4 4 h-18 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
-      <path d="M71 146 h26 v38 q0 4 -4 4 h-18 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
-      <path d="M56 152 v30 M84 152 v30 M44 178 h24 M72 178 h24" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M40 186 q0 -4 5 -4 h21 q4 0 4 4 v3 q0 4 -4 4 h-22 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
-      <path d="M70 186 q0 -4 4 -4 h21 q5 0 5 4 v3 q0 4 -4 4 h-22 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
-      <!-- rechter Arm (Bildseite rechts) hängt gerade -->
-      <path d="M104 112 q0 -9 9 -9 h4 q9 0 9 9 v28 q0 4 -4 4 h-14 q-4 0 -4 -4z" fill="${PULLI}" ${S}/>
-      <path d="M115 114 v24" stroke="${SH}" stroke-width="1.3" stroke-linecap="round"/>
-      <rect x="104" y="139" width="22" height="7" rx="2.4" fill="${PULLI_D}" ${S}/>
-      <circle cx="115" cy="152.4" r="7.6" fill="${SKIN}" ${S}/>
-      <!-- linker Oberarm (hinter dem Körper) -->
-      <path d="M14 112 q0 -9 9 -9 h4 q9 0 9 9 v22 q0 6 -6 6 h-10 q-6 0 -6 -6z" fill="${PULLI}" ${S}/>
-      <!-- Oberteil: breit und kräftig -->
-      <path d="M24 122 q0 -25 23 -29 q23 -4 46 0 q23 4 23 29 v22 q0 8 -8 8 h-76 q-8 0 -8 -8z" fill="${PULLI}" ${S}/>
-      <path d="M24 141 h92 v3 q0 8 -8 8 h-76 q-8 0 -8 -8z" fill="${PULLI_D}" ${S}/>
-      ${[36, 48, 60, 72, 84, 96, 108].map((x) => `<path d="M${x} 143 v6" stroke="${SH}" stroke-width="1.2" stroke-linecap="round"/>`).join("")}
-      <path d="M56 94 q14 9 28 0" fill="none" stroke="${PULLI_D}" stroke-width="7" stroke-linecap="round"/>
-      <path d="M52.6 92.6 q17.4 12 34.8 0" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M78 114 q10 3 20 0" fill="none" stroke="${SH}" stroke-width="1.3" stroke-linecap="round"/>
-      <!-- linker Unterarm vor dem Körper: Daumen hoch -->
-      <g transform="translate(25 135) rotate(-48)"><rect x="-6" y="-9.5" width="36" height="19" rx="8.5" fill="${PULLI}" ${S}/><rect x="24" y="-9.5" width="7" height="19" rx="2.4" fill="${PULLI_D}" ${S}/></g>
-      <!-- Faust mit Daumen hoch -->
-      <path d="M36.6 104.6 q0 -5 5 -5 h11 q5 0 5 5 v8 q0 5 -5 5 h-11 q-5 0 -5 -5z" fill="${SKIN}" ${S}/>
-      <path d="M38.4 100.6 q-1.6 -8.6 1.4 -10.6 q3.6 -2.2 6 1.4 q1.4 2.6 .6 9.2" fill="${SKIN}" ${S}/>
-      <path d="M50.4 103.6 q4.6 0 4.6 3.4 M50.4 108 q4.6 0 4.6 3.4 M50.4 112.4 q4 0 4 2.8" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <path d="M46 101 q2 4 4.4 3" stroke="${SKIN_D}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <!-- Jeans: kräftige Beine -->
+      <path d="M40 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
+      <path d="M71 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
+      <path d="M55 152 v30 M85 152 v30 M41 178 h27 M72 178 h27" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M37 186 q0 -4 5 -4 h24 q4 0 4 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
+      <path d="M70 186 q0 -4 4 -4 h24 q5 0 5 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
+      <!-- Oberarme (Haut), dick und muskulös -->
+      <path d="M4 116 q0 -8 12 -8 q12 0 12 8 v20 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/>
+      <path d="M112 116 q0 -8 12 -8 q12 0 12 8 q4 8 1 16 l-1 16 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/><path d="M122 127 q8 1 12 -2" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M126 130 q4 6 0 13" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <circle cx="124" cy="160" r="9" fill="${SKIN}" ${S}/><path d="M118 158 h6 M118 162 h6" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- T-Shirt: massiver Oberkörper mit Nacken-/Trapezmuskeln -->
+      <path d="M50 92 C36 93 22 97 15 106 C11 112 13 120 16 124 L30 122 L32 148 Q32 152 36 152 L104 152 Q108 152 108 148 L110 122 L124 124 C127 120 129 112 125 106 C118 97 104 93 90 92 Z" fill="${PULLI}" ${S}/>
+      <path d="M33 146 q37 6 74 0" stroke="${SH}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M56 93 q14 8 28 0" fill="none" stroke="${PULLI_D}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M52.6 92 q17.4 11 34.8 0" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M44 114 q12 7 24 2 M72 116 q12 5 24 -2" stroke="${SH}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M70 118 v18" stroke="${SH}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      <!-- kurze Ärmel, eng um die Oberarme -->
+      <path d="M2 118 q0 -13 14 -13 q12 0 15 9 l-1 12 q-14 4 -28 0z" fill="${PULLI}" ${S}/>
+      <path d="M138 118 q0 -13 -14 -13 q-12 0 -15 9 l1 12 q14 4 28 0z" fill="${PULLI}" ${S}/>
+      <!-- linker Unterarm vor dem Körper (dick), Daumen hoch -->
+      <path d="M14 134 q8 -2 12 6" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <g transform="translate(17 138) rotate(-50)"><rect x="-8" y="-11" width="40" height="22" rx="11" fill="${SKIN}" ${S}/><path d="M6 -4 q8 -3 18 -1" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+      <path d="M33.6 106 q0 -5.4 5.4 -5.4 h12.4 q5.4 0 5.4 5.4 v9 q0 5.4 -5.4 5.4 h-12.4 q-5.4 0 -5.4 -5.4z" fill="${SKIN}" ${S}/>
+      <path d="M35.6 101.6 q-1.8 -9.4 1.6 -11.6 q4 -2.4 6.6 1.6 q1.6 2.8 .6 10" fill="${SKIN}" ${S}/>
+      <path d="M50.6 105 q5 0 5 3.6 M50.6 109.8 q5 0 5 3.6 M50.6 114.6 q4.4 0 4.4 3" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M44.4 102.4 q2.2 4.4 4.8 3.2" stroke="${SKIN_D}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       <!-- Kopf: breit, rund -->
       <ellipse cx="30.6" cy="62" rx="6.6" ry="9" fill="${SKIN}" ${S}/><path d="M29.6 58 q3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <ellipse cx="109.4" cy="62" rx="6.6" ry="9" fill="${SKIN}" ${S}/><path d="M110.4 58 q-3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
