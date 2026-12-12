@@ -12,7 +12,8 @@
     // kurzer rotbrauner Vollbart, breite kräftige Statur, dunkles Oberteil, Jeans, Daumen hoch.
     const SH = "#3a3e46", BEARD = "#9b6a48", HAIR = "#9a7a58";
     return `<svg viewBox="0 0 140 200" aria-hidden="true">
-      <ellipse cx="70" cy="194" rx="40" ry="4.5" fill="#000" opacity=".1"/>
+      <ellipse class="t-shadow" cx="70" cy="194" rx="40" ry="4.5" fill="#000" opacity=".1"/>
+      <g class="t-all" style="transform-origin:70px 192px">
       <!-- Jeans: kräftige Beine -->
       <path d="M40 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
       <path d="M71 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
@@ -35,13 +36,16 @@
       <path d="M2 118 q0 -13 14 -13 q12 0 15 9 l-1 12 q-14 4 -28 0z" fill="${PULLI}" ${S}/>
       <path d="M138 118 q0 -13 -14 -13 q-12 0 -15 9 l1 12 q14 4 28 0z" fill="${PULLI}" ${S}/>
       <!-- linker Unterarm vor dem Körper (dick), Daumen hoch -->
+      <g class="t-thumb" style="transform-origin:17px 138px">
       <path d="M14 134 q8 -2 12 6" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       <g transform="translate(17 138) rotate(-50)"><rect x="-8" y="-11" width="40" height="22" rx="11" fill="${SKIN}" ${S}/><path d="M6 -4 q8 -3 18 -1" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
       <path d="M33.6 106 q0 -5.4 5.4 -5.4 h12.4 q5.4 0 5.4 5.4 v9 q0 5.4 -5.4 5.4 h-12.4 q-5.4 0 -5.4 -5.4z" fill="${SKIN}" ${S}/>
       <path d="M35.6 101.6 q-1.8 -9.4 1.6 -11.6 q4 -2.4 6.6 1.6 q1.6 2.8 .6 10" fill="${SKIN}" ${S}/>
       <path d="M50.6 105 q5 0 5 3.6 M50.6 109.8 q5 0 5 3.6 M50.6 114.6 q4.4 0 4.4 3" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       <path d="M44.4 102.4 q2.2 4.4 4.8 3.2" stroke="${SKIN_D}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      </g>
       <!-- Kopf: breit, rund -->
+      <g class="t-head" style="transform-origin:70px 94px">
       <ellipse cx="30.6" cy="62" rx="6.6" ry="9" fill="${SKIN}" ${S}/><path d="M29.6 58 q3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <ellipse cx="109.4" cy="62" rx="6.6" ry="9" fill="${SKIN}" ${S}/><path d="M110.4 58 q-3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <defs><clipPath id="mz-head"><path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z"/></clipPath></defs>
@@ -56,13 +60,26 @@
       </g>
       <path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z" fill="none" ${S}/>
       <!-- Gesicht -->
-      <path d="M49 56 q7 -4 13 -1.4 M78 54.6 q6 -2.6 13 1.4" stroke="${HAIR}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="56" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="57.2" cy="63.4" r="1.3" fill="#fff"/>
-      <ellipse cx="84" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="85.2" cy="63.4" r="1.3" fill="#fff"/>
-      <ellipse cx="45" cy="74" rx="5.4" ry="3" fill="#e59a8a" opacity=".3"/><ellipse cx="95" cy="74" rx="5.4" ry="3" fill="#e59a8a" opacity=".3"/>
+      <g class="t-brows"><path d="M49 56 q7 -4 13 -1.4 M78 54.6 q6 -2.6 13 1.4" stroke="${HAIR}" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+      <g class="t-eyes" style="transform-origin:70px 65px"><ellipse cx="56" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="57.2" cy="63.4" r="1.3" fill="#fff"/>
+      <ellipse cx="84" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="85.2" cy="63.4" r="1.3" fill="#fff"/></g>
+      <g class="t-joy"><path d="M51.6 66.4 q4.4 -6 8.8 0 M79.6 66.4 q4.4 -6 8.8 0" stroke="#2c3e5c" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+      <g class="t-blush"><ellipse cx="45" cy="73" rx="6" ry="3.4" fill="#f08a8a"/><ellipse cx="95" cy="73" rx="6" ry="3.4" fill="#f08a8a"/></g>
       <path d="M68 68 q-1.4 5 2 6.2 q2 .2 3 -1" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
       <path d="M61 77.4 q9 -3 18 0" stroke="${BEARD}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
-      <path d="M61 82 q10 4.6 19 -.8" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path class="t-smile" d="M61 82 q10 4.6 19 -.8" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path class="t-open" d="M63 80.6 q7.4 9 15 0z" fill="#8a3434" ${S}/>
+      <path class="t-wavy" d="M62 83 q3 -2.4 5.4 0 q3 2.4 5.4 0 q3 -2.4 5.4 0" stroke="${L}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- Effekte -->
+      <g class="t-fx">
+        <path class="fx-heart h1" d="M108 40 c-3 -5 -11 -2 -7.6 4.4 l7.6 7.2 l7.6 -7.2 c3.4 -6.4 -4.6 -9.4 -7.6 -4.4z" fill="#f2708a" ${S}/>
+        <path class="fx-heart h2" d="M28 30 c-2.4 -4 -8.8 -1.6 -6 3.6 l6 5.8 l6 -5.8 c2.8 -5.2 -3.6 -7.6 -6 -3.6z" fill="#f2708a" ${S}/>
+        <path class="fx-heart h3" d="M118 66 c-2 -3.4 -7.4 -1.4 -5 3 l5 4.8 l5 -4.8 c2.4 -4.4 -3 -6.4 -5 -3z" fill="#f7a1b5" ${S}/>
+        ${[[112, 22, 5], [24, 52, 4], [120, 52, 3.4]].map(([x, y, k], i) => `<path class="fx-spark s${i + 1}" d="M${x} ${y - k} Q${x + k * 0.2} ${y - k * 0.2} ${x + k} ${y} Q${x + k * 0.2} ${y + k * 0.2} ${x} ${y + k} Q${x - k * 0.2} ${y + k * 0.2} ${x - k} ${y} Q${x - k * 0.2} ${y - k * 0.2} ${x} ${y - k}Z" fill="#ffd45e" stroke="${L}" stroke-width="1"/>`).join("")}
+        <path class="fx-sweat" d="M101 40 q-4.4 6.4 -4.4 9 a4.4 4.4 0 0 0 8.8 0 q0 -2.6 -4.4 -9z" fill="#9fd3f5" ${S}/>
+      </g>
+      </g>
     </svg>`;
   }
 
@@ -89,7 +106,12 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   let root = null, bubble = null, fig = null, hideT = 0, poseT = 0, idleT = 0, lastTip = "";
-  function pose() {}
+  function pose(name, ms) {
+    if (!fig) return;
+    fig.className = "teacher-fig t-" + name;
+    clearTimeout(poseT);
+    if (ms) poseT = setTimeout(() => fig && (fig.className = "teacher-fig t-idle"), ms);
+  }
   function say(text, mood, ms) {
     if (!root) return;
     bubble.textContent = text;
@@ -115,7 +137,7 @@
       this.unmount();
       root = document.createElement("div");
       root.className = "teacher";
-      root.innerHTML = `<div class="teacher-say" role="status"></div><button class="teacher-btn" type="button" aria-label="Herr Mertz – Tipp anzeigen"><div class="teacher-fig">${svg()}</div><span class="teacher-name">Herr Mertz</span></button>`;
+      root.innerHTML = `<div class="teacher-say" role="status"></div><button class="teacher-btn" type="button" aria-label="Herr Mertz – Tipp anzeigen"><div class="teacher-fig t-idle">${svg()}</div><span class="teacher-name">Herr Mertz</span></button>`;
       container.appendChild(root);
       bubble = root.querySelector(".teacher-say");
       fig = root.querySelector(".teacher-fig");
