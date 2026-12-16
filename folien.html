@@ -540,7 +540,7 @@ async function openLib() {
   const setMode = (m) => { mode = m; localStorage.setItem("folien-libmode", m); sh.querySelectorAll("#libmode button").forEach((b) => b.classList.toggle("on", b.dataset.v === m)); };
   sh.querySelectorAll("#libmode button").forEach((b) => (b.onclick = () => setMode(b.dataset.v))); setMode(mode);
   try { LIB = LIB || await (await fetch("folien/anim.json?v=" + Date.now())).json(); } catch (x) { sh.querySelector("#libin").textContent = "Die Bibliothek konnte nicht geladen werden."; return; }
-  const G = { titel: "Einstieg (Folie 1–3)", molekuele: "Moleküle in 3D", reaktionen: "Reaktionen in 3D" }, groups = [...new Set(LIB.map((a) => a.group))];
+  const G = { titel: "Einstieg (Folie 1–5)", molekuele: "Moleküle in 3D", reaktionen: "Reaktionen in 3D" }, groups = [...new Set(LIB.map((a) => a.group))];
   sh.querySelector("#libin").innerHTML = groups.map((g) => `<h4>${G[g] || g}</h4><div class="lib">${LIB.map((a, i) => a.group === g ? `<button data-i="${i}"><img src="folien/${a.poster}" alt=""><b>${esc(a.title)}</b><span>${a.dur.toFixed(0)} s</span></button>` : "").join("")}</div>`).join("");
   sh.querySelectorAll(".lib button").forEach((b) => (b.onclick = () => { const a = LIB[+b.dataset.i]; sh.remove();
     if (mode === "folie") {

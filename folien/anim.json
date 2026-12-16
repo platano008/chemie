@@ -21,6 +21,20 @@
 "dur": 7.0
 },
 {
+"file": "t04.mp4",
+"poster": "t04.jpg",
+"title": "Folie 4: Ketone im Alltag – Aceton",
+"group": "titel",
+"dur": 10.0
+},
+{
+"file": "t05.mp4",
+"poster": "t05.jpg",
+"title": "Folie 5: Ketone im Alltag – Fructose",
+"group": "titel",
+"dur": 7.0
+},
+{
 "file": "a01.mp4",
 "poster": "a01.jpg",
 "title": "Aldehyde: R–CHO",
