@@ -815,7 +815,7 @@ async function tvPresent() {
   const marks = c.marks, url = URL.createObjectURL(c.blob);
   const sh = sheet(`<div class="hd"><h3>Fernseher-Modus</h3><button class="btn ghost" data-x>Schließen</button></div>
     <video id="tvv" src="${url}" preload="auto" controls playsinline style="width:100%;border-radius:.8rem;background:#000;display:block"></video>
-    <div class="big" style="margin-top:.9rem"><button class="btn" id="tvgo" style="background:var(--brand)">▶ Im Vollbild starten</button></div>
+    <div class="big" style="margin-top:.9rem"><button class="btn" id="tvgo" style="background:var(--brand)">▶ Im Vollbild starten</button><button class="btn ghost" id="tvair" hidden>AirPlay: nur das Video zum Fernseher senden</button></div>
     <p class="hint">Vorher am iPad die Bildschirmsynchronisierung zum Fernseher einschalten. Das Video hält nach jeder Folie an – tippe ▶ für die nächste Folie, ⏪ oder den Balken für zurück. Wenn du Folien änderst, wird beim nächsten Mal neu aufgenommen.</p>`);
   const v = sh.querySelector("#tvv"), stops = marks.slice(0, -1).map((m) => m - 0.35);
   let next = 0;
@@ -826,6 +826,12 @@ async function tvPresent() {
   v.addEventListener("play", () => { findNext(); loop(); });
   const close = () => { v.pause(); URL.revokeObjectURL(url); };
   sh.addEventListener("click", (e) => { if (e.target === sh || e.target.closest("[data-x]")) close(); });
+  const air = sh.querySelector("#tvair");
+  if (window.WebKitPlaybackTargetAvailabilityEvent) {
+    v.setAttribute("x-webkit-airplay", "allow");
+    v.addEventListener("webkitplaybacktargetavailabilitychanged", (e) => { air.hidden = e.availability !== "available"; });
+    air.onclick = () => { try { v.webkitShowPlaybackTargetPicker(); } catch (e) {} };
+  }
   sh.querySelector("#tvgo").onclick = () => {
     v.currentTime = 0; next = 0; v.play().catch(() => {});
     if (v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); } catch (e) {} } else if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
