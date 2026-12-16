@@ -712,10 +712,11 @@ document.getElementById("saveAll").onclick = async () => { const fs = []; for (l
 
 // ===================== Als Video speichern =====================
 function recBox() { const d = document.createElement("div"); d.className = "rec"; d.innerHTML = '<div class="box"><b>Video wird aufgenommen</b><div class="bar"><i></i></div><p>Bitte warten …</p></div>'; document.body.appendChild(d); return d; }
-async function recordSlides(list) {
+async function recordSlides(list, opts) {
+  opts = opts || {}; const hold = opts.tv ? 0.7 : 0; const marks = []; let recT = 0;
   const mime = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   const c = document.createElement("canvas"); c.width = W; c.height = H;
-  if (!mime || !c.captureStream) { toast("Dieser Browser kann hier kein Video aufnehmen. Am iPad: Safari aktualisieren.", 4000); return; }
+  if (!mime || !c.captureStream) { toast("Dieser Browser kann hier kein Video aufnehmen. Am iPad: Safari aktualisieren.", 4000); return null; }
   if (playT0 != null) stopPlay();
   recording = true; sel = null; draw(); panel();
   const box = recBox(), bar = box.querySelector("i"), info = box.querySelector("p"), ctx = c.getContext("2d");
@@ -731,7 +732,7 @@ async function recordSlides(list) {
       const t0 = performance.now();
       await new Promise((res) => { const step = () => { const t = (performance.now() - t0) / 1000; startVideos(s, t); renderSlide(ctx, s, 1, Math.min(t, dur));
         bar.style.width = Math.min(100, ((done + Math.min(t, dur)) / total) * 100) + "%"; info.textContent = (list.length > 1 ? `Folie ${i + 1} von ${list.length} · ` : "") + `${Math.min(Math.ceil(done + t), Math.ceil(total))} / ${Math.ceil(total)} s`;
-        if (t < dur) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+        if (t < dur + hold) requestAnimationFrame(step); else { recT += t; marks.push(recT); res(); } }; requestAnimationFrame(step); });
       done += dur; freeVideos(s);
       if (i < list.length - 1 && rec.state === "recording") rec.pause();
     }
@@ -739,10 +740,11 @@ async function recordSlides(list) {
     const type = mime.split(";")[0], ext = type.includes("mp4") ? "mp4" : "webm";
     const file = new File([new Blob(chunks, { type })], list.length > 1 ? `praesentation.${ext}` : `folie-${cur + 1}.${ext}`, { type });
     box.remove(); recording = false; window._lastVideo = file;
+    if (opts.tv) { draw(); return { file, marks }; }
     const s2 = sheet(`<div class="hd"><h3>Video fertig</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big"><button class="btn lime" id="vshare">Video speichern</button></div><p class="hint">Am iPad: Teilen → „Video sichern“. ${(file.size / 1048576).toFixed(1)} MB · ${Math.round(total)} s</p>`);
     s2.querySelector("#vshare").onclick = () => { s2.remove(); share([file]); };
   } catch (x) { box.remove(); recording = false; toast("Aufnahme fehlgeschlagen: " + (x && x.message || x), 4000); }
-  draw();
+  draw(); return null;
 }
 document.getElementById("saveVid").onclick = () => {
   const sh = sheet(`<div class="hd"><h3>Als Video speichern</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big">
@@ -794,7 +796,41 @@ function presEnd() {
   cur = pi; sel = null; all();
 }
 const presNext = () => presShow(pi + 1), presPrev = () => presShow(pi - 1);
-document.getElementById("present").onclick = presStart;
+document.getElementById("present").onclick = () => {
+  const sh = sheet(`<div class="hd"><h3>Präsentieren</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big">
+    <button class="btn" id="ptv" style="background:var(--brand)">📺 Auf dem Fernseher – ganzer Bildschirm</button>
+    <button class="btn lime" id="pipad">Hier auf dem iPad</button></div>
+    <p class="hint">Fernseher: Bildschirmsynchronisierung einschalten. Die Präsentation wird dafür einmal kurz aufgenommen und dann als Vollbild-Video abgespielt – so füllt sie den ganzen Fernseher. Nach jeder Folie hält sie an, mit ▶ geht es weiter.</p>`);
+  sh.querySelector("#pipad").onclick = () => { sh.remove(); presStart(); };
+  sh.querySelector("#ptv").onclick = () => { sh.remove(); tvPresent(); };
+};
+const hashStr = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + t.length; };
+async function tvPresent() {
+  const key = hashStr(JSON.stringify(doc.slides));
+  let c = await idbGet("tvcache");
+  if (!c || c.key !== key) {
+    const r = await recordSlides(doc.slides, { tv: true }); if (!r) return;
+    c = { key, blob: r.file, marks: r.marks }; idbPut("tvcache", c).catch(() => {});
+  }
+  const marks = c.marks, url = URL.createObjectURL(c.blob);
+  const sh = sheet(`<div class="hd"><h3>Fernseher-Modus</h3><button class="btn ghost" data-x>Schließen</button></div>
+    <video id="tvv" src="${url}" preload="auto" controls playsinline style="width:100%;border-radius:.8rem;background:#000;display:block"></video>
+    <div class="big" style="margin-top:.9rem"><button class="btn" id="tvgo" style="background:var(--brand)">▶ Im Vollbild starten</button></div>
+    <p class="hint">Vorher am iPad die Bildschirmsynchronisierung zum Fernseher einschalten. Das Video hält nach jeder Folie an – tippe ▶ für die nächste Folie, ⏪ oder den Balken für zurück. Wenn du Folien änderst, wird beim nächsten Mal neu aufgenommen.</p>`);
+  const v = sh.querySelector("#tvv"), stops = marks.slice(0, -1).map((m) => m - 0.35);
+  let next = 0;
+  const findNext = () => { next = stops.findIndex((m) => m > v.currentTime + 0.08); if (next < 0) next = stops.length; };
+  const check = () => { if (!v.paused && next < stops.length && v.currentTime >= stops[next]) { v.pause(); v.currentTime = stops[next]; next++; } };
+  v.addEventListener("timeupdate", check); v.addEventListener("seeked", findNext);
+  const loop = () => { if (!document.body.contains(v)) return; check(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); else requestAnimationFrame(loop); };
+  v.addEventListener("play", () => { findNext(); loop(); });
+  const close = () => { v.pause(); URL.revokeObjectURL(url); };
+  sh.addEventListener("click", (e) => { if (e.target === sh || e.target.closest("[data-x]")) close(); });
+  sh.querySelector("#tvgo").onclick = () => {
+    v.currentTime = 0; next = 0; v.play().catch(() => {});
+    if (v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); } catch (e) {} } else if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+  };
+}
 document.getElementById("pNext").onclick = (e) => { e.stopPropagation(); presNext(); presUi(); };
 document.getElementById("pPrev").onclick = (e) => { e.stopPropagation(); presPrev(); presUi(); };
 document.getElementById("pFill").onclick = (e) => { e.stopPropagation(); presFill = !presFill; localStorage.setItem("folien-fill", presFill ? "1" : "0"); presFit(); presUi(); };
