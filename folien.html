@@ -518,11 +518,21 @@ document.getElementById("vfile").onchange = async (e) => {
 };
 let LIB = null;
 async function openLib() {
-  const sh = sheet(`<div class="hd"><h3>Animationen</h3><button class="btn ghost" data-x>Schließen</button></div><p class="hint" style="margin:0 0 .4rem">Antippen fügt das Video auf der Folie ein. Neue Animationen baut Claude dir auf Wunsch und legt sie hier ab.</p><div id="libin">Lädt …</div>`);
+  const sh = sheet(`<div class="hd"><h3>Animationen</h3><button class="btn ghost" data-x>Schließen</button></div><label class="lbl2" style="margin-top:0">Einfügen</label><div class="seg" id="libmode"><button data-v="folie">Als ganze Folie</button><button data-v="element">Auf diese Folie</button></div><p class="hint" style="margin:.5rem 0 .4rem">„Als ganze Folie“ macht eine neue Folie, die nur aus dem Video besteht. Neue Animationen baut Claude dir auf Wunsch und legt sie hier ab.</p><div id="libin">Lädt …</div>`);
+  let mode = localStorage.getItem("folien-libmode") || "folie";
+  const setMode = (m) => { mode = m; localStorage.setItem("folien-libmode", m); sh.querySelectorAll("#libmode button").forEach((b) => b.classList.toggle("on", b.dataset.v === m)); };
+  sh.querySelectorAll("#libmode button").forEach((b) => (b.onclick = () => setMode(b.dataset.v))); setMode(mode);
   try { LIB = LIB || await (await fetch("folien/anim.json?v=" + Date.now())).json(); } catch (x) { sh.querySelector("#libin").textContent = "Die Bibliothek konnte nicht geladen werden."; return; }
   const G = { titel: "Titelfolien", molekuele: "Moleküle in 3D", reaktionen: "Reaktionen in 3D" }, groups = [...new Set(LIB.map((a) => a.group))];
   sh.querySelector("#libin").innerHTML = groups.map((g) => `<h4>${G[g] || g}</h4><div class="lib">${LIB.map((a, i) => a.group === g ? `<button data-i="${i}"><img src="folien/${a.poster}" alt=""><b>${esc(a.title)}</b><span>${a.dur.toFixed(0)} s</span></button>` : "").join("")}</div>`).join("");
-  sh.querySelectorAll(".lib button").forEach((b) => (b.onclick = () => { const a = LIB[+b.dataset.i]; sh.remove(); insert({ type: "video", src: "folien/" + a.file, w: 1024, h: 576, r: 32, edge: true, fit: "fuellen", loop: true, vdur: a.dur, title: a.title }); }));
+  sh.querySelectorAll(".lib button").forEach((b) => (b.onclick = () => { const a = LIB[+b.dataset.i]; sh.remove();
+    if (mode === "folie") {
+      commit();
+      const el = { id: uid(), type: "video", src: "folien/" + a.file, x: 0, y: 0, w: W, h: H, r: 0, edge: false, fit: "fuellen", loop: false, vdur: a.dur, title: a.title };
+      const ns = { id: uid(), bg: "dunkel", dur: Math.ceil(a.dur), els: [el] };
+      const empty = slide().els.length === 0; if (empty) doc.slides[cur] = ns; else { doc.slides.splice(cur + 1, 0, ns); cur++; }
+      sel = null; all(); toast("Neue Folie mit „" + a.title + "“");
+    } else insert({ type: "video", src: "folien/" + a.file, w: 1024, h: 576, r: 32, edge: true, fit: "fuellen", loop: true, vdur: a.dur, title: a.title }); }));
 }
 function sheet(html) {
   const d = document.createElement("div"); d.className = "sheet"; d.innerHTML = `<div class="box">${html}</div>`;
