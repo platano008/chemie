@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Folien-Baukasten · Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1797410222">
+<link rel="stylesheet" href="style.css?v=1797411132">
 <style>
   html,body{height:100%;overflow:hidden}
   body{background-color:var(--bg)}
@@ -121,7 +121,9 @@
 <div id="pres" hidden><canvas id="pcv"></canvas>
   <div class="pnav" id="pnav"><button id="pPrev" aria-label="Zurück">‹</button><span id="pNum">1 / 1</span><button id="pNext" aria-label="Weiter">›</button><button id="pFill" aria-label="Bildschirm füllen">Füllen</button><button id="pExit" aria-label="Beenden">✕ Beenden</button></div>
 </div>
-<script src="teacher.js?v=1797410222"></script>
+<script src="pptx-tpl.js?v=1797411132"></script>
+<script src="pptx.js?v=1797411132"></script>
+<script src="teacher.js?v=1797411132"></script>
 <script>
 // ===================== Design-Sprache der Chemie-Quiz-Website =====================
 const W = 1920, H = 1080;
@@ -713,7 +715,7 @@ document.getElementById("saveAll").onclick = async () => { const fs = []; for (l
 // ===================== Als Video speichern =====================
 function recBox() { const d = document.createElement("div"); d.className = "rec"; d.innerHTML = '<div class="box"><b>Video wird aufgenommen</b><div class="bar"><i></i></div><p>Bitte warten …</p></div>'; document.body.appendChild(d); return d; }
 async function recordSlides(list, opts) {
-  opts = opts || {}; const hold = opts.tv ? 0.7 : 0; const marks = []; let recT = 0;
+  opts = opts || {}; const hold = opts.hold != null ? opts.hold : (opts.tv ? 0.7 : 0); const marks = []; let recT = 0;
   const mime = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   if (!mime || !c.captureStream) { toast("Dieser Browser kann hier kein Video aufnehmen. Am iPad: Safari aktualisieren.", 4000); return null; }
@@ -798,12 +800,41 @@ function presEnd() {
 const presNext = () => presShow(pi + 1), presPrev = () => presShow(pi - 1);
 document.getElementById("present").onclick = () => {
   const sh = sheet(`<div class="hd"><h3>Präsentieren</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big">
-    <button class="btn" id="ptv" style="background:var(--brand)">📺 Auf dem Fernseher – ganzer Bildschirm</button>
+    <button class="btn" id="pkey" style="background:var(--brand)">Für Keynote speichern (.pptx) – empfohlen für den Fernseher</button>
+    <button class="btn" id="ptv">📺 Fernseher-Modus (Video)</button>
     <button class="btn lime" id="pipad">Hier auf dem iPad</button></div>
     <p class="hint">Fernseher: Bildschirmsynchronisierung einschalten. Die Präsentation wird dafür einmal kurz aufgenommen und dann als Vollbild-Video abgespielt – so füllt sie den ganzen Fernseher. Nach jeder Folie hält sie an, mit ▶ geht es weiter.</p>`);
   sh.querySelector("#pipad").onclick = () => { sh.remove(); presStart(); };
+  sh.querySelector("#pkey").onclick = () => { sh.remove(); exportPptx(); };
   sh.querySelector("#ptv").onclick = () => { sh.remove(); tvPresent(); };
 };
+async function exportPptx() {
+  if (!window.buildPptx) return toast("Export konnte nicht geladen werden – Seite neu laden.");
+  const items = [];
+  try {
+    for (let i = 0; i < doc.slides.length; i++) {
+      const s = doc.slides[i];
+      const png = new Uint8Array(await (await slideBlob(s)).arrayBuffer());
+      const moving = s.els.some((e) => e.type === "video" || (e.anim && e.anim !== "keine"));
+      const it = { png, durMs: slideDur(s) * 1000 };
+      if (moving) {
+        cur = i; draw();
+        const r = await recordSlides([s], { tv: true, hold: 0.2 }); if (!r) return;
+        const ext = r.file.type.includes("mp4") ? "mp4" : "webm";
+        it.video = { data: new Uint8Array(await r.file.arrayBuffer()), ext };
+      }
+      items.push(it);
+    }
+  } catch (x) { toast("Export fehlgeschlagen: " + (x && x.message || x), 4000); return; }
+  const title = (doc.slides[0].els.find((e) => e.type === "text" && e.font === "display") || {}).text || "Präsentation";
+  const blob = buildPptx(items, title);
+  const file = new File([blob], "Praesentation.pptx", { type: blob.type });
+  window._lastPptx = file; all();
+  const s2 = sheet(`<div class="hd"><h3>Für Keynote fertig</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big"><button class="btn lime" id="kshare">Datei teilen / in Keynote öffnen</button></div>
+    <p class="hint">Am iPad: Teilen → „Keynote“ (oder „In Dateien sichern“ und dort öffnen). Jede Folie ist gestochen scharf drin, Folien mit Animationen oder Videos spielen als Video automatisch ab. ${(file.size / 1048576).toFixed(1)} MB · ${items.length} Folien.</p>
+    <p class="hint">In Keynote präsentieren füllt beim Verbinden den ganzen Fernseher – Keynote nutzt den Fernseher als eigenen Bildschirm.</p>`);
+  s2.querySelector("#kshare").onclick = () => share([file]);
+}
 const hashStr = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + t.length; };
 async function tvPresent() {
   const key = hashStr(JSON.stringify(doc.slides));
