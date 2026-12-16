@@ -1,14 +1,100 @@
 [
-{"file":"a01.mp4","poster":"a01.jpg","title":"Aldehyde: R–CHO","group":"molekuele","dur":3.0},
-{"file":"a02.mp4","poster":"a02.jpg","title":"Methanal 3D","group":"molekuele","dur":7.0},
-{"file":"a03.mp4","poster":"a03.jpg","title":"Ethanal 3D","group":"molekuele","dur":7.0},
-{"file":"a04.mp4","poster":"a04.jpg","title":"Propanal 3D","group":"molekuele","dur":7.0},
-{"file":"a05.mp4","poster":"a05.jpg","title":"Ketone: R–CO–R'","group":"molekuele","dur":3.0},
-{"file":"a06.mp4","poster":"a06.jpg","title":"Propanon 3D","group":"molekuele","dur":7.0},
-{"file":"a07.mp4","poster":"a07.jpg","title":"Butanon 3D","group":"molekuele","dur":7.0},
-{"file":"a08.mp4","poster":"a08.jpg","title":"Aldehyd vs. Keton","group":"molekuele","dur":9.0},
-{"file":"a09.mp4","poster":"a09.jpg","title":"Ethanol → Ethanal","group":"reaktionen","dur":13.0},
-{"file":"a10.mp4","poster":"a10.jpg","title":"Propan-2-ol → Propanon","group":"reaktionen","dur":12.5},
-{"file":"a11.mp4","poster":"a11.jpg","title":"Ethanal → Ethansäure","group":"reaktionen","dur":11.5},
-{"file":"a12.mp4","poster":"a12.jpg","title":"Keton: keine Oxidation","group":"reaktionen","dur":10.5},
-{"file":"a13.mp4","poster":"a13.jpg","title":"Übersicht Oxidation","group":"reaktionen","dur":10.0}]
+{
+"file": "t01.mp4",
+"poster": "t01.jpg",
+"title": "Titel: Aldehyde & Ketone (Buchstaben-Molekül)",
+"group": "titel",
+"dur": 14.0
+},
+{
+"file": "a01.mp4",
+"poster": "a01.jpg",
+"title": "Aldehyde: R–CHO",
+"group": "molekuele",
+"dur": 3.0
+},
+{
+"file": "a02.mp4",
+"poster": "a02.jpg",
+"title": "Methanal 3D",
+"group": "molekuele",
+"dur": 7.0
+},
+{
+"file": "a03.mp4",
+"poster": "a03.jpg",
+"title": "Ethanal 3D",
+"group": "molekuele",
+"dur": 7.0
+},
+{
+"file": "a04.mp4",
+"poster": "a04.jpg",
+"title": "Propanal 3D",
+"group": "molekuele",
+"dur": 7.0
+},
+{
+"file": "a05.mp4",
+"poster": "a05.jpg",
+"title": "Ketone: R–CO–R'",
+"group": "molekuele",
+"dur": 3.0
+},
+{
+"file": "a06.mp4",
+"poster": "a06.jpg",
+"title": "Propanon 3D",
+"group": "molekuele",
+"dur": 7.0
+},
+{
+"file": "a07.mp4",
+"poster": "a07.jpg",
+"title": "Butanon 3D",
+"group": "molekuele",
+"dur": 7.0
+},
+{
+"file": "a08.mp4",
+"poster": "a08.jpg",
+"title": "Aldehyd vs. Keton",
+"group": "molekuele",
+"dur": 9.0
+},
+{
+"file": "a09.mp4",
+"poster": "a09.jpg",
+"title": "Ethanol → Ethanal",
+"group": "reaktionen",
+"dur": 13.0
+},
+{
+"file": "a10.mp4",
+"poster": "a10.jpg",
+"title": "Propan-2-ol → Propanon",
+"group": "reaktionen",
+"dur": 12.5
+},
+{
+"file": "a11.mp4",
+"poster": "a11.jpg",
+"title": "Ethanal → Ethansäure",
+"group": "reaktionen",
+"dur": 11.5
+},
+{
+"file": "a12.mp4",
+"poster": "a12.jpg",
+"title": "Keton: keine Oxidation",
+"group": "reaktionen",
+"dur": 10.5
+},
+{
+"file": "a13.mp4",
+"poster": "a13.jpg",
+"title": "Übersicht Oxidation",
+"group": "reaktionen",
+"dur": 10.0
+}
+]

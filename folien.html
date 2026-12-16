@@ -520,7 +520,7 @@ let LIB = null;
 async function openLib() {
   const sh = sheet(`<div class="hd"><h3>Animationen</h3><button class="btn ghost" data-x>Schließen</button></div><p class="hint" style="margin:0 0 .4rem">Antippen fügt das Video auf der Folie ein. Neue Animationen baut Claude dir auf Wunsch und legt sie hier ab.</p><div id="libin">Lädt …</div>`);
   try { LIB = LIB || await (await fetch("folien/anim.json?v=" + Date.now())).json(); } catch (x) { sh.querySelector("#libin").textContent = "Die Bibliothek konnte nicht geladen werden."; return; }
-  const G = { molekuele: "Moleküle in 3D", reaktionen: "Reaktionen in 3D" }, groups = [...new Set(LIB.map((a) => a.group))];
+  const G = { titel: "Titelfolien", molekuele: "Moleküle in 3D", reaktionen: "Reaktionen in 3D" }, groups = [...new Set(LIB.map((a) => a.group))];
   sh.querySelector("#libin").innerHTML = groups.map((g) => `<h4>${G[g] || g}</h4><div class="lib">${LIB.map((a, i) => a.group === g ? `<button data-i="${i}"><img src="folien/${a.poster}" alt=""><b>${esc(a.title)}</b><span>${a.dur.toFixed(0)} s</span></button>` : "").join("")}</div>`).join("");
   sh.querySelectorAll(".lib button").forEach((b) => (b.onclick = () => { const a = LIB[+b.dataset.i]; sh.remove(); insert({ type: "video", src: "folien/" + a.file, w: 1024, h: 576, r: 32, edge: true, fit: "fuellen", loop: true, vdur: a.dur, title: a.title }); }));
 }
