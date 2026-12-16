@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Folien-Baukasten · Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1797355856">
+<link rel="stylesheet" href="style.css?v=1797409415">
 <style>
   html,body{height:100%;overflow:hidden}
   body{background-color:var(--bg)}
@@ -54,6 +54,28 @@
   .row2 .btn{padding:.6rem .4rem;font-size:.66rem;border-radius:.65rem}
   .hint{font:500 .78rem/1.4 var(--mono);color:var(--muted);margin:.6rem 0 0}
   .toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 .8rem/1.3 var(--mono);padding:.8rem 1.1rem;border-radius:.9rem;z-index:50;max-width:90vw;text-align:center}
+  .sheet{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:40;display:grid;place-items:center;padding:1rem}
+  .sheet .box{background:#fff;border-radius:1.4rem;box-shadow:inset 0 0 0 2px var(--ink),0 6px 0 var(--ink);width:min(54rem,100%);max-height:88dvh;overflow-y:auto;padding:1.3rem}
+  .sheet .hd{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+  .sheet .hd h3{font:400 1.2rem/1 var(--display);text-transform:uppercase;margin:0 auto 0 0}
+  .sheet .hd .btn{padding:.6rem .9rem;font-size:.7rem;border-radius:.7rem}
+  .sheet h4{font:700 .7rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:1rem 0 .6rem}
+  .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.8rem}
+  .lib button{border:0;padding:0;background:#fff;border-radius:.9rem;overflow:hidden;text-align:left;box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink);margin-bottom:4px}
+  .lib button:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px var(--ink),0 1px 0 var(--ink)}
+  .lib img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:2px solid var(--ink)}
+  .lib b{display:block;font:700 .85rem/1.25 var(--sans);padding:.55rem .7rem .15rem}
+  .lib span{display:block;font:500 .66rem/1 var(--mono);color:var(--muted);padding:0 .7rem .6rem}
+  .sheet .big{display:grid;gap:.7rem}
+  .sheet .big .btn{padding:1.1rem;font-size:.85rem;text-align:left}
+  .rec{position:fixed;inset:0;background:rgba(17,24,39,.6);z-index:60;display:grid;place-items:center}
+  .rec .box{background:#fff;border-radius:1.4rem;box-shadow:inset 0 0 0 2px var(--ink),0 6px 0 var(--ink);padding:1.4rem 1.6rem;width:min(26rem,90vw);text-align:center}
+  .rec b{font:400 1.1rem/1.2 var(--display);text-transform:uppercase;display:block;margin-bottom:.8rem}
+  .rec .bar{height:.9rem;border-radius:1rem;background:var(--c1);overflow:hidden;box-shadow:inset 0 0 0 2px var(--ink)}
+  .rec .bar i{display:block;height:100%;background:var(--brand);width:0}
+  .rec p{font:600 .8rem/1.4 var(--mono);color:var(--muted);margin:.7rem 0 0}
+  #vbox{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden}
+  #vbox video{width:2px;height:2px}
   @media (max-width:900px){
     .work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,40%)}
     .rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:.2rem}
@@ -69,7 +91,9 @@
     <div class="title">Folien-Baukasten</div>
     <button class="btn ghost ico" id="undo" title="Rückgängig">↶</button>
     <button class="btn ghost ico" id="redo" title="Wiederholen">↷</button>
+    <button class="btn ghost ico" id="play" title="Animation abspielen">▶</button>
     <button class="btn lime" id="saveOne">Folie als Bild</button>
+    <button class="btn lime" id="saveVid">Als Video</button>
     <button class="btn" id="saveAll">Alle als Bilder</button>
   </div>
   <div class="ins" id="ins"></div>
@@ -80,7 +104,9 @@
   </div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="teacher.js?v=1797355856"></script>
+<input type="file" id="vfile" accept="video/*" hidden>
+<div id="vbox"></div>
+<script src="teacher.js?v=1797409415"></script>
 <script>
 // ===================== Design-Sprache der Chemie-Quiz-Website =====================
 const W = 1920, H = 1080;
@@ -138,6 +164,58 @@ function mertzSrc(mood) {
   s = s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/(<svg[^>]*>)/, `$1<style>${base}${MOODCSS[mood] || ""}</style>`);
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
 }
+
+// ===================== Videos (Bibliothek + eigene, eigene liegen in IndexedDB) =====================
+const idb = new Promise((res, rej) => { const r = indexedDB.open("chemiequiz-folien", 1); r.onupgradeneeded = () => r.result.createObjectStore("media"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbPut = (k, v) => idb.then((db) => new Promise((res, rej) => { const tx = db.transaction("media", "readwrite"); tx.objectStore("media").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }));
+const idbGet = (k) => idb.then((db) => new Promise((res) => { const q = db.transaction("media").objectStore("media").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); })).catch(() => null);
+const VID = new Map();
+function vid(el) {
+  let v = VID.get(el.src); if (v) return v;
+  v = document.createElement("video"); v.muted = true; v.playsInline = true; v.loop = true; v.preload = "auto";
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+  document.getElementById("vbox").appendChild(v); VID.set(el.src, v);
+  v.addEventListener("loadeddata", () => { draw(); thumbsLater(); });
+  const go = (u) => { v.src = u; v.play().catch(() => {}); };
+  if (el.src.startsWith("idb:")) idbGet(el.src.slice(4)).then((b) => b && go(URL.createObjectURL(b))); else go(el.src);
+  return v;
+}
+// ===================== Animationen =====================
+const ANIMS = { keine: "Keine", ein: "Einblenden", unten: "Von unten", links: "Von links", rechts: "Von rechts", pop: "Aufploppen", zoom: "Reinzoomen", wippen: "Wippen" };
+const IDLE = { alpha: 1, dx: 0, dy: 0, sc: 1 };
+function animState(el, t) {
+  const A = el.anim; if (t == null || !A || A === "keine") return IDLE;
+  const st = el.delay || 0;
+  if (A === "wippen") return t < st ? IDLE : { alpha: 1, dx: 0, dy: -Math.abs(Math.sin((t - st) * Math.PI * 1.6)) * 22, sc: 1 };
+  const p = Math.max(0, Math.min(1, (t - st) / 0.7)); if (p <= 0) return { alpha: 0 };
+  const e = 1 - Math.pow(1 - p, 3), f = Math.min(1, p * 2.5);
+  if (A === "ein") return { alpha: e, dx: 0, dy: 0, sc: 1 };
+  if (A === "unten") return { alpha: f, dx: 0, dy: (1 - e) * 180, sc: 1 };
+  if (A === "links") return { alpha: f, dx: -(1 - e) * 420, dy: 0, sc: 1 };
+  if (A === "rechts") return { alpha: f, dx: (1 - e) * 420, dy: 0, sc: 1 };
+  if (A === "pop") { const c1 = 1.9, c3 = c1 + 1, b = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); return { alpha: Math.min(1, p * 4), dx: 0, dy: 0, sc: Math.max(0.01, b) }; }
+  if (A === "zoom") return { alpha: e, dx: 0, dy: 0, sc: 0.6 + 0.4 * e };
+  return IDLE;
+}
+function slideDur(s) {
+  let d = s.dur || 6;
+  s.els.forEach((el) => {
+    if (el.anim && el.anim !== "keine" && el.anim !== "wippen") d = Math.max(d, (el.delay || 0) + 1.7);
+    if (el.type === "video") d = Math.max(d, (el.delay || 0) + (el.vdur || 0));
+  });
+  return Math.min(120, d);
+}
+// Videos einer Folie für Vorschau/Aufnahme auf Anfang setzen und zum richtigen Zeitpunkt starten
+async function prepVideos(s) {
+  await Promise.all(s.els.filter((e) => e.type === "video").map((el) => new Promise((res) => {
+    const v = vid(el); v.pause(); v.loop = el.loop !== false; el._started = false;
+    const done = () => { v.removeEventListener("seeked", done); res(); };
+    if (v.readyState < 1) { v.addEventListener("loadeddata", () => { v.currentTime = 0; setTimeout(res, 300); }, { once: true }); setTimeout(res, 4000); return; }
+    v.addEventListener("seeked", done); v.currentTime = 0; setTimeout(done, 1500);
+  })));
+}
+function startVideos(s, t) { s.els.forEach((el) => { if (el.type === "video" && !el._started && t >= (el.delay || 0)) { el._started = true; vid(el).play().catch(() => {}); } }); }
+function freeVideos(s) { s.els.forEach((el) => { if (el.type === "video") { const v = vid(el); v.loop = true; delete el._started; v.play().catch(() => {}); } }); }
 
 // ===================== Zeichnen (Editor = Bild, 1:1) =====================
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else { const k = Math.min(Array.isArray(r) ? r[0] : r, w / 2, h / 2); ctx.moveTo(x + k, y); ctx.arcTo(x + w, y, x + w, y + h, k); ctx.arcTo(x + w, y + h, x, y + h, k); ctx.arcTo(x, y + h, x, y, k); ctx.arcTo(x, y, x + w, y, k); ctx.closePath(); } }
@@ -262,6 +340,21 @@ function drawEl(ctx, el) {
       } else { ctx.fillStyle = C.c1; rr(ctx, x, y, w, h, r); ctx.fill(); }
       break;
     }
+    case "video": {
+      const v = vid(el), r = el.r || 0, ok = v.readyState >= 2 && v.videoWidth;
+      if (el.edge) block(ctx, x, y, w, h, r, "#fff", true);
+      const ins = el.edge ? 4 : 0;
+      ctx.save(); rr(ctx, x + ins, y + ins, w - 2 * ins, h - 2 * ins, Math.max(0, r - ins)); ctx.clip();
+      if (ok) {
+        const ir = v.videoWidth / v.videoHeight, br = w / h; let dw, dh;
+        if ((el.fit === "ganz") ? ir > br : ir < br) { dw = w; dh = w / ir; } else { dh = h; dw = h * ir; }
+        if (el.fit === "ganz") { ctx.fillStyle = C.ink; ctx.fillRect(x, y, w, h); }
+        ctx.drawImage(v, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      } else { ctx.fillStyle = C.c1; ctx.fillRect(x, y, w, h); ctx.fillStyle = C.c7; ctx.beginPath(); const c = Math.min(w, h) * 0.12; ctx.moveTo(x + w / 2 - c * 0.7, y + h / 2 - c); ctx.lineTo(x + w / 2 + c, y + h / 2); ctx.lineTo(x + w / 2 - c * 0.7, y + h / 2 + c); ctx.fill(); }
+      ctx.restore();
+      if (el.edge) { ctx.lineWidth = 4; ctx.strokeStyle = C.ink; rr(ctx, x + 2, y + 2, w - 4, h - 4, Math.max(0, r - 2)); ctx.stroke(); }
+      break;
+    }
     case "mertz": {
       const i = img(mertzSrc(el.mood));
       if (i.complete && i.naturalWidth) {
@@ -280,9 +373,15 @@ function drawBg(ctx, bg) {
   ctx.fillRect(0, 0, W, H);
   if (bg === "punkte") { ctx.fillStyle = "rgba(17,24,39,.09)"; for (let yy = 18; yy < H; yy += 37) for (let xx = 18; xx < W; xx += 37) { ctx.beginPath(); ctx.arc(xx, yy, 1.8, 0, 7); ctx.fill(); } }
 }
-function renderSlide(ctx, s, scale) {
+function renderSlide(ctx, s, scale, t) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  drawBg(ctx, s.bg); s.els.forEach((el) => drawEl(ctx, el));
+  drawBg(ctx, s.bg);
+  s.els.forEach((el) => {
+    const a = animState(el, t); if (!(a.alpha > 0)) return;
+    ctx.save(); ctx.globalAlpha = Math.min(1, a.alpha);
+    if (a.dx || a.dy || a.sc !== 1) { const cx = el.x + el.w / 2, cy = el.y + (el.h || el.w) / 2; ctx.translate(cx + a.dx, cy + a.dy); ctx.scale(a.sc, a.sc); ctx.translate(-cx, -cy); }
+    drawEl(ctx, el); ctx.restore();
+  });
 }
 
 // ===================== Bühne, Auswahl, Ziehen =====================
@@ -294,9 +393,24 @@ function fit() {
   const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
   draw();
 }
-function draw() {
-  const ctx = cv.getContext("2d"); renderSlide(ctx, slide(), cv.width / W); overlay();
+let playT0 = null, recording = false, previewing = false;
+const playT = () => (playT0 == null ? null : (performance.now() - playT0) / 1000);
+function paint() { renderSlide(cv.getContext("2d"), slide(), cv.width / W, playT()); }
+function draw() { paint(); overlay(); }
+function tick() {
+  if (!recording && !previewing) {
+    const s = slide();
+    if (playT0 != null) { const t = playT(); startVideos(s, t); paint(); if (t > slideDur(s) + 0.4) stopPlay(); }
+    else if (!drag && s.els.some((e) => e.type === "video")) paint();
+  }
+  requestAnimationFrame(tick);
 }
+async function startPlay() {
+  if (playT0 != null) return stopPlay();
+  sel = null; panel(); overlay(); await prepVideos(slide()); playT0 = performance.now();
+  document.getElementById("play").textContent = "■";
+}
+function stopPlay() { playT0 = null; freeVideos(slide()); document.getElementById("play").textContent = "▶"; draw(); }
 function overlay(guides) {
   const el = selEl(); ov.innerHTML = "";
   if (!el) return;
@@ -316,6 +430,7 @@ function toSlide(e) { const r = stage.getBoundingClientRect(); return [(e.client
 function hit(px, py) { const els = slide().els; for (let i = els.length - 1; i >= 0; i--) { const e = els[i], h = e.h || e.w; if (px >= e.x - 6 && px <= e.x + e.w + 6 && py >= e.y - 6 && py <= e.y + h + 6) return e; } return null; }
 let drag = null, lastTap = { id: null, t: 0 };
 stage.addEventListener("pointerdown", (e) => {
+  if (playT0 != null) stopPlay();
   const [px, py] = toSlide(e), hd = e.target.closest(".h");
   const el = hd ? selEl() : hit(px, py);
   if (!el) { sel = null; draw(); panel(); return; }
@@ -344,7 +459,7 @@ stage.addEventListener("pointermove", (e) => {
     if (d.includes("w")) { w = Math.max(min, o.w - dx); x = o.x + o.w - w; }
     if (d.includes("n")) { h = Math.max(min, o.h - dy); y = o.y + o.h - h; }
     if (el.type === "num" || el.type === "dot") { w = h = Math.max(min, o.w + Math.max(dx, dy)); }
-    if ((el.type === "image" || el.type === "mertz") && el.keep !== false && d.length === 2) { const ar = o.w / o.h; if (Math.abs(dx) > Math.abs(dy)) h = w / ar; else w = h * ar; if (d.includes("w")) x = o.x + o.w - w; if (d.includes("n")) y = o.y + o.h - h; }
+    if ((el.type === "image" || el.type === "mertz" || el.type === "video") && el.keep !== false && d.length === 2) { const ar = o.w / o.h; if (Math.abs(dx) > Math.abs(dy)) h = w / ar; else w = h * ar; if (d.includes("w")) x = o.x + o.w - w; if (d.includes("n")) y = o.y + o.h - h; }
     Object.assign(el, { x: Math.round(x), y: Math.round(y), w: Math.round(w) }); if (el.type !== "text" && el.type !== "bubble") el.h = Math.round(h);
   }
   const ctx = cv.getContext("2d"); renderSlide(ctx, slide(), cv.width / W); overlay(guides);
@@ -367,6 +482,8 @@ const INSERT = [
   ["Pfeil", '<b style="font:700 1.1rem var(--sans);color:#2f5d9e">→</b>', () => ({ type: "arrow", w: 320, h: 80, dir: "rechts", color: "blau", thick: 12, dash: false })],
   ["Sprechblase", '<span style="width:1.8rem;height:1.2rem;border-radius:.4rem .4rem .1rem .4rem;background:#fff;box-shadow:inset 0 0 0 2px #111827,0 3px 0 #111827"></span>', () => ({ type: "bubble", w: 640, text: "Tipp: Die C=O-Gruppe sitzt am Kettenende!", size: 40, tail: "rechts" })],
   ["Bild", '<b style="font:700 1rem var(--sans)">🖼</b>', () => { document.getElementById("file").click(); return null; }],
+  ["Animationen", '<b style="font:700 1rem var(--sans);color:#2f5d9e">✦</b>', () => { openLib(); return null; }],
+  ["Video", '<b style="font:700 .9rem var(--sans)">▶</b>', () => { document.getElementById("vfile").click(); return null; }],
   ["Herr Mertz", '<span style="width:1.3rem;height:1.6rem;display:block" id="mzico"></span>', () => ({ type: "mertz", w: 380, h: 543, mood: "normal", flip: false })]
 ];
 function insert(spec) {
@@ -389,6 +506,29 @@ document.getElementById("file").onchange = async (e) => {
     i.src = src;
   } catch (x) { toast("Das Bild konnte nicht geladen werden."); }
 };
+document.getElementById("vfile").onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const key = uid() + uid(); await idbPut(key, f);
+    const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.src = URL.createObjectURL(f);
+    v.onloadedmetadata = () => { const ar = (v.videoWidth / v.videoHeight) || 16 / 9, w = ar >= 1 ? 960 : 540 * ar; insert({ type: "video", src: "idb:" + key, w: Math.round(w), h: Math.round(w / ar), r: 32, edge: true, fit: "fuellen", loop: true, vdur: Math.round(v.duration * 10) / 10 || 0 }); URL.revokeObjectURL(v.src); };
+    v.onerror = () => toast("Dieses Video kann der Browser nicht abspielen.");
+  } catch (x) { toast("Das Video konnte nicht gespeichert werden."); }
+};
+let LIB = null;
+async function openLib() {
+  const sh = sheet(`<div class="hd"><h3>Animationen</h3><button class="btn ghost" data-x>Schließen</button></div><p class="hint" style="margin:0 0 .4rem">Antippen fügt das Video auf der Folie ein. Neue Animationen baut Claude dir auf Wunsch und legt sie hier ab.</p><div id="libin">Lädt …</div>`);
+  try { LIB = LIB || await (await fetch("folien/anim.json?v=" + Date.now())).json(); } catch (x) { sh.querySelector("#libin").textContent = "Die Bibliothek konnte nicht geladen werden."; return; }
+  const G = { molekuele: "Moleküle in 3D", reaktionen: "Reaktionen in 3D" }, groups = [...new Set(LIB.map((a) => a.group))];
+  sh.querySelector("#libin").innerHTML = groups.map((g) => `<h4>${G[g] || g}</h4><div class="lib">${LIB.map((a, i) => a.group === g ? `<button data-i="${i}"><img src="folien/${a.poster}" alt=""><b>${esc(a.title)}</b><span>${a.dur.toFixed(0)} s</span></button>` : "").join("")}</div>`).join("");
+  sh.querySelectorAll(".lib button").forEach((b) => (b.onclick = () => { const a = LIB[+b.dataset.i]; sh.remove(); insert({ type: "video", src: "folien/" + a.file, w: 1024, h: 576, r: 32, edge: true, fit: "fuellen", loop: true, vdur: a.dur, title: a.title }); }));
+}
+function sheet(html) {
+  const d = document.createElement("div"); d.className = "sheet"; d.innerHTML = `<div class="box">${html}</div>`;
+  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-x]")) d.remove(); };
+  document.body.appendChild(d); return d;
+}
 function shrink(file) {
   return new Promise((res, rej) => {
     const u = URL.createObjectURL(file), i = new Image();
@@ -413,15 +553,17 @@ function panel() {
     const s = slide();
     P.innerHTML = `<h3>Folie ${cur + 1}</h3><label class="lbl2">Hintergrund</label>
       ${segH("bg", [["punkte", "Punkte"], ["hell", "Hell"], ["weiss", "Weiß"], ["akzent", "Hellblau"], ["blau", "Blau"], ["dunkel", "Dunkel"]], s.bg)}
+      <label class="lbl2">Länge als Video: ${s.dur || 6} s</label>${rngH("dur", 2, 60, s.dur || 6)}
       <p class="hint">Oben fügst du Elemente ein. Antippen wählt aus, Ziehen verschiebt, die Punkte am Rand ändern die Größe. Zweimal tippen springt zum Text.</p>
       <p class="hint">Alles wird auf diesem Gerät gespeichert. „Folie als Bild“ speichert ein Foto (am iPad: Teilen → Bild sichern).</p>
       <div class="row2"><button class="btn ghost" id="clearAll">Alles neu</button><button class="btn ghost" id="tplBtn">Beispiel-Folie</button></div>`;
     bindSeg(s, true);
+    P.querySelectorAll(".rng").forEach((r) => { let first = true; r.oninput = () => { if (first) { commit(); first = false; } s[r.dataset.k] = +r.value; r.previousElementSibling.textContent = "Länge als Video: " + r.value + " s"; save(); }; });
     document.getElementById("clearAll").onclick = () => { if (confirm("Alle Folien löschen und neu anfangen?")) { commit(); doc = { slides: [newSlide(false)] }; cur = 0; sel = null; all(); } };
     document.getElementById("tplBtn").onclick = () => { commit(); doc.slides.splice(cur + 1, 0, newSlide(true)); cur++; sel = null; all(); };
     return;
   }
-  const N = { text: "Text", card: "Karte", answer: "Antwort", button: "Knopf", num: "Nummer", pts: "Punkte", pill: "Etikett", dot: "Punkt", arrow: "Pfeil", bubble: "Sprechblase", image: "Bild", mertz: "Herr Mertz" };
+  const N = { text: "Text", card: "Karte", answer: "Antwort", button: "Knopf", num: "Nummer", pts: "Punkte", pill: "Etikett", dot: "Punkt", arrow: "Pfeil", bubble: "Sprechblase", image: "Bild", mertz: "Herr Mertz", video: "Video" };
   let h = `<h3>${N[el.type]}</h3>`;
   if ("text" in el) h += `<label class="lbl2">Text</label><textarea data-k="text">${esc(el.text)}</textarea>`;
   if (el.type === "text") {
@@ -466,10 +608,19 @@ function panel() {
     h += `<label class="lbl2">Anpassen</label>${segH("fit", [["fuellen", "Füllen"], ["ganz", "Ganz zeigen"]], el.fit)}`;
     h += `<label class="lbl2">Seitenverhältnis</label>${segH("keep", [[true, "Fest"], [false, "Frei"]], el.keep !== false)}`;
   }
+  if (el.type === "video") {
+    if (el.title) h += `<p class="hint" style="margin-top:0">${esc(el.title)} · ${el.vdur || "?"} s</p>`;
+    h += `<label class="lbl2">Rahmen mit 3D-Kante</label>${segH("edge", [[true, "An"], [false, "Aus"]], !!el.edge)}`;
+    h += `<label class="lbl2">Ecken: ${el.r}</label>${rngH("r", 0, 200, el.r, 2)}`;
+    h += `<label class="lbl2">Anpassen</label>${segH("fit", [["fuellen", "Füllen"], ["ganz", "Ganz zeigen"]], el.fit)}`;
+    h += `<label class="lbl2">Am Ende</label>${segH("loop", [[true, "Wiederholen"], [false, "Stehen bleiben"]], el.loop !== false)}`;
+  }
   if (el.type === "mertz") {
     h += `<label class="lbl2">Stimmung</label>${segH("mood", Object.entries(MOODS), el.mood)}`;
     h += `<label class="lbl2">Blickrichtung</label>${segH("flip", [[false, "Normal"], [true, "Gespiegelt"]], !!el.flip)}`;
   }
+  h += `<label class="lbl2">Animation im Video</label>${segH("anim", Object.entries(ANIMS), el.anim || "keine")}`;
+  if (el.anim && el.anim !== "keine" || el.type === "video") h += `<label class="lbl2">Startet nach: ${el.delay || 0} s</label>${rngH("delay", 0, 20, el.delay || 0, 0.5)}`;
   h += `<div class="row2"><button class="btn ghost" data-a="front">Nach vorn</button><button class="btn ghost" data-a="back">Nach hinten</button>
     <button class="btn ghost" data-a="center">Zentrieren</button><button class="btn ghost" data-a="dup">Duplizieren</button>
     <button class="btn" data-a="del" style="grid-column:1/-1;background:#c0392b">Löschen</button></div>`;
@@ -485,7 +636,17 @@ function bindSeg(target, isSlide) {
     commit();
     let v = b.dataset.v; if (v === "true") v = true; else if (v === "false") v = false; else if (/^\d+$/.test(v) && g.dataset.k === "weight") v = +v;
     target[g.dataset.k] = v; draw(); panel(); save(); thumbs();
+    if (g.dataset.k === "anim" && v !== "keine") previewEl(target);
   })));
+}
+let pvRun = 0;
+function previewEl(el) {
+  const id = ++pvRun, t0 = performance.now(), d0 = el.delay; el.delay = 0;
+  const step = () => { if (id !== pvRun || playT0 != null) { el.delay = d0; previewing = false; return; } const t = (performance.now() - t0) / 1000;
+    const k = cv.width / W, ctx = cv.getContext("2d"); previewing = true;
+    ctx.setTransform(k, 0, 0, k, 0, 0); drawBg(ctx, slide().bg); slide().els.forEach((e) => { const a = e === el ? animState(e, t) : IDLE; if (!(a.alpha > 0)) return; ctx.save(); ctx.globalAlpha = Math.min(1, a.alpha); const cx = e.x + e.w / 2, cy = e.y + (e.h || e.w) / 2; ctx.translate(cx + a.dx, cy + a.dy); ctx.scale(a.sc, a.sc); ctx.translate(-cx, -cy); drawEl(ctx, e); ctx.restore(); });
+    if (t < (el.anim === "wippen" ? 2 : 1)) requestAnimationFrame(step); else { el.delay = d0; previewing = false; draw(); } };
+  requestAnimationFrame(step);
 }
 function act(a) {
   const s = slide(), i = s.els.findIndex((e) => e.id === sel); if (i < 0) return;
@@ -524,6 +685,50 @@ async function share(files) {
 document.getElementById("saveOne").onclick = async () => { sel = null; draw(); const b = await slideBlob(slide()); share([new File([b], `folie-${cur + 1}.png`, { type: "image/png" })]); };
 document.getElementById("saveAll").onclick = async () => { const fs = []; for (let i = 0; i < doc.slides.length; i++) fs.push(new File([await slideBlob(doc.slides[i])], `folie-${i + 1}.png`, { type: "image/png" })); share(fs); };
 
+// ===================== Als Video speichern =====================
+function recBox() { const d = document.createElement("div"); d.className = "rec"; d.innerHTML = '<div class="box"><b>Video wird aufgenommen</b><div class="bar"><i></i></div><p>Bitte warten …</p></div>'; document.body.appendChild(d); return d; }
+async function recordSlides(list) {
+  const mime = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  if (!mime || !c.captureStream) { toast("Dieser Browser kann hier kein Video aufnehmen. Am iPad: Safari aktualisieren.", 4000); return; }
+  if (playT0 != null) stopPlay();
+  recording = true; sel = null; draw(); panel();
+  const box = recBox(), bar = box.querySelector("i"), info = box.querySelector("p"), ctx = c.getContext("2d");
+  const total = list.reduce((a, s) => a + slideDur(s), 0); let done = 0;
+  try {
+    renderSlide(ctx, list[0], 1, 0);
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8000000 }), chunks = [];
+    rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i], dur = slideDur(s);
+      await prepVideos(s); renderSlide(ctx, s, 1, 0);
+      if (i === 0) rec.start(500); else if (rec.state === "paused") rec.resume();
+      const t0 = performance.now();
+      await new Promise((res) => { const step = () => { const t = (performance.now() - t0) / 1000; startVideos(s, t); renderSlide(ctx, s, 1, Math.min(t, dur));
+        bar.style.width = Math.min(100, ((done + Math.min(t, dur)) / total) * 100) + "%"; info.textContent = (list.length > 1 ? `Folie ${i + 1} von ${list.length} · ` : "") + `${Math.min(Math.ceil(done + t), Math.ceil(total))} / ${Math.ceil(total)} s`;
+        if (t < dur) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
+      done += dur; freeVideos(s);
+      if (i < list.length - 1 && rec.state === "recording") rec.pause();
+    }
+    const stopped = new Promise((r) => (rec.onstop = r)); rec.stop(); await stopped;
+    const type = mime.split(";")[0], ext = type.includes("mp4") ? "mp4" : "webm";
+    const file = new File([new Blob(chunks, { type })], list.length > 1 ? `praesentation.${ext}` : `folie-${cur + 1}.${ext}`, { type });
+    box.remove(); recording = false; window._lastVideo = file;
+    const s2 = sheet(`<div class="hd"><h3>Video fertig</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big"><button class="btn lime" id="vshare">Video speichern</button></div><p class="hint">Am iPad: Teilen → „Video sichern“. ${(file.size / 1048576).toFixed(1)} MB · ${Math.round(total)} s</p>`);
+    s2.querySelector("#vshare").onclick = () => { s2.remove(); share([file]); };
+  } catch (x) { box.remove(); recording = false; toast("Aufnahme fehlgeschlagen: " + (x && x.message || x), 4000); }
+  draw();
+}
+document.getElementById("saveVid").onclick = () => {
+  const sh = sheet(`<div class="hd"><h3>Als Video speichern</h3><button class="btn ghost" data-x>Schließen</button></div><div class="big">
+    <button class="btn lime" id="v1">Diese Folie · ${Math.round(slideDur(slide()))} s</button>
+    <button class="btn" id="vall">Alle ${doc.slides.length} Folien als ein Video · ${Math.round(doc.slides.reduce((a, s) => a + slideDur(s), 0))} s</button></div>
+    <p class="hint">Die Aufnahme läuft in Echtzeit. Lass den Bildschirm so lange an. Die Länge einer Folie stellst du ein, wenn nichts ausgewählt ist.</p>`);
+  sh.querySelector("#v1").onclick = () => { sh.remove(); recordSlides([slide()]); };
+  sh.querySelector("#vall").onclick = () => { sh.remove(); recordSlides(doc.slides); };
+};
+document.getElementById("play").onclick = startPlay;
+
 // ===================== Sonstiges =====================
 document.getElementById("undo").onclick = undo; document.getElementById("redo").onclick = redo;
 addEventListener("keydown", (e) => {
@@ -540,7 +745,7 @@ function toast(t, ms) { let d = document.querySelector(".toast"); if (!d) { d = 
 function all(quiet) { if (!quiet) { panel(); thumbs(); save(); } draw(); }
 new ResizeObserver(fit).observe(wrapEl);
 Promise.all(['400 40px "Archivo Black"', '600 40px "Inter Tight"', '800 40px "Inter Tight"', '500 40px "Inter Tight"', '700 40px "IBM Plex Mono"', '500 40px "IBM Plex Mono"'].map((f) => document.fonts.load(f).catch(() => {}))).then(() => { fit(); thumbs(); });
-panel(); thumbs(); fit();
+panel(); thumbs(); fit(); requestAnimationFrame(tick);
 </script>
 </body>
 </html>
