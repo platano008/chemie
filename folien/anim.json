@@ -9,28 +9,35 @@
 {
 "file": "t02.mp4",
 "poster": "t02.jpg",
-"title": "Folie 2: Aldehyde im Alltag – Zimtstern",
+"title": "Folie 2: Aldehyde – Zimtstern",
 "group": "titel",
 "dur": 10.0
 },
 {
 "file": "t03.mp4",
 "poster": "t03.jpg",
-"title": "Folie 3: Aldehyde im Alltag – Vanilleeis",
+"title": "Folie 3: Aldehyde – Vanilleeis",
 "group": "titel",
 "dur": 7.0
 },
 {
 "file": "t04.mp4",
 "poster": "t04.jpg",
-"title": "Folie 4: Ketone im Alltag – Aceton",
+"title": "Folie 4: Aldehyde – Bier / Kater (Ethanal)",
 "group": "titel",
-"dur": 10.0
+"dur": 7.0
 },
 {
 "file": "t05.mp4",
 "poster": "t05.jpg",
-"title": "Folie 5: Ketone im Alltag – Fructose",
+"title": "Folie 5: Ketone – Aceton",
+"group": "titel",
+"dur": 10.0
+},
+{
+"file": "t06.mp4",
+"poster": "t06.jpg",
+"title": "Folie 6: Ketone – Fructose",
 "group": "titel",
 "dur": 7.0
 },
