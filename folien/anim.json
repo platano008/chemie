@@ -2,9 +2,23 @@
 {
 "file": "t01.mp4",
 "poster": "t01.jpg",
-"title": "Titel: Aldehyde & Ketone (Buchstaben-Molekül)",
+"title": "Folie 1: Aldehyde & Ketone (Buchstaben-Molekül)",
 "group": "titel",
 "dur": 14.0
+},
+{
+"file": "t02.mp4",
+"poster": "t02.jpg",
+"title": "Folie 2: Aldehyde im Alltag – Zimtstern",
+"group": "titel",
+"dur": 10.0
+},
+{
+"file": "t03.mp4",
+"poster": "t03.jpg",
+"title": "Folie 3: Aldehyde im Alltag – Vanilleeis",
+"group": "titel",
+"dur": 7.0
 },
 {
 "file": "a01.mp4",
