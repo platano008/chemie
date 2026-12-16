@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Folien-Baukasten · Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1797409415">
+<link rel="stylesheet" href="style.css?v=1797410222">
 <style>
   html,body{height:100%;overflow:hidden}
   body{background-color:var(--bg)}
@@ -76,6 +76,17 @@
   .rec p{font:600 .8rem/1.4 var(--mono);color:var(--muted);margin:.7rem 0 0}
   #vbox{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden}
   #vbox video{width:2px;height:2px}
+  #pres{position:fixed;inset:0;z-index:100;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:none;user-select:none;-webkit-user-select:none}
+  #pres[hidden]{display:none}
+  #pres.ui{cursor:default}
+  #pcv{display:block}
+  .pnav{position:absolute;left:50%;bottom:max(1.2rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;background:rgba(17,24,39,.82);padding:.45rem;border-radius:1rem;opacity:0;transition:opacity .3s;pointer-events:none}
+  #pres.ui .pnav{opacity:1;pointer-events:auto}
+  .pnav button{border:0;background:rgba(255,255,255,.12);color:#fff;font:700 1.3rem/1 var(--mono);min-width:3rem;height:2.8rem;border-radius:.7rem;padding:0 .8rem}
+  .pnav #pFill.on{background:#c9d9f0;color:#111827}
+  .pnav #pExit,.pnav #pFill{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+  .pnav #pExit{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+  .pnav span{color:#c9d9f0;font:700 .85rem/1 var(--mono);min-width:4.5rem;text-align:center}
   @media (max-width:900px){
     .work{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,40%)}
     .rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:.2rem}
@@ -95,6 +106,7 @@
     <button class="btn lime" id="saveOne">Folie als Bild</button>
     <button class="btn lime" id="saveVid">Als Video</button>
     <button class="btn" id="saveAll">Alle als Bilder</button>
+    <button class="btn" id="present" style="background:var(--brand)">▶ Präsentieren</button>
   </div>
   <div class="ins" id="ins"></div>
   <div class="work">
@@ -106,7 +118,10 @@
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="vfile" accept="video/*" hidden>
 <div id="vbox"></div>
-<script src="teacher.js?v=1797409415"></script>
+<div id="pres" hidden><canvas id="pcv"></canvas>
+  <div class="pnav" id="pnav"><button id="pPrev" aria-label="Zurück">‹</button><span id="pNum">1 / 1</span><button id="pNext" aria-label="Weiter">›</button><button id="pFill" aria-label="Bildschirm füllen">Füllen</button><button id="pExit" aria-label="Beenden">✕ Beenden</button></div>
+</div>
+<script src="teacher.js?v=1797410222"></script>
 <script>
 // ===================== Design-Sprache der Chemie-Quiz-Website =====================
 const W = 1920, H = 1080;
@@ -161,7 +176,7 @@ const MOODCSS = {
 function mertzSrc(mood) {
   let s = window.Teacher ? Teacher.svg() : "<svg xmlns='http://www.w3.org/2000/svg'/>";
   const base = ".t-joy,.t-open,.t-wavy,.t-hearteyes,.t-fx>*{opacity:0}.t-blush{opacity:.35}";
-  s = s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/(<svg[^>]*>)/, `$1<style>${base}${MOODCSS[mood] || ""}</style>`);
+  s = s.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="2000" ').replace(/(<svg[^>]*>)/, `$1<style>${base}${MOODCSS[mood] || ""}</style>`);
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
 }
 
@@ -374,7 +389,7 @@ function drawBg(ctx, bg) {
   if (bg === "punkte") { ctx.fillStyle = "rgba(17,24,39,.09)"; for (let yy = 18; yy < H; yy += 37) for (let xx = 18; xx < W; xx += 37) { ctx.beginPath(); ctx.arc(xx, yy, 1.8, 0, 7); ctx.fill(); } }
 }
 function renderSlide(ctx, s, scale, t) {
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   drawBg(ctx, s.bg);
   s.els.forEach((el) => {
     const a = animState(el, t); if (!(a.alpha > 0)) return;
@@ -390,7 +405,7 @@ let scale = 0.5;
 function fit() {
   const r = wrapEl.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H);
   stage.style.width = W * s + "px"; stage.style.height = H * s + "px"; scale = s;
-  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+  const dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
   draw();
 }
 let playT0 = null, recording = false, previewing = false;
@@ -543,10 +558,10 @@ function shrink(file) {
   return new Promise((res, rej) => {
     const u = URL.createObjectURL(file), i = new Image();
     i.onload = () => {
-      const M = 1600, k = Math.min(1, M / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
+      const M = 2560, k = Math.min(1, M / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
       c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
       c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      res(file.type === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.86));
+      res(file.type === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.92));
     };
     i.onerror = rej; i.src = u;
   });
@@ -707,7 +722,7 @@ async function recordSlides(list) {
   const total = list.reduce((a, s) => a + slideDur(s), 0); let done = 0;
   try {
     renderSlide(ctx, list[0], 1, 0);
-    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8000000 }), chunks = [];
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 20000000 }), chunks = [];
     rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
     for (let i = 0; i < list.length; i++) {
       const s = list[i], dur = slideDur(s);
@@ -738,6 +753,69 @@ document.getElementById("saveVid").onclick = () => {
   sh.querySelector("#vall").onclick = () => { sh.remove(); recordSlides(doc.slides); };
 };
 document.getElementById("play").onclick = startPlay;
+
+// ===================== Präsentationsmodus (Vollbild, füllt Bildschirm/Fernseher) =====================
+const pres = document.getElementById("pres"), pcv = document.getElementById("pcv"), pctx = pcv.getContext("2d");
+let presOn = false, pi = 0, pT0 = 0, uiT = 0, prepping = false, presFill = localStorage.getItem("folien-fill") === "1";
+function presFit() {
+  const vw = innerWidth, vh = innerHeight, w = presFill ? Math.max(vw, vh * W / H) : Math.min(vw, vh * W / H), h = w * H / W;
+  pcv.style.flex = "none"; document.getElementById("pFill").classList.toggle("on", presFill);
+  const dpr = Math.min(3, devicePixelRatio || 1), k = Math.min(1, 3840 / (w * dpr));
+  pcv.style.width = w + "px"; pcv.style.height = h + "px";
+  pcv.width = Math.round(w * dpr * k); pcv.height = Math.round(h * dpr * k);
+}
+async function presShow(i) {
+  if (i < 0 || i >= doc.slides.length) return;
+  const old = doc.slides[pi]; if (old && i !== pi) freeVideos(old);
+  pi = i; document.getElementById("pNum").textContent = `${i + 1} / ${doc.slides.length}`;
+  prepping = true; await prepVideos(doc.slides[i]); prepping = false; pT0 = performance.now();
+}
+function presLoop() {
+  if (!presOn) return;
+  const s = doc.slides[pi], t = prepping ? 0 : (performance.now() - pT0) / 1000;
+  if (!prepping) startVideos(s, t);
+  renderSlide(pctx, s, pcv.width / W, t);
+  requestAnimationFrame(presLoop);
+}
+function presUi() { pres.classList.add("ui"); clearTimeout(uiT); uiT = setTimeout(() => pres.classList.remove("ui"), 2500); }
+async function presStart() {
+  if (playT0 != null) stopPlay();
+  sel = null; panel(); presOn = true; recording = true; pres.hidden = false;
+  const fs = pres.requestFullscreen || pres.webkitRequestFullscreen;
+  if (fs) { try { await fs.call(pres, { navigationUI: "hide" }); } catch (e) {} }
+  try { screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+  presFit(); presUi(); pi = cur; await presShow(cur); requestAnimationFrame(presLoop);
+}
+function presEnd() {
+  if (!presOn) return;
+  presOn = false; recording = false; pres.hidden = true; freeVideos(doc.slides[pi]);
+  const fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  cur = pi; sel = null; all();
+}
+const presNext = () => presShow(pi + 1), presPrev = () => presShow(pi - 1);
+document.getElementById("present").onclick = presStart;
+document.getElementById("pNext").onclick = (e) => { e.stopPropagation(); presNext(); presUi(); };
+document.getElementById("pPrev").onclick = (e) => { e.stopPropagation(); presPrev(); presUi(); };
+document.getElementById("pFill").onclick = (e) => { e.stopPropagation(); presFill = !presFill; localStorage.setItem("folien-fill", presFill ? "1" : "0"); presFit(); presUi(); };
+document.getElementById("pExit").onclick = (e) => { e.stopPropagation(); presEnd(); };
+let pd = null;
+pres.addEventListener("pointerdown", (e) => { if (e.target.closest(".pnav")) return; pd = { x: e.clientX, y: e.clientY }; });
+pres.addEventListener("pointerup", (e) => {
+  if (!pd || e.target.closest(".pnav")) return; const dx = e.clientX - pd.x, dy = e.clientY - pd.y; pd = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? presNext() : presPrev(); return; }
+  if (e.clientX > innerWidth * 0.66) presNext(); else if (e.clientX < innerWidth * 0.33) presPrev(); else presUi();
+});
+pres.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") presUi(); });
+addEventListener("resize", () => presOn && presFit());
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => { if (presOn) { presFit(); if (!(document.fullscreenElement || document.webkitFullscreenElement) && !/iPhone/.test(navigator.userAgent) && (pres.requestFullscreen || pres.webkitRequestFullscreen)) presEnd(); } }));
+addEventListener("keydown", (e) => {
+  if (!presOn) return; e.preventDefault(); e.stopImmediatePropagation();
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) presNext();
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) presPrev();
+  else if (e.key === "Escape") presEnd();
+  else if (e.key === "Home") presShow(0); else if (e.key === "End") presShow(doc.slides.length - 1);
+}, true);
 
 // ===================== Sonstiges =====================
 document.getElementById("undo").onclick = undo; document.getElementById("redo").onclick = redo;
