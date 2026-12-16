@@ -756,7 +756,7 @@ document.getElementById("play").onclick = startPlay;
 
 // ===================== Präsentationsmodus (Vollbild, füllt Bildschirm/Fernseher) =====================
 const pres = document.getElementById("pres"), pcv = document.getElementById("pcv"), pctx = pcv.getContext("2d");
-let presOn = false, pi = 0, pT0 = 0, uiT = 0, prepping = false, presFill = localStorage.getItem("folien-fill") === "1";
+let presOn = false, pi = 0, pT0 = 0, uiT = 0, prepping = false, presFill = localStorage.getItem("folien-fill") !== "0";
 function presFit() {
   const vw = innerWidth, vh = innerHeight, w = presFill ? Math.max(vw, vh * W / H) : Math.min(vw, vh * W / H), h = w * H / W;
   pcv.style.flex = "none"; document.getElementById("pFill").classList.toggle("on", presFill);
