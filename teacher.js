@@ -95,29 +95,11 @@
     </svg>`;
   }
 
-  const TIPPS = {
-    Aldehyde: [
-      "Aldehyde erkennst du an der –CHO-Gruppe am Kettenende.",
-      "Endung -al: Methanal, Ethanal, Propanal …",
-      "Ein primärer Alkohol wird zum Aldehyd oxidiert.",
-      "Fehling-Probe: ziegelroter Niederschlag → Aldehyd.",
-      "Das C-Atom der Aldehydgruppe zählt in der Kette mit.",
-      "Aldehyde lassen sich weiter zur Carbonsäure oxidieren."
-    ],
-    Ketone: [
-      "Ketone: Die C=O-Gruppe sitzt mitten in der Kette.",
-      "Endung -on – und die Position angeben: Butan-2-on.",
-      "Ein sekundärer Alkohol wird zum Keton oxidiert.",
-      "Ketone lassen sich nicht einfach weiter oxidieren – Fehling bleibt blau.",
-      "Propanon heißt auch Aceton.",
-      "Ein Keton braucht mindestens drei C-Atome."
-    ],
-    _: ["Lies die Frage genau – oft steckt der Hinweis im Namen.", "Schau in den Lernzettel, wenn du unsicher bist.", "Erst die Kette zählen, dann die Endung."]
-  };
   const LOB = ["Richtig. Sauber gearbeitet.", "Genau so.", "Sehr gut!", "Passt. Weiter so.", "Stark – das sitzt."];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  let root = null, bubble = null, fig = null, hideT = 0, poseT = 0, idleT = 0, lastTip = "";
+  const PROMPT = "Für Tipps auf mich tippen!";
+  let root = null, bubble = null, fig = null, opts = {}, hideT = 0, poseT = 0, idleT = 0, streak = 0;
   function pose(name, ms) {
     if (!fig) return;
     fig.className = "teacher-fig t-idle"; void fig.offsetWidth;
@@ -125,27 +107,22 @@
     clearTimeout(poseT);
     if (ms) poseT = setTimeout(() => fig && (fig.className = "teacher-fig t-idle"), ms);
   }
+  // Danach steht wieder die Aufforderung in der Sprechblase
+  function prompt() { if (!root) return; clearTimeout(hideT); bubble.textContent = PROMPT; bubble.classList.add("on"); }
   function say(text, mood, ms) {
     if (!root) return;
     bubble.textContent = text;
     bubble.classList.add("on");
-    pose(mood === "ok" || mood === "love" ? "nod" : mood === "no" ? "shake" : "tip", 2600);
+    pose(mood === "ok" ? "nod" : mood === "love" ? "love" : mood === "no" ? "shake" : "tip", 2600);
     clearTimeout(hideT);
-    hideT = setTimeout(() => bubble.classList.remove("on"), ms || 6500);
+    hideT = setTimeout(prompt, ms || 6500);
     idleLater();
   }
-  function topicTip() {
-    const t = document.getElementById("tname");
-    const list = TIPPS[(t && t.textContent) || ""] || TIPPS._;
-    let tip; do { tip = pick(list); } while (list.length > 1 && tip === lastTip);
-    lastTip = tip;
-    return tip;
-  }
+  // Zwischendurch bewegt er sich von allein
   function idleLater() {
     clearTimeout(idleT);
-    idleT = setTimeout(() => { if (root && document.body.contains(root) && !document.hidden) say(topicTip(), "tip"); }, 22000 + Math.random() * 10000);
+    idleT = setTimeout(() => { if (root && document.body.contains(root)) { if (!document.hidden) pose(pick(["tip", "nod"]), 2600); idleLater(); } }, 11000 + Math.random() * 6000);
   }
-  const LOVE = ["Hach, Chemie! 💖", "Ihr schafft das! 💕", "Ich liebe Aldehyde! 😍", "Ketone? Wunderschön! 💗", "Daumen hoch für dich! 👍💖", "Du bist der Hammer! 💞"];
   const HEART = (c) => `<svg viewBox="0 0 24 22" width="100%" height="100%"><path d="M12 21 C5 15 1 11.4 1 7 A5.6 5.6 0 0 1 12 4.2 A5.6 5.6 0 0 1 23 7 C23 11.4 19 15 12 21Z" fill="${c}" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="7" cy="7.4" rx="2" ry="1.4" fill="#fff" opacity=".7" transform="rotate(-30 7 7.4)"/></svg>`;
   function loveBurst(el) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -190,24 +167,31 @@
     }
   }
   window.Teacher = {
-    mount(container) {
+    // opts.onTip(): zeigt die Stelle im Lernzettel und gibt den Text für die Sprechblase zurück; opts.onBack(): zurück zur Frage
+    mount(container, o) {
       this.unmount();
+      opts = o || {};
       root = document.createElement("div");
       root.className = "teacher";
       root.innerHTML = `<div class="teacher-say" role="status"></div><button class="teacher-btn" type="button" aria-label="Herr Mertz – Tipp anzeigen"><div class="teacher-fig t-idle">${svg()}</div><span class="teacher-name">Herr Mertz</span></button>`;
       container.appendChild(root);
       bubble = root.querySelector(".teacher-say");
       fig = root.querySelector(".teacher-fig");
-      // Antippen: Liebesexplosion!
       root.querySelector(".teacher-btn").onclick = () => {
-        bubble.textContent = pick(LOVE); bubble.classList.add("on");
-        clearTimeout(hideT); hideT = setTimeout(() => bubble.classList.remove("on"), 4000);
-        pose("love", 2400); loveBurst(fig); idleLater();
+        say((opts.onTip && opts.onTip()) || PROMPT, "tip", 12000);
+        if (!opts.onBack) return;
+        const b = document.createElement("button"); b.type = "button"; b.textContent = "Zurück zur Frage →"; b.onclick = opts.onBack;
+        bubble.appendChild(b);
       };
-      setTimeout(() => say("Hallo! Wenn du nicht weiterweißt: Tipp mich an.", "tip", 4500), 700);
+      this.greet();
     },
+    greet() { prompt(); pose("tip", 2600); idleLater(); },
     unmount() { clearTimeout(hideT); clearTimeout(poseT); clearTimeout(idleT); if (root) root.remove(); root = bubble = fig = null; },
-    react(ok, hint) { say(ok ? pick(LOB) : "Nicht ganz. " + (hint || topicTip()), ok ? "ok" : "no", ok ? 3500 : 8000); },
+    react(ok) {
+      streak = ok ? streak + 1 : 0;
+      if (ok && streak % 3 === 0 && root && fig.getBoundingClientRect().width) { say(streak + " richtig in Folge!", "love", 3500); loveBurst(fig); }
+      else say(ok ? pick(LOB) : "Nicht ganz. Tipp mich an, ich zeig dir die Stelle!", ok ? "ok" : "no", ok ? 3500 : 9000);
+    },
     say,
     svg
   };

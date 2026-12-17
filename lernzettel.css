@@ -1,0 +1,19 @@
+/* Lernzettel mit Zoom und Markierung (lernzettel.js) */
+.lzv{position:absolute;inset:3.7rem 0 0;overflow:auto;background:#fff;outline-offset:-4px;overscroll-behavior:contain}
+.lzs{position:relative;width:100%;transform-origin:0 0;padding-bottom:12rem}
+.lzp{position:relative}
+.lzp img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.lzm{position:absolute;border-radius:.5em;background:#e9c46a;mix-blend-mode:multiply;transform:scaleX(0);transform-origin:0 50%;opacity:.75}
+.lzm.on{transform:none;transition:transform .45s cubic-bezier(.4,0,.2,1) calc(var(--i) * .3s)}
+.lzz{position:absolute;inset:0 0 auto;height:3.7rem;padding:0 .7rem 0 1.1rem;display:flex;align-items:center;gap:.4rem;border-bottom:2px solid var(--line)}
+.lzz b{flex:1;min-width:0;line-height:1.2}
+.lzz button{width:2.75rem;height:2.75rem;border:0;border-radius:.9rem;background:#fff;color:var(--ink);font:700 1.4rem/1 var(--mono);box-shadow:inset 0 0 0 2px var(--ink),0 3px 0 var(--ink)}
+.teacher-say{align-self:center;max-width:13.5rem}
+.teacher-say button{display:none;margin-top:.5rem;padding:.55rem 0;border:0;background:none;color:var(--c7);font:700 .95rem/1 var(--sans)}
+@media (max-width:960px){.teacher-say button{display:block}}
+/* Herr Mertz schaut bei der Antwort kurz hinter dem Feedback hervor, wenn der Lernzettel zu ist */
+.fb{position:relative}
+.mz-peek{position:absolute;right:1rem;bottom:100%;height:6.6rem;overflow:hidden;pointer-events:none;padding:.9rem .6rem 0}
+.mz-peek .teacher-fig{width:5.2rem;height:7.4rem;animation:mzpeek 2.9s cubic-bezier(.3,1.3,.4,1) both}
+@keyframes mzpeek{0%,100%{transform:translateY(110%)}12%,86%{transform:none}}
+@media (prefers-reduced-motion:reduce){.lzm.on{transition:none}.mz-peek .teacher-fig{animation:none}}

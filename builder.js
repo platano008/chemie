@@ -32,9 +32,8 @@
         <div class="mb-trash">Hierher ziehen = löschen</div>
       </div>
       <div class="mb-canvas"><svg class="mb-svg"></svg>
-        <div class="mb-hint">Zieh Atome aus dem Periodensystem.<br>Halte ein Atom an ein anderes → <b>Bindung</b>.<br>Tippe auf eine Bindung → <b>Doppelbindung</b>.</div>
       </div>
-      <div class="mb-tools"><button type="button" class="btn ghost small" data-a="fill">Mit H auffüllen</button>
+      <div class="mb-tools"><button type="button" class="btn ghost small" data-a="dbl" aria-pressed="false">= Doppelbindung</button><button type="button" class="btn ghost small" data-a="fill">Mit H auffüllen</button>
         <button type="button" class="btn ghost small" data-a="clear">Leeren</button></div>
     </div>`;
     const svg = root.querySelector(".mb-svg"), canvas = root.querySelector(".mb-canvas"), pse = root.querySelector(".mb-pse"), hint = root.querySelector(".mb-hint");
@@ -62,7 +61,7 @@
       return best == null ? (wish || 0) : best;
     }
     function clamp(a) { a.x = Math.max(R + 4, Math.min(st.W - R - 4, a.x)); a.y = Math.max(R + 4, Math.min(st.H - R - 4, a.y)); }
-    function addAtom(el, x, y) { const a = { id: st.nid++, el, x, y }; st.atoms.push(a); clamp(a); hint.classList.add("gone"); return a; }
+    function addAtom(el, x, y) { const a = { id: st.nid++, el, x, y }; st.atoms.push(a); clamp(a); return a; }
     function connect(a, t) {
       const ex = bondBetween(a.id, t.id);
       if (ex) { if (free(a) > 0 && free(t) > 0 && ex.order < 3) ex.order++; return; }
@@ -71,7 +70,7 @@
       const ang = (bestAngle(t.id, wish) * Math.PI) / 180;
       const len = a.el === "H" || t.el === "H" ? L * 0.82 : L;
       a.x = t.x + Math.cos(ang) * len; a.y = t.y + Math.sin(ang) * len; clamp(a);
-      st.bonds.push({ a: a.id, b: t.id, order: 1 });
+      st.bonds.push({ a: a.id, b: t.id, order: st.dbl && free(a) >= 2 && free(t) >= 2 ? 2 : 1 });
     }
     function removeAtom(id) { st.atoms = st.atoms.filter((a) => a.id !== id); st.bonds = st.bonds.filter((b) => b.a !== id && b.b !== id); }
     function findTarget(x, y, selfId, newEl) {
@@ -201,6 +200,9 @@
       if (g) start(ev, { type: "move", id: +g.dataset.id });
       else if (bg) { const [a, b] = bg.dataset.b.split("-").map(Number); start(ev, { type: "bond", a, b }); }
     });
+    const dblBtn = root.querySelector('[data-a="dbl"]');
+    dblBtn.onclick = () => { st.dbl = !st.dbl; dblBtn.classList.toggle("ghost", !st.dbl); dblBtn.setAttribute("aria-pressed", st.dbl); };
+    if (window.MINIGAMES && MINIGAMES.demo) MINIGAMES.demo(root, root.querySelector('.mb-el[data-el="C"]'), canvas);
     root.querySelector('[data-a="fill"]').onclick = () => {
       for (const a of [...st.atoms]) {
         if (a.el === "H") continue;
@@ -208,7 +210,7 @@
       }
       render(); opts.onChange && opts.onChange();
     };
-    root.querySelector('[data-a="clear"]').onclick = () => { st.atoms = []; st.bonds = []; hint.classList.remove("gone"); render(); opts.onChange && opts.onChange(); };
+    root.querySelector('[data-a="clear"]').onclick = () => { st.atoms = []; st.bonds = []; render(); opts.onChange && opts.onChange(); };
 
     // ---------- Prüfen ----------
     function analyse() {
@@ -257,6 +259,8 @@
         const r = analyse();
         const label = { aldehyd: "ein Aldehyd", keton: "ein Keton", "carbonsäure": "eine Carbonsäure", amid: "ein Amid", other: "keine bekannte Stoffklasse", none: "noch kein Aldehyd oder Keton" };
         if (!r.kind) return { ok: false, msg: r.msg };
+        if (opts.target === "carbonyl") return r.kind === "none" ? { ok: false, msg: r.msg } : { ok: true, msg: "Richtig, da ist die C=O-Gruppe!" + (r.name ? " Du hast " + r.name + " gebaut." : "") };
+        if (r.kind === opts.target && opts.name && r.name !== opts.name) return { ok: false, msg: r.name ? `Das ist ${r.name}. Gesucht ist ${opts.name}: Zähl die C-Atome!` : `Das ist noch nicht ${opts.name}.` };
         if (r.kind === opts.target) return { ok: true, msg: (r.name ? r.name + " – " : "") + "richtig, das ist " + label[r.kind] + "!" };
         if (r.kind === "none") return { ok: false, msg: r.msg };
         const tip = opts.target === "aldehyd" ? "Beim Aldehyd hat das C-Atom mit C=O noch ein H-Atom." : "Beim Keton sitzt das C=O zwischen zwei C-Atomen.";

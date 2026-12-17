@@ -2,11 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1797099446">
+<link rel="stylesheet" href="../style.css?v=1797536502">
+<link rel="stylesheet" href="../struktur.css?v=1797536502">
 <style>
+  html{color-scheme:light}
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
   @media (orientation:portrait){html{font-size:clamp(12px,min(2vw,1.5vh),24px)}}
@@ -24,9 +26,17 @@
   .qrview h1{font:400 clamp(2.2rem,4.4rem,9vh)/.92 var(--display);text-transform:uppercase;margin:0;color:var(--c2)}
   .qrbox{background:#fff;border-radius:2rem;padding:1.1rem;box-shadow:0 1.5rem 3rem rgba(0,0,0,.25)}
   .qrbox svg{display:block;width:min(34rem,60vw,52vh);height:min(34rem,60vw,52vh)}
+  .qrbox.info{color:var(--ink);max-width:34rem;padding:1.8rem 2rem;box-shadow:inset 0 0 0 3px var(--ink),0 7px 0 var(--ink)}
+  .qrbox.info b{font-size:1.4rem}.qrbox.info p{margin:.6rem 0 1.1rem}.qrbox.info p.small{margin:1.1rem 0 0;font-size:.95rem;color:var(--muted);overflow-wrap:anywhere}
   .qrview .url{font:500 1.05rem/1.4 var(--mono);opacity:.85;word-break:break-all}
-  .joined{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:min(60rem,90vw)}
+  .joined{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:94vw}
   .joined .av{font-size:1rem}
+  .qrview{justify-content:safe center;overflow:auto}.qrview>*{flex:none}
+  .qrview .qrbox:not(.info) svg{width:min(30rem,60vw,42vh);height:min(30rem,60vw,42vh)}
+  .qrtop{display:flex;align-items:center;justify-content:center;gap:3rem}.qrside{display:flex;flex-direction:column;align-items:flex-start;gap:1.3rem;text-align:left;max-width:36rem}.qrside h1{max-width:9em}
+  @media (max-width:800px),(orientation:portrait){.qrtop{flex-direction:column-reverse;gap:1.2rem}.qrside{align-items:center;text-align:center}}
+  .startb{font-size:1.3rem;padding:1.1rem 2rem;background:#e9c46a;color:#111827;box-shadow:inset 0 0 0 2px #111827,0 5px 0 #111827}.startb:disabled{background:#c9d9f0;opacity:1;cursor:default}
+  .jp{display:flex;align-items:center;gap:.5rem;background:#fff;color:#111827;border-radius:3rem;padding:.3rem .9rem .3rem .3rem;box-shadow:inset 0 0 0 2px #111827}.jp b{max-width:10rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .count{font:700 1.1rem/1 var(--mono);background:var(--c2);color:var(--ink);padding:.6rem 1rem;border-radius:.8rem}
   /* Säulen-Rangliste (dunkle Bühne) */
   .podbtn{background:linear-gradient(180deg,#e9c46a,#d9a83a) !important;color:#111827 !important;box-shadow:inset 0 0 0 2px #111827,0 3px 0 #111827 !important}
@@ -129,37 +139,38 @@
 </head>
 <body>
 <div id="app"></div>
+<script src="../qr.js?v=1797536502"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script>if (typeof qrcode === "undefined") document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>');</script>
-<script src="../net.js?v=1796901670"></script>
-<script src="../avatar.js?v=1796901670"></script>
-<script src="fragen.enc.js?v=1796901670"></script>
+<script src="../net.js?v=1797536502"></script>
+<script src="../avatar.js?v=1797536502"></script>
+<script src="fragen.enc.js?v=1797536502"></script>
+<script src="../struktur.js?v=1797536502"></script>
+<script src="../uebungen.js?v=1797536502"></script>
+<script src="../lernzettel.js?v=1797536502"></script>
+<script src="../dev.js?v=1797536502"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
 const app = document.getElementById("app");
 let QZ = null, N = 0;
 const ROOM = "quiz";
-const S = { players: new Map(), view: "qr", colsEl: null, session: Date.now().toString(36) };
+const IN_CLAUDE = parent !== window; // im Artefakt läuft diese Seite in einem Rahmen
+const S = { phase: "lobby", players: new Map(), view: "qr", colsEl: null, session: Date.now().toString(36) };
 const logo = `<div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="none" stroke="#c9d9f0" stroke-width="8" stroke-linejoin="round"/><circle cx="50" cy="50" r="20" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="12 6"/></svg></div>`;
 
 // ---------- Hilfen ----------
 const list = () => [...S.players.values()];
 const ranked = () => list().sort((a, b) => b.score - a.score || b.correct - a.correct || b.qi - a.qi || a.joined - b.joined);
 const rankOf = (p) => ranked().indexOf(p) + 1;
-function joinUrl() {
-  const u = new URL("../", location.href);
-  if (LOCAL_MODE) u.searchParams.set("local", "1");
-  return u.href;
-}
+function toStart() { if (IN_CLAUDE) parent.postMessage("leiten-zu", "*"); else location.href = "../" + (LOCAL_MODE ? "?local=1" : ""); }
+function joinUrl() { const u = new URL("../?quiz", location.href); if (LOCAL_MODE) u.searchParams.set("local", "1"); return u.href.replace("quiz=&", "quiz&").replace(/quiz=$/, "quiz"); }
 
 // ---------- Rahmen ----------
 function header() {
   const b = (v, label) => `<button class="btn ${S.view === v ? "" : "ghost"}" data-v="${v}">${label}</button>`;
-  return `<header class="bar"><a class="btn ghost" href="../index.html">← Start</a><div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Quiz leiten</div></div></div>
-    <div class="sp"></div>${b("qr", "QR-Code")}${b("board", "Rangliste")}${b("report", "Auswertung")}
+  return `<header class="bar"><button class="btn ghost" id="lhome">← Start</button><div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Quiz leiten</div></div></div>
+    <div class="sp"></div>${b("qr", "Lobby")}${b("board", "Rangliste")}${b("report", "Auswertung")}${b("dev", "Dev")}
     <button class="btn podbtn" id="podium">🏆 Podium</button>
     <button class="btn ghost" id="bots">+ 5 Test-Bots</button>
     <button class="btn ghost" id="lock">Sperren</button></header>`;
@@ -167,29 +178,36 @@ function header() {
 function render() {
   app.innerHTML = header() + `<main class="stage" id="stage"></main>`;
   app.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { S.view = b.dataset.v; render(); }));
+  document.getElementById("lhome").onclick = toStart;
   document.getElementById("bots").onclick = () => addBots(5);
   document.getElementById("podium").onclick = showPodium;
-  document.getElementById("lock").onclick = () => { try { localStorage.removeItem(KEY_STORE); } catch (e) {} location.reload(); };
+  document.getElementById("lock").onclick = () => { try { localStorage.removeItem(KEY_STORE); } catch (e) {} S.players.clear(); S.phase = "lobby"; clearTimeout(S.tm); clearInterval(S.iv); if (hostListen.ende) hostListen.ende(); renderGate(); };
   S.colsEl = null;
-  if (S.view === "qr") renderQR(); else if (S.view === "board") renderBoard(); else renderReport();
+  if (S.view === "qr") renderQR(); else if (S.view === "board") renderBoard(); else if (S.view === "dev") renderDevL(); else renderReport();
 }
 
-// ---------- QR-Code in der Mitte ----------
+// ---------- Lobby ----------
 function renderQR() {
-  let qrSvg = "";
-  try { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); qrSvg = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) {}
   document.getElementById("stage").innerHTML = `<section class="qrview">
-      <h1>Scannen &amp; mitspielen</h1>
-      ${qrSvg ? `<div class="qrbox">${qrSvg}</div>` : `<div class="qrbox" style="padding:2rem;color:var(--ink)">QR-Code lädt …</div>`}
-      <div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>
-      <div class="joined" id="joined"></div><span class="count" id="count"></span></section>`;
+      <div class="qrtop">
+      ${ARTEFAKT ? `<div class="qrbox info"><b>Nur eine Vorschau</b>
+        <p>Andere Handys können hier nicht beitreten. Zum Testen: „+ 5 Test-Bots“ oder über „← Start“ selbst mitspielen.</p>
+        <p class="small">Mit der Klasse und QR-Code: <a href="${LIVE_URL}leiten/" target="_blank" rel="noopener">platano008.github.io/chemie/leiten</a></p></div>`
+        : `<div class="qrbox">${QR.svg(joinUrl())}</div>`}
+      <div class="qrside"><h1 id="qrh"></h1>${ARTEFAKT ? "" : `<div class="url">${esc(joinUrl().replace(/^https?:\/\//, ""))}</div>`}<button class="btn startb" id="los"></button></div></div>
+      <div class="joined" id="joined"></div></section>`;
+  document.getElementById("los").onclick = () => (S.phase === "lobby" ? losgehts() : neueRunde());
   updateQR();
 }
 function updateQR() {
-  const ps = list(), on = ps.filter((p) => p.online).length;
+  const ps = list(), on = ps.filter((p) => p.online).length, b = document.getElementById("los"), h = document.getElementById("qrh");
+  if (h) h.textContent = S.phase === "lobby" ? (ARTEFAKT ? "Wer spielt mit?" : "Scannen & mitspielen") : S.phase === "go" ? "Los geht's in " + Math.max(1, Math.ceil((S.goAt - Date.now()) / 1000)) : "Das Quiz läuft";
+  if (b) {
+    b.disabled = S.phase === "go" || (S.phase === "lobby" && !on);
+    b.textContent = S.phase === "run" ? (S.sicher ? "Wirklich? Alle Punkte sind dann weg" : "Neue Runde") : on ? `Quiz starten · ${on} dabei` : "Warte auf Spieler …";
+  }
   const j = document.getElementById("joined"); if (!j) return;
-  j.innerHTML = ps.map((p) => `<span title="${esc(p.name)}" style="opacity:${p.online ? 1 : .4}">${avatarHTML(p, "2.6rem")}</span>`).join("");
-  document.getElementById("count").textContent = on ? `${on} Spieler dabei` : "Noch niemand dabei";
+  j.innerHTML = ps.map((p) => `<span class="jp" style="opacity:${p.online ? 1 : .4}">${avatarHTML(p, "2.5rem")}<b>${esc(p.name)}</b></span>`).join("");
 }
 
 // ---------- Rangliste als Säulendiagramm ----------
@@ -212,7 +230,7 @@ function renderBoard() {
   const done = ps.filter((p) => p.done).length;
   const topics = [...new Set(QZ.fragen.map((f) => f.thema))].join(" → ");
   document.getElementById("sub").textContent = `${ps.length} Spieler · ${done} fertig · ${topics} (${N} Fragen)`;
-  document.getElementById("empty").innerHTML = ps.length ? "" : "Noch niemand da.<br>Zeig den QR-Code, damit alle beitreten können.";
+  document.getElementById("empty").innerHTML = ps.length ? "" : "Noch niemand da.";
   document.getElementById("empty").style.display = ps.length ? "none" : "";
   const chart = document.getElementById("chart");
   const W = chart.clientWidth, H = chart.clientHeight;
@@ -353,16 +371,66 @@ function fireworks(cv) {
   };
 }
 
+// ---------- Dev: alle Fragen mit Lösungen ----------
+function renderDevL() {
+  const st = document.getElementById("stage");
+  if (!st) return;
+  const U = window.UEBUNGEN || {};
+  st.innerHTML = `<section class="reportview"><h2>Dev</h2><div class="sub">Alle Fragen mit Lösungen. Übungen startest du direkt von hier.</div><div class="report">
+    <div class="card"><div class="devhead"><h3>Fragen austauschen</h3><div class="devskip" style="margin:0"><button class="btn small" id="fl">Fragendatei laden</button>${eigene() ? `<button class="btn ghost small" id="fs">Verschlüsselt speichern</button><button class="btn ghost small" id="fz">Alte Fragen zurückholen</button>` : ""}</div></div>
+      <p class="muted" id="fm" role="status" style="margin:.6rem 0 0">${esc(S.msg || (eigene() ? "Deine geladenen Fragen sind aktiv. Sie liegen verschlüsselt in diesem Browser." : "Die Datei wird mit deinem Passwort verschlüsselt und nur in diesem Browser gespeichert."))}</p><input type="file" id="ff" accept=".json,application/json" hidden></div>
+    <div class="card"><div class="devhead"><h3>Quiz · ${N} Fragen · höchstens ${Math.ceil(QZ.fragen.reduce((s, f) => s + f.zeit, 0) / 60)} Minuten</h3></div>${devList(QZ.fragen)}</div>
+    ${Object.keys(U).map((k) => `<div class="card"><div class="devhead"><h3>${esc(U[k].titel)} · ${esc(U[k].thema)}</h3><button class="btn small" data-u="${k}">Übung starten →</button></div>${devList(U[k].aufgaben)}</div>`).join("")}
+    </div></section>`;
+  S.msg = "";
+  const ff = document.getElementById("ff"), sag = (t) => (document.getElementById("fm").textContent = t);
+  document.getElementById("fl").onclick = () => ff.click();
+  ff.onchange = async () => { try { await fragenLaden(await ff.files[0].text()); } catch (e) { sag("Das hat nicht geklappt: " + (e.fein ? e.message : "Die Datei ist keine Fragendatei.")); ff.value = ""; } };
+  if (eigene()) {
+    document.getElementById("fs").onclick = () => saveCsv(`// Verschlüsselte Quizfragen – nur mit dem Passwort lesbar.\nwindow.QUIZ_ENC = ${JSON.stringify(eigene())};\n`, "fragen.enc.js");
+    document.getElementById("fz").onclick = async () => { const q = await decryptQuiz(KEY, window.QUIZ_ENC); localStorage.removeItem(FRAGEN_STORE); neuesQuiz(q, "Die alten Fragen sind wieder aktiv."); };
+  }
+  st.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => (IN_CLAUDE ? parent.postMessage({ dev: b.dataset.u }, "*") : window.open("../?dev=" + b.dataset.u, "_blank"))));
+}
+
+// ---------- Eigene Fragen: Datei laden, mit dem Passwort verschlüsseln, im Browser merken ----------
+const FRAGEN_STORE = "chemiequiz-fragen";
+let KEY = null;
+function eigene() { try { const d = JSON.parse(localStorage.getItem(FRAGEN_STORE) || "null"); return d && d.salt === window.QUIZ_ENC.salt ? d : null; } catch (e) { return null; } }
+function pruefe(quiz) {
+  const nein = (t) => { throw Object.assign(new Error(t), { fein: 1 }); };
+  if (!quiz || !Array.isArray(quiz.themen) || !quiz.themen.length) nein("Es fehlen die Themen.");
+  quiz.themen.forEach((t) => {
+    if (!t.thema || !Array.isArray(t.fragen) || !t.fragen.length) nein("Ein Thema hat keinen Namen oder keine Fragen.");
+    t.fragen.forEach((f, i) => { if (!f.frage || !Array.isArray(f.antworten) || f.antworten.length !== 4 || !(f.richtig >= 0 && f.richtig < 4)) nein(`${t.thema}, Frage ${i + 1} ist unvollständig.`); });
+  });
+  return quiz;
+}
+async function fragenLaden(text) {
+  const quiz = pruefe(JSON.parse(text)), d = window.QUIZ_ENC, iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KEY, new TextEncoder().encode(JSON.stringify(quiz))));
+  let gemerkt = true;
+  try { localStorage.setItem(FRAGEN_STORE, JSON.stringify({ iter: d.iter, salt: d.salt, iv: b64e(iv), ct: b64e(ct) })); } catch (e) { gemerkt = false; }
+  neuesQuiz(quiz, gemerkt ? "Neue Fragen sind aktiv." : "Neue Fragen sind aktiv, aber nur bis du die Seite schließt.");
+}
+// Alle fangen mit den neuen Fragen von vorne an
+function neuesQuiz(quiz, msg) {
+  QZ = quiz; if (quiz.themen) QZ.fragen = flattenQuiz(quiz); N = QZ.fragen.length; S.phase = "lobby"; S.sicher = false; clearTimeout(S.tm); clearInterval(S.iv); S.session = Date.now().toString(36); S.msg = msg;
+  list().forEach((p) => { clearTimeout(p.tm); if (p.bot) return S.players.delete(p.id); Object.assign(p, { qi: 0, answers: [], score: 0, correct: 0, done: false, ende: 0, extra: 0, joker: 0 }); if (!p.online) S.players.delete(p.id); });
+  lobbyInfo(); render();
+}
+
 // ---------- Auswertung ----------
 function questionStats() {
   return QZ.fragen.map((q, i) => {
     const counts = q.antworten.map(() => 0);
     let answered = 0, correct = 0;
-    list().forEach((p) => { const a = p.answers[i]; if (a) { answered++; counts[a.choice]++; if (a.ok) correct++; } });
+    let um = 0;
+    list().forEach((p) => { const a = p.answers[i]; if (a) { answered++; if (a.choice < 0) um++; else counts[a.choice]++; if (a.ok) correct++; } });
     const pct = answered ? Math.round((100 * correct) / answered) : null;
     let wrong = -1, wc = 0;
     counts.forEach((c, j) => { if (j !== q.richtig && c > wc) { wc = c; wrong = j; } });
-    return { i, q, pct, answered, wrong };
+    return { i, q, pct, answered, wrong, um };
   });
 }
 function renderReport() {
@@ -380,7 +448,7 @@ function renderReport() {
       <div class="card"><div class="kicker">Alle Fragen</div><div class="tw"><table><tr><th>#</th><th>Thema</th><th>Frage</th><th>Richtig</th><th></th><th>Antworten</th></tr>
         ${qs.map((x) => `<tr><td>${x.i + 1}</td><td class="mono" style="white-space:nowrap">${esc(x.q.thema)}</td><td>${esc(x.q.frage)}</td>
           <td><div class="meter"><i style="width:${x.pct || 0}%;background:${color(x.pct || 0)}"></i></div></td>
-          <td>${x.pct === null ? "–" : `<span class="flag ${x.pct < 60 ? "rep" : "okk"}">${x.pct} %</span>`}</td><td class="mono">${x.answered}</td></tr>`).join("")}</table></div></div>
+          <td>${x.pct === null ? "–" : `<span class="flag ${x.pct < 60 ? "rep" : "okk"}">${x.pct} %</span>`}</td><td class="mono">${x.answered}${x.um ? ` (${x.um}× Zeit um)` : ""}</td></tr>`).join("")}</table></div></div>
       <div class="card"><div class="kicker">Alle Spieler</div><div class="tw"><table><tr><th>Platz</th><th>Name</th><th>Punkte</th><th>Richtig</th><th>Falsch bei Frage</th></tr>
         ${r.map((p, i) => `<tr><td>${i + 1}</td><td><span style="display:inline-flex;align-items:center;gap:.6rem">${avatarHTML(p, "1.8em")}${esc(p.name)}</span></td><td class="mono">${p.score}</td>
           <td class="mono">${p.correct}/${N}</td><td class="muted mono">${p.answers.map((a, k) => (a && !a.ok ? k + 1 : null)).filter(Boolean).join(", ") || "–"}</td></tr>`).join("")}</table></div>
@@ -391,24 +459,44 @@ function renderReport() {
 function downloadCsv() {
   const cell = (v) => `"${String(v).replace(/"/g, '""')}"`;
   const head = ["Platz", "Name", "Punkte", "Richtig", ...QZ.fragen.map((f, i) => `${f.thema} ${f.tqi + 1}`)];
-  const rows = ranked().map((p, i) => [i + 1, p.name, p.score, `${p.correct}/${N}`, ...QZ.fragen.map((_, k) => (p.answers[k] ? (p.answers[k].ok ? "richtig" : "falsch") : "–"))]);
+  const rows = ranked().map((p, i) => [i + 1, p.name, p.score, `${p.correct}/${N}`, ...QZ.fragen.map((_, k) => (p.answers[k] ? (p.answers[k].ok ? "richtig" : p.answers[k].choice < 0 ? "Zeit um" : "falsch") : "–"))]);
   const st = ["", "Anteil richtig", "", "", ...questionStats().map((x) => (x.pct === null ? "–" : x.pct + " %"))];
   const csv = "﻿" + [head, ...rows, st].map((r) => r.map(cell).join(";")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = "chemiequiz-ergebnisse.csv"; a.click();
+  saveCsv(csv);
+}
+function saveCsv(csv, name) {
+  if (IN_CLAUDE) return parent.postMessage({ csv, name }, "*");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv])); a.download = name || "chemiequiz-ergebnisse.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 let refreshT = null;
 function refresh() {
   clearTimeout(refreshT);
-  refreshT = setTimeout(() => { if (S.view === "qr") updateQR(); else if (S.view === "board") renderBoard(); else renderReport(); }, 60);
+  refreshT = setTimeout(() => { if (S.view === "qr") updateQR(); else if (S.view === "board") renderBoard(); else if (S.view === "report") renderReport(); }, 60);
 }
 
 // ---------- Spiel-Logik (jeder Spieler in seinem Tempo) ----------
+// Lobby: alle warten. „Quiz starten“ zählt 3, 2, 1 und gibt allen gleichzeitig die erste Frage.
+function lobbyInfo() { if (S.phase !== "lobby") return; const on = list().filter((p) => p.online); on.forEach((p) => p.conn.send({ t: "lobby", n: on.length })); }
+function losgehts() {
+  if (S.phase !== "lobby" || !list().some((p) => p.online)) return;
+  S.phase = "go"; S.goAt = Date.now() + 3000;
+  list().forEach((p) => p.online && sendState(p));
+  updateQR(); S.iv = setInterval(updateQR, 200);
+  S.tm = setTimeout(() => {
+    clearInterval(S.iv); S.phase = "run"; S.sicher = false; S.view = "board"; render();
+    list().forEach((p) => p.online && sendState(p));
+  }, 3000);
+}
+function neueRunde() {
+  if (S.phase !== "run") return;
+  if (!S.sicher) { S.sicher = true; updateQR(); setTimeout(() => { S.sicher = false; updateQR(); }, 4000); return; }
+  S.view = "qr"; neuesQuiz(QZ, "");
+}
 function questionMsg(p) {
   const q = QZ.fragen[p.qi];
   return { t: "question", qi: p.qi, total: N, text: q.frage, answers: q.antworten, score: p.score,
-    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, lz: q.lernzettel, session: S.session };
+    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, stelle: q.stelle, bild: q.bild, bilder: q.bilder, ohneNamen: q.ohneNamen, session: S.session,
+    zeit: q.zeit + (p.extra || 0), rest: p.ende ? Math.max(0, (p.ende - Date.now()) / 1000) : undefined };
 }
 function resultMsg(p, qi) {
   const q = QZ.fragen[qi], a = p.answers[qi];
@@ -421,6 +509,8 @@ function parts(p) {
 }
 function doneMsg(p) { return { t: "done", score: p.score, correct: p.correct, total: N, parts: parts(p), rank: rankOf(p), of: S.players.size }; }
 function sendState(p) {
+  if (S.phase === "lobby") return p.conn.send({ t: "lobby", n: list().filter((x) => x.online).length });
+  if (S.phase === "go") return p.conn.send({ t: "go", in: Math.max(0, S.goAt - Date.now()) / 1000 });
   if (p.done) return p.conn.send(doneMsg(p));
   p.conn.send(questionMsg(p));
   if (p.answers[p.qi]) p.conn.send(resultMsg(p, p.qi));
@@ -429,7 +519,9 @@ function answer(p, qi, choice) {
   if (p.done || qi !== p.qi) return;
   if (p.answers[qi]) return p.conn.send(resultMsg(p, qi));
   const q = QZ.fragen[qi];
-  if (!(choice >= 0 && choice < q.antworten.length)) return;
+  if (!(choice >= -1 && choice < q.antworten.length)) return;
+  if (p.ende && Date.now() > p.ende + KULANZ) choice = -1; // zu spät
+  clearTimeout(p.tm);
   const ok = choice === q.richtig;
   p.answers[qi] = { choice, ok };
   if (ok) { p.score += POINTS; p.correct++; }
@@ -437,9 +529,24 @@ function answer(p, qi, choice) {
   list().forEach((x) => { if (x.done && x.online && x !== p) x.conn.send({ t: "rank", rank: rankOf(x), of: S.players.size }); });
   refresh();
 }
+// Uhr: läuft ab dem Moment, in dem der Spieler die Frage sieht. Neu laden bringt keine Extrazeit.
+const KULANZ = 2000; // Millisekunden für die Übertragung
+function uhr(p) {
+  clearTimeout(p.tm);
+  const qi = p.qi;
+  p.tm = setTimeout(() => { if (p.qi === qi && !p.answers[qi]) answer(p, qi, -1); }, Math.max(0, p.ende - Date.now()) + KULANZ + 500);
+}
+function startUhr(p, qi) {
+  if (p.done || qi !== p.qi || p.ende || p.answers[qi]) return;
+  p.ende = Date.now() + QZ.fragen[qi].zeit * 1000; uhr(p);
+}
+function jokerZeit(p, qi) {
+  if (p.done || qi !== p.qi || !p.ende || p.answers[qi] || (p.joker || 0) >= 3) return;
+  p.joker = (p.joker || 0) + 1; p.extra = (p.extra || 0) + JOKER_ZEIT; p.ende += JOKER_ZEIT * 1000; uhr(p);
+}
 function next(p) {
   if (p.done || !p.answers[p.qi]) return;
-  p.qi++;
+  p.qi++; p.ende = 0; p.extra = 0; clearTimeout(p.tm);
   if (p.qi >= N) { p.done = true; p.qi = N; }
   sendState(p);
   refresh();
@@ -447,7 +554,7 @@ function next(p) {
 
 function onConn(c) {
   c.on("data", (m) => handle(c, m));
-  c.on("close", () => { const p = c.player; if (p && p.conn === c) { p.online = false; refresh(); } });
+  c.on("close", () => { const p = c.player; if (p && p.conn === c) { p.online = false; if (S.phase === "lobby") { S.players.delete(p.id); lobbyInfo(); } refresh(); } });
 }
 function handle(c, m) {
   if (!m || !m.t) return;
@@ -461,14 +568,16 @@ function handle(c, m) {
     if (!p) { p = { id, qi: 0, answers: [], score: 0, correct: 0, done: false, joined: Date.now() }; S.players.set(id, p); }
     Object.assign(p, prof, { conn: c, online: true });
     c.player = p;
-    sendState(p);
+    if (S.phase === "lobby") lobbyInfo(); else sendState(p);
     refresh();
     return;
   }
   const p = c.player;
-  if (!p) return;
+  if (!p || S.phase !== "run") return;
   if (m.t === "answer") answer(p, +m.qi, +m.choice);
   if (m.t === "next") next(p);
+  if (m.t === "start") startUhr(p, +m.qi);
+  if (m.t === "joker") jokerZeit(p, +m.qi);
 }
 
 // ---------- Test-Bots ----------
@@ -484,16 +593,17 @@ function addBots(n) {
     S.players.set(p.id, p);
     const skill = 0.45 + Math.random() * 0.45;
     const step = () => {
-      if (p.done || !S.players.has(p.id)) return;
+      if (p.done || S.players.get(p.id) !== p) return;
+      if (S.phase !== "run") return setTimeout(step, 600 + Math.random() * 900);
       const q = QZ.fragen[p.qi];
       const wrong = q.antworten.map((_, i) => i).filter((i) => i !== q.richtig);
-      answer(p, p.qi, Math.random() < skill ? q.richtig : wrong[Math.floor(Math.random() * wrong.length)]);
+      answer(p, p.qi, Math.random() < 0.05 ? -1 : Math.random() < skill ? q.richtig : wrong[Math.floor(Math.random() * wrong.length)]);
       setTimeout(() => { next(p); setTimeout(step, 1500 + Math.random() * 4500); }, 900);
     };
     setTimeout(step, 1200 + Math.random() * 3000);
     added++;
   }
-  refresh();
+  lobbyInfo(); refresh();
 }
 
 // ---------- Start: Verbindung öffnen ----------
@@ -518,15 +628,20 @@ function showCenter(title, text) {
 // ---------- Passwort & entschlüsseln ----------
 const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const b64e = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
-async function decryptQuiz(key) {
-  const d = window.QUIZ_ENC;
+async function decryptQuiz(key, aus) {
+  const d = aus || eigene() || window.QUIZ_ENC;
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(d.iv) }, key, b64d(d.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function keyFromPassword(pw) {
   const d = window.QUIZ_ENC;
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(d.salt), iterations: d.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(d.salt), iterations: d.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+}
+// geladene Fragen, sonst die mitgelieferten
+async function oeffne(key) {
+  KEY = key;
+  try { return await decryptQuiz(key); } catch (e) { return decryptQuiz(key, window.QUIZ_ENC); }
 }
 function start(quiz) { QZ = quiz; QZ.fragen = flattenQuiz(quiz); boot(); }
 function renderGate(error) {
@@ -538,19 +653,22 @@ function renderGate(error) {
       <label class="remember"><input type="checkbox" id="rem" checked> Auf diesem Gerät merken</label>
       ${error ? `<div class="err">${esc(error)}</div>` : ""}
       <button class="btn" id="ok" style="width:100%;margin-top:1.2rem">Entsperren →</button>
+      <button class="btn ghost" id="lhome" style="width:100%;margin-top:.6rem">← Start</button>
     </div></main>`;
   const pw = document.getElementById("pw"), ok = document.getElementById("ok");
   const go = async () => {
     ok.disabled = true; ok.textContent = "Prüfe …";
     try {
       const key = await keyFromPassword(pw.value);
-      const quiz = await decryptQuiz(key);
+      await decryptQuiz(key, window.QUIZ_ENC); // prüft das Passwort
+      const quiz = await oeffne(key);
       const raw = await crypto.subtle.exportKey("raw", key);
       if (document.getElementById("rem").checked) { try { localStorage.setItem(KEY_STORE, b64e(raw)); } catch (e) {} }
       start(quiz, raw);
     } catch (e) { renderGate("Falsches Passwort."); }
   };
   ok.onclick = go;
+  document.getElementById("lhome").onclick = toStart;
   pw.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   pw.focus();
 }
@@ -561,14 +679,16 @@ async function init() {
   if (raw) {
     try {
       const bytes = b64d(raw);
-      const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
-      return start(await decryptQuiz(key), bytes.buffer);
+      const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+      await decryptQuiz(key, window.QUIZ_ENC);
+      return start(await oeffne(key), bytes.buffer);
     } catch (e) { try { localStorage.removeItem(KEY_STORE); } catch (x) {} }
   }
   renderGate();
 }
 window.addEventListener("resize", () => refresh());
-window.addEventListener("beforeunload", (e) => { if (list().some((p) => p.online && !p.bot)) { e.preventDefault(); e.returnValue = ""; } });
+// Nicht aus Versehen schließen, während gespielt wird
+window.addEventListener("beforeunload", (e) => { if (!IN_CLAUDE && S.phase !== "lobby" && list().some((p) => p.online && !p.bot)) e.preventDefault(); });
 init();
 </script>
 </body>

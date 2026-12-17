@@ -1,0 +1,38 @@
+/* Abschluss einer Übung (finish.js): hell, zwei Flächen, Herr Mertz in der Mitte */
+.fin{position:fixed;inset:0;z-index:60;background:var(--c2);color:var(--ink);overflow:hidden}
+.fin canvas{position:absolute;inset:0;width:100%;height:100%}
+.fin-build{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.6rem}
+.fin-build b{font:400 min(15rem,42vw,38vh)/.9 var(--display)}
+.fin-dots{display:flex;gap:.5rem}
+.fin-dots i{width:min(2.6rem,9.6vw);aspect-ratio:1;border-radius:50%;background:var(--ink)}
+.fin-dots i.no{background:#fff}
+.fin-dots svg{display:block;width:100%;height:100%}
+.fin-dots path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fin-dots .no path{stroke:var(--bad)}
+.fin-scroll{position:absolute;inset:0;overflow:hidden auto}
+.fin-hero{min-height:100%;display:grid;grid-template-columns:minmax(0,26rem);justify-content:center;align-content:center;padding:1rem 1.25rem}
+.fin-hero h1{margin:0 -1rem;text-align:center;text-transform:uppercase;white-space:nowrap;font:400 min(5rem,11vh,calc(90vw / (var(--len) * .74)))/1 var(--display)}
+.fin-stand{position:relative;display:grid;justify-items:center;margin-top:clamp(.8rem,3vh,1.8rem)}
+.fin-stand .teacher-fig{position:relative;height:clamp(9rem,33vh,18rem);width:auto;aspect-ratio:64/91;margin-bottom:-.25rem;cursor:pointer}
+.fin-disc{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;aspect-ratio:1;border-radius:50%;background:#e9c46a}
+.fin-panel{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:1.6rem;box-shadow:inset 0 0 0 3px var(--ink),0 7px 0 var(--ink);padding:1rem 0 1.05rem;margin-bottom:7px}
+.fin-panel>div{text-align:center}
+.fin-panel .bad{border-left:2px solid var(--line)}
+.fin-panel b{display:block;font:400 clamp(2.8rem,9vh,4.2rem)/1 var(--display);color:var(--c7)}
+.fin-panel .bad b{color:var(--bad)}
+.fin-panel .bad.null b{color:var(--c3)}
+.fin-panel span{font-weight:700;font-size:1.05rem}
+.fin-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1.2rem;margin-top:1.1rem}
+.fin-btns .btn{flex:1 0 100%;min-height:3.6rem;font-size:1.1rem;background:#e9c46a;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),0 5px 0 var(--ink);margin-bottom:5px}
+.fin-btns .btn:hover{background:#f0d28a}
+.fin-btns .lnk{border:0;background:none;color:#fff;font:700 1rem/1 var(--sans);min-height:2.9rem;padding:0 .4rem}
+.fin-btns .lnk:hover{text-decoration:underline;text-underline-offset:.25em}
+.fin-btns button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fin-fails{max-width:36rem;margin:0 auto;padding:1.2rem 1.25rem 2.4rem}
+.fin-fails h2{margin:0 0 .9rem;text-align:center;color:#fff;font:400 1.5rem/1.1 var(--display);text-transform:uppercase}
+.fin-fails ol{list-style:none;margin:0;padding:.3rem 1.25rem;background:#fff;border-radius:1.6rem;box-shadow:inset 0 0 0 3px var(--ink),0 7px 0 var(--ink)}
+.fin-fails li{padding:1rem 0;overflow-wrap:anywhere}
+.fin-fails li+li{border-top:2px solid var(--line)}
+.fin-fails b{display:block;line-height:1.3}
+.fin-fails p{margin:.3rem 0 0;line-height:1.35}
+.fin-fails .so{color:var(--c7);font-weight:700}.fin-fails .du{color:var(--muted)}

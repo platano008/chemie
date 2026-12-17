@@ -1,13 +1,13 @@
 // Fragen NUR für den Testmodus (öffentlich, keine echten Quizfragen).
 window.TESTQUIZ = {
   themen: [
-    { thema: "Aldehyde", lernzettel: "lernzettel-aldehyde.html", fragen: [
-      { frage: "Testfrage: Welches Element hat das Symbol O?", antworten: ["Gold", "Sauerstoff", "Osmium", "Ozon"], richtig: 1 },
-      { frage: "Testfrage: Wie viele C-Atome hat Propan?", antworten: ["1", "2", "3", "4"], richtig: 2 }
+    { thema: "Aldehyde", fragen: [
+      { frage: "Testfrage: Welche Endung haben Aldehyde?", bild: ["?Propanal"], antworten: ["-ol", "-al", "-on", "-an"], richtig: 1, zeit: 12 },
+      { frage: "Testfrage: Welcher Alkohol wird zum Aldehyd oxidiert?", antworten: ["tertiärer Alkohol", "sekundärer Alkohol", "primärer Alkohol", "keiner davon"], bilder: ["tertiärer Alkohol", "sekundärer Alkohol", "primärer Alkohol", ""], richtig: 2, zeit: 20 }
     ] },
-    { thema: "Ketone", lernzettel: "lernzettel-ketone.html", fragen: [
-      { frage: "Testfrage: Welche Formel hat Wasser?", antworten: ["H₂O", "CO₂", "O₂", "H₂O₂"], richtig: 0 },
-      { frage: "Testfrage: Was ist leichter als Luft?", antworten: ["CO₂", "Helium", "Argon", "Chlor"], richtig: 1 }
+    { thema: "Ketone", fragen: [
+      { frage: "Testfrage: Welches ist das kleinste Keton?", antworten: ["Propanon", "Butanon", "Pentan-2-on", "Pentan-3-on"], bilder: ["Propanon", "Butanon", "Pentan-2-on", "Pentan-3-on"], richtig: 0, zeit: 20 },
+      { frage: "Testfrage: Welcher Stoff hat die höchste Siedetemperatur?", antworten: ["Propan", "Propan-1-ol", "Propanal", "Propanon"], bilder: ["Propan", "Propan-1-ol", "Propanal", "Propanon"], richtig: 1, zeit: 25 }
     ] }
   ]
 };

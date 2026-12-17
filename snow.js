@@ -71,10 +71,10 @@
     document.body.appendChild(cv);
     size(); addEventListener("resize", size);
     raf = requestAnimationFrame(frame);
-    const check = () => set(!document.querySelector(".game"));
+    const check = () => set(!document.querySelector(".game,.fin"));
     new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
     check();
-    document.addEventListener("visibilitychange", () => set(!document.hidden && !document.querySelector(".game")));
+    document.addEventListener("visibilitychange", () => set(!document.hidden && !document.querySelector(".game,.fin")));
   }
   window.snowfall = { set };
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
