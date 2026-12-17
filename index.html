@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1797536502">
-<link rel="stylesheet" href="struktur.css?v=1797536502">
-<link rel="stylesheet" href="finish.css?v=1797536502">
-<link rel="stylesheet" href="lernzettel.css?v=1797536502">
-<link rel="stylesheet" href="labor.css?v=1797536502">
-<link rel="stylesheet" href="handy.css?v=1797536502">
-<link rel="stylesheet" href="tikstoff.css?v=1797536502">
+<link rel="stylesheet" href="style.css?v=1797537166">
+<link rel="stylesheet" href="struktur.css?v=1797537166">
+<link rel="stylesheet" href="finish.css?v=1797537166">
+<link rel="stylesheet" href="lernzettel.css?v=1797537166">
+<link rel="stylesheet" href="labor.css?v=1797537166">
+<link rel="stylesheet" href="handy.css?v=1797537166">
+<link rel="stylesheet" href="tikstoff.css?v=1797537166">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -219,21 +219,21 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1797536502"></script>
-<script src="lernzettel.js?v=1797536502"></script>
-<script src="teacher.js?v=1797536502"></script>
-<script src="snow.js?v=1797536502" defer></script>
-<script src="avatar.js?v=1797536502"></script>
-<script src="struktur.js?v=1797536502"></script>
-<script src="builder.js?v=1797536502"></script>
-<script src="games.js?v=1797536502"></script>
-<script src="uebungen.js?v=1797536502"></script>
-<script src="testfragen.js?v=1797536502"></script>
-<script src="dev.js?v=1797536502"></script>
-<script src="finish.js?v=1797536502"></script>
-<script src="labor.js?v=1797536502"></script>
-<script src="tikstoff.js?v=1797536502"></script>
-<script src="handy.js?v=1797536502"></script>
+<script src="net.js?v=1797537166"></script>
+<script src="lernzettel.js?v=1797537166"></script>
+<script src="teacher.js?v=1797537166"></script>
+<script src="snow.js?v=1797537166" defer></script>
+<script src="avatar.js?v=1797537166"></script>
+<script src="struktur.js?v=1797537166"></script>
+<script src="builder.js?v=1797537166"></script>
+<script src="games.js?v=1797537166"></script>
+<script src="uebungen.js?v=1797537166"></script>
+<script src="testfragen.js?v=1797537166"></script>
+<script src="dev.js?v=1797537166"></script>
+<script src="finish.js?v=1797537166"></script>
+<script src="labor.js?v=1797537166"></script>
+<script src="tikstoff.js?v=1797537166"></script>
+<script src="handy.js?v=1797537166"></script>
 <script>
 const app = document.getElementById("app");
 const RAUM = "quiz"; // es gibt genau ein Quiz
@@ -633,7 +633,7 @@ function uhrStart() {
   const q = P.q;
   clearInterval(P.uhr);
   if (!q.zeit) return;
-  if (!q.ende) { q.ende = Date.now() + (q.rest === undefined ? q.zeit : q.rest) * 1000; P.conn.send({ t: "start", qi: q.qi }); }
+  if (!q.ende) { q.ende = Date.now() + (q.rest == null ? q.zeit : q.rest) * 1000; P.conn.send({ t: "start", qi: q.qi }); }
   uhrTick(); P.uhr = setInterval(uhrTick, 200);
 }
 function uhrTick() {
