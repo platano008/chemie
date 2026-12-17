@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz leiten – Mertzlab</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1797540238">
-<link rel="stylesheet" href="../struktur.css?v=1797540238">
-<link rel="stylesheet" href="../feier.css?v=1797540238">
+<link rel="stylesheet" href="../style.css?v=1797541215">
+<link rel="stylesheet" href="../struktur.css?v=1797541215">
+<link rel="stylesheet" href="../feier.css?v=1797541215">
 <style>
   html{color-scheme:light}
   html,body{height:100%}
@@ -143,19 +143,19 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="../qr.js?v=1797540238"></script>
+<script src="../qr.js?v=1797541215"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="../net.js?v=1797540238"></script>
-<script src="../avatar.js?v=1797540238"></script>
-<script src="fragen.enc.js?v=1797540238"></script>
-<script src="../struktur.js?v=1797540238"></script>
-<script src="../uebungen.js?v=1797540238"></script>
-<script src="../lernzettel.js?v=1797540238"></script>
-<script src="../dev.js?v=1797540238"></script>
-<script src="../teacher.js?v=1797540238"></script>
-<script src="../finish.js?v=1797540238"></script>
-<script src="../feier.js?v=1797540238"></script>
+<script src="../net.js?v=1797541215"></script>
+<script src="../avatar.js?v=1797541215"></script>
+<script src="fragen.enc.js?v=1797541215"></script>
+<script src="../struktur.js?v=1797541215"></script>
+<script src="../uebungen.js?v=1797541215"></script>
+<script src="../lernzettel.js?v=1797541215"></script>
+<script src="../dev.js?v=1797541215"></script>
+<script src="../teacher.js?v=1797541215"></script>
+<script src="../finish.js?v=1797541215"></script>
+<script src="../feier.js?v=1797541215"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -523,7 +523,7 @@ function neueRunde() {
 function questionMsg(p) {
   const q = QZ.fragen[p.qi];
   return { t: "question", qi: p.qi, total: N, text: q.frage, answers: q.antworten, score: p.score,
-    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, stelle: q.stelle, bild: q.bild, bilder: q.bilder, ohneNamen: q.ohneNamen, session: S.session,
+    thema: q.thema, ti: q.ti, tCount: q.tCount, tqi: q.tqi, tTotal: q.tTotal, stelle: q.stelle, hilfe: q.hilfe, bild: q.bild, bilder: q.bilder, ohneNamen: q.ohneNamen, session: S.session,
     zeit: q.zeit + (p.extra || 0), rest: p.ende ? Math.max(0, (p.ende - Date.now()) / 1000) : undefined };
 }
 function resultMsg(p, qi) {

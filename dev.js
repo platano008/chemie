@@ -13,7 +13,7 @@ function devSolution(a) {
 // Welche Stelle im Lernzettel zeigt Herr Mertz?
 function devStelle(a) {
   const s = window.stelleFuer && LZ_STELLEN[stelleFuer(a)];
-  return `<div class="devlz">📖 ${s ? esc(s.n) : "keine Stelle gefunden"}</div>`;
+  return `<div class="devlz">📖 ${s ? esc(s.n) + ": „" + esc(a.hilfe || s.t) + "“" : "keine Stelle gefunden"}</div>`;
 }
 function devList(fragen) {
   const KIND = { bauen: "Baukasten", luecke: "Periodensystem", namen: "Namens-Puzzle", sortieren: "Sortieren", tau: "Tauziehen", oxid: "Atome klauen", ausweis: "Gefälschter Ausweis", reaktion: "Reaktion bauen" };

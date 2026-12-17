@@ -2,6 +2,7 @@
 //
 // LZ_STELLEN: jede Stelle hat n (Name), s (Seite 1–3), b (Markierungen [x0, y0, x1, y1] in PDF-Punkten, A4 = 596 × 843),
 //   t (was Herr Mertz dazu sagt), k (Stichwörter mit Gewicht, damit auch Quizfragen automatisch passen).
+// Eigener Spruch zu einer Frage:  hilfe: "…"  (sonst gilt t)
 // Feste Zuordnung: in einer Aufgabe oder Quizfrage  stelle: "al-name"  angeben. Sonst sucht stelleFuer() selbst.
 window.LZ_STELLEN = {
   "fehling": { n: "steht nicht auf dem Lernzettel", t: "Fehling steht nicht auf dem Zettel. Merk dir: Aldehyde lassen sich weiter oxidieren, Ketone nicht.", k: [[/fehling|tollens|silberspiegel|benedict/, 10]] },
@@ -23,6 +24,20 @@ window.LZ_STELLEN = {
   "oz": { n: "05 Oxidationszahlen", s: 2, b: [[303, 340, 555, 412]], t: "Vergleich vorher und nachher.", k: [[/oxidationszahl/, 7], [/redu[kz]/, 4]] },
   "tertiaer": { n: "06 Tertiärer Alkohol", s: 2, b: [[48, 597, 224, 626], [41, 631, 280, 654]], v: [41, 470, 281, 654], t: "Entscheidend ist das H am C mit der OH-Gruppe.", k: [[/tertiär/, 5], [/keine reaktion|reagiert nicht|nicht oxidier/, 3]] },
   "methanon": { n: "07 Warum kein Methanon?", s: 2, b: [[317, 556, 555, 597], [317, 601, 555, 625]], t: "Zähl mit: Ein Keton braucht links und rechts ein C.", k: [[/methanon|ethanon/, 3], [/(kleinste|erste|einfachste)\S* keton|mindestens/, 5]] },
+  // Genauere Stellen (nur über stelle: "…", werden nicht automatisch gesucht)
+  "al-nummer": { n: "03 Aldehyde · Nummer", s: 1, b: [[223, 438, 373, 465], [229, 489, 357, 592]], t: "Schau auf die blauen Nummern.", k: [] },
+  "al-endung": { n: "03 Aldehyde · Endung", s: 1, b: [[223, 465, 373, 482], [274, 578, 322, 591]], t: "Schau auf die blaue Endung.", k: [] },
+  "propanal": { n: "03 Propanal", s: 1, b: [[229, 489, 357, 592]], t: "So sieht Propanal aus.", k: [] },
+  "ke-nummer": { n: "04 Ketone · Nummer", s: 1, b: [[407, 421, 547, 448], [411, 469, 552, 526]], t: "Schau auf die blauen Nummern.", k: [] },
+  "ke-endung": { n: "04 Ketone · Endung", s: 1, b: [[407, 447, 547, 464], [449, 528, 514, 540]], t: "Schau auf die blaue Endung.", k: [] },
+  "o-atom": { n: "02 Carbonylgruppe · O-Atom", s: 1, b: [[48, 404, 182, 458]], t: "Lies alles, was hier über das O steht.", k: [] },
+  "h-ab": { n: "05 Welche H gehen ab?", s: 2, b: [[44, 108, 172, 179], [41, 380, 261, 394]], t: "Zwei H sind hier farbig.", k: [] },
+  "h-ab-ke": { n: "05 Welche H gehen ab?", s: 2, b: [[44, 213, 162, 306], [41, 380, 261, 394]], t: "Zwei H sind hier farbig.", k: [] },
+  "cu": { n: "05 Weg der Elektronen · Kupfer", s: 2, b: [[41, 351, 261, 366]], t: "Folge den Elektronen zum Cu²⁺.", k: [] },
+  "h-bruecke": { n: "09 H-Brücke zum Wasser", s: 3, b: [[342, 72, 534, 247], [317, 256, 556, 284]], t: "Schau auf die gepunktete Linie.", k: [] },
+  "kette": { n: "09 Löslichkeit · Kettenlänge", s: 3, b: [[317, 282, 556, 310], [317, 314, 555, 350]], t: "Achte auf die Länge der Kette.", k: [] },
+  "gemeinsam": { n: "10 Aldehyd vs Keton · gemeinsam", s: 3, b: [[41, 568, 320, 590]], t: "Das steht in der letzten Zeile.", k: [] },
+  "steckbrief": { n: "09 und 10 · Steckbrief", s: 3, b: [[41, 420, 432, 548], [317, 282, 556, 350]], t: "Vergleich Zeile für Zeile.", k: [] },
   "propanon": { n: "07 Propanon", s: 2, b: [[468, 474, 553, 553]], t: "Vergleich die Formel mit diesem Molekül.", k: [[/propanon/, 1]] },
   "sdp": { n: "08 Siedetemperaturen", s: 3, b: [[41, 81, 280, 160], [41, 249, 280, 273]], t: "Vergleich die Temperaturen in der Tabelle.", k: [[/siede|sdp|gasförmig|°c/, 6]] },
   "kraefte": { n: "08 Kräfte zwischen den Molekülen", s: 3, b: [[41, 182, 280, 239], [41, 249, 280, 273]], t: "Je stärker die Kräfte, desto höher der Siedepunkt.", k: [[/van[- ]der[- ]waals|dipol|zwischenmolekular|kräfte/, 6], [/h-brück|wasserstoffbrück/, 3]] },

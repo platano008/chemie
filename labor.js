@@ -4,9 +4,9 @@
 window.LABOR = {
   titel: "Dev-Fragen", thema: "Neue Ideen",
   aufgaben: [
-    { typ: "oxid", titel: "Atome klauen", idee: "Direkt im Molekül antippen, dann läuft die Reaktion ab.", stelle: "ox-sek",
+    { typ: "oxid", titel: "Atome klauen", idee: "Direkt im Molekül antippen, dann läuft die Reaktion ab.", stelle: "h-ab-ke",
       frage: "Das O²⁻ holt sich zwei H-Atome und wird zu Wasser. Welche? Tipp sie an!", antwort: "Das H am C mit der OH-Gruppe und das H der OH-Gruppe" },
-    { typ: "ausweis", titel: "Gefälschter Ausweis", idee: "Nicht die Lösung suchen, sondern die Fehler.", stelle: "vergleich",
+    { typ: "ausweis", titel: "Gefälschter Ausweis", idee: "Nicht die Lösung suchen, sondern die Fehler.", stelle: "steckbrief",
       frage: "Dieser Ausweis ist gefälscht! Finde die drei Fehler.", name: "Propanon", antwort: "Propanon ist ein Keton, entsteht aus einem sekundären Alkohol und mischt sich mit Wasser",
       zeilen: [["Familie", "Aldehyde", "Ketone"], ["Endung", "-on"], ["C-Atome", "3"], ["Entsteht aus", "primärem Alkohol", "sekundärem Alkohol"], ["Siedet bei", "56 °C"], ["Job", "Nagellackentferner"], ["In Wasser", "schwimmt oben", "mischt sich"]] },
     { typ: "tau", titel: "Tauziehen", idee: "Die Elektronen mit dem Finger dahin ziehen, wo sie sitzen.", stelle: "polar",
