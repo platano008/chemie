@@ -1,9 +1,28 @@
 // TikStoff: Kurzclips auf dem Handy (handy.js öffnet die App mit TikStoff.start(...)).
+// Clips ohne f sind nur zum Anschauen und zählen nicht mit.
 // CLIPS: wer, t = Text, f = Frage, a = [richtig, falsch], w = Erklärung, likes, k = Kommentare [wer, Text], sz = Szene (Bewegung in tikstoff.css)
 window.TikStoff = (function () {
   const mol = (n, l, t, w, c) => `<div class="tk-m ${c || ""}" style="left:${l}%;top:${t}%;width:${w}%">${STRUKTUR.svg(n)}<b>${n}</b></div>`;
   const mertz = (p) => `<div class="teacher-fig ${p}">${window.Teacher ? Teacher.svg() : ""}</div>`;
+  const KUERBIS = `<g class="kb"><path d="M0 -17 q-2 -9 5 -12" fill="none" stroke="#2e7d4f" stroke-width="6" stroke-linecap="round"/><ellipse rx="25" ry="19" fill="#e07a2b" stroke="#111827" stroke-width="4"/><path d="M-9 -17 q-9 17 0 34 M9 -17 q9 17 0 34" fill="none" stroke="#b55a17" stroke-width="3"/><path d="M-13 -4 l5 -5 l4 6z M13 -4 l-5 -5 l-4 6z M-10 6 q10 8 20 0" fill="#111827" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+  const fenster = (x, y) => `<rect x="${x}" y="${y}" width="30" height="34" rx="3" fill="#c9d9f0" stroke="#111827" stroke-width="4"/><path d="M${x + 15} ${y} v34 M${x} ${y + 17} h30" stroke="#111827" stroke-width="3"/>`;
   const CLIPS = [
+    { id: "kuerbis", wer: "herr_mertz", av: "HM", t: "Kürbis-Katapult, Versuch 1 🎃 Keine Sorge: Es ist Sonntag, die Schule ist leer.", likes: 3110,
+      k: [["grundschule", "Das war unser Dach."], ["kuerbis", "Ich kann fliegen! … oh."], ["hausmeister", "Ich hatte heute frei."], ["herr_mertz", "Versuch 2 gibt es mit Fallschirm."]],
+      sz: `<div class="kk"><svg viewBox="0 0 900 400">
+        <rect x="-60" y="338" width="1300" height="400" fill="#2e7d4f"/><path d="M-60 338 H1240" stroke="#111827" stroke-width="5"/>
+        <path d="M400 338 q0 -46 34 -46 q12 -30 44 -18 q36 -8 40 30 q22 6 20 34z" fill="#3f9462" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+        <g class="kk-haus"><path d="M815 196 V96" stroke="#111827" stroke-width="5"/><path d="M815 98 h44 l-11 13 l11 13 h-44z" fill="#e9c46a" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="620" y="206" width="230" height="132" fill="#fff" stroke="#111827" stroke-width="5"/><path d="M604 208 L642 148 H828 L866 208Z" fill="#c0392b" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+          ${fenster(638, 262)}${fenster(682, 262)}${fenster(760, 262)}${fenster(804, 262)}<rect x="721" y="272" width="30" height="66" fill="#2f5d9e" stroke="#111827" stroke-width="4"/>
+          <rect x="644" y="216" width="182" height="32" rx="6" fill="#e9c46a" stroke="#111827" stroke-width="4"/><text x="735" y="239" text-anchor="middle" class="kk-t">GRUNDSCHULE</text>
+          <g transform="rotate(-5 736 298)"><rect x="714" y="290" width="44" height="18" rx="3" fill="#fff" stroke="#111827" stroke-width="3"/><text x="736" y="304" text-anchor="middle" class="kk-z">ZU</text></g></g>
+        <g class="kk-platsch"><path d="M735 108 l14 24 l28 -16 l-4 30 l34 2 l-24 22 l20 22 l-34 0 l2 28 l-22 -14 l-14 30 l-14 -30 l-22 14 l2 -28 l-34 0 l20 -22 l-24 -22 l34 -2 l-4 -30 l28 16z" fill="#e07a2b" stroke="#111827" stroke-width="5" stroke-linejoin="round"/><ellipse cx="735" cy="172" rx="26" ry="20" fill="#f3b23c"/></g>
+        <text x="735" y="86" text-anchor="middle" class="kk-wort">PLATSCH!</text>
+        <g class="kk-arm"><path d="M262 282 L166 300" stroke="#8a5a34" stroke-width="13" stroke-linecap="round"/><path d="M140 290 q8 28 44 12" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/><g transform="translate(158 276)">${KUERBIS}</g></g>
+        <path d="M206 330 L262 276 L316 330Z" fill="none" stroke="#111827" stroke-width="19" stroke-linejoin="round"/><path d="M206 330 L262 276 L316 330Z" fill="none" stroke="#b07a48" stroke-width="11" stroke-linejoin="round"/>
+        <circle cx="208" cy="330" r="17" fill="#e9c46a" stroke="#111827" stroke-width="5"/><circle cx="316" cy="330" r="17" fill="#e9c46a" stroke="#111827" stroke-width="5"/><circle cx="262" cy="280" r="8" fill="#fff" stroke="#111827" stroke-width="4"/>
+        <g class="kk-x"><g class="kk-y"><g class="kk-r">${KUERBIS}</g></g></g></svg>${mertz("t-nod")}</div>` },
     { id: "wasser", wer: "decanal", av: "C₁₀", t: "POV: Alle springen ins Wasser und du hast 10 C-Atome 🥲", f: "Warum schwimmt Decanal oben?", a: ["Die lange Kette ist unpolar", "Es hat keine C=O"], w: "Je länger die Kette, desto schlechter löslich.", likes: 208,
       k: [["propanon", "Komm rein, ist voll schön hier 🌊"], ["wasser", "Sorry, ich steh nur auf polar."], ["decanal", "Danke für nichts."]],
       sz: `<div class="tk-see"></div>${mol("Decanal", 2, 8, 98, "boje")}${mol("Propanon", 28, 56, 46, "taucht")}` },
@@ -33,6 +52,8 @@ window.TikStoff = (function () {
   const BLASE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 C6.5 3.5 2.5 7 2.5 11.3 C2.5 15.6 6.5 19 12 19 C12.9 19 13.7 18.9 14.5 18.7 L19 21 L18.3 16.9 C20.3 15.6 21.5 13.6 21.5 11.3 C21.5 7 17.5 3.5 12 3.5Z"/></svg>`;
   const PFEIL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 16 L19 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+  const FRAGEN = CLIPS.filter((c) => c.f);
+
   // root: Bildschirm des Handys, S: gespeicherter Stand, save(): speichern
   function start(root, S, save) {
     const M = S.tik || (S.tik = {}), of = (id) => M[id] || (M[id] = {});
@@ -41,10 +62,10 @@ window.TikStoff = (function () {
       return `<article data-id="${c.id}" class="s-${c.id}"><div class="tk-sz" aria-hidden="true">${c.sz}</div>
         <div class="tk-rail"><span class="tk-av">${c.av}</span><button class="like ${s.like ? "on" : ""}" aria-label="Gefällt mir">${HERZ}<small>${c.likes + (s.like ? 1 : 0)}</small></button><button class="komm" aria-label="Kommentare">${BLASE}<small>${c.k.length}</small></button>${i < CLIPS.length - 1 ? `<button class="next" aria-label="Nächster Clip">${PFEIL}</button>` : ""}</div>
         <div class="tk-txt"><b>@${c.wer}</b><p>${c.t}</p></div>
-        <div class="tk-q"><strong role="status">${c.f}</strong><div>${opt.map((j) => `<button data-a="${j}">${c.a[j]}</button>`).join("")}</div></div></article>`;
+        ${!c.f ? "" : `<div class="tk-q"><strong role="status">${c.f}</strong><div>${opt.map((j) => `<button data-a="${j}">${c.a[j]}</button>`).join("")}</div></div>`}</article>`;
     }).join("")}</div></div>`;
     const feed = root.querySelector(".tk-feed"), arts = [...feed.children], zahl = root.querySelector("header span");
-    const count = () => (zahl.textContent = `${CLIPS.filter((c) => of(c.id).ok !== undefined).length} von ${CLIPS.length}`);
+    const count = () => (zahl.textContent = `${FRAGEN.filter((c) => of(c.id).ok !== undefined).length} von ${FRAGEN.length}`);
     count();
     const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.intersectionRatio > 0.6)), { root: feed, threshold: [0, 0.6, 0.9] });
     const go = (i) => arts[i] && feed.scrollTo({ top: arts[i].offsetTop, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -71,7 +92,8 @@ window.TikStoff = (function () {
         root.querySelector(".tk").appendChild(d); d.querySelector("button").focus({ preventScroll: true });
       };
     });
-    const offen = CLIPS.findIndex((c) => of(c.id).ok === undefined);
+    const offen = CLIPS.findIndex((c) => (c.f ? of(c.id).ok === undefined : !of(c.id).da));
+    arts.forEach((el, i) => { if (!CLIPS[i].f && i === Math.max(0, offen)) { of(CLIPS[i].id).da = 1; save(); } });
     if (offen > 0) feed.scrollTop = arts[offen].offsetTop;
   }
   return { start };

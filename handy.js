@@ -1,7 +1,8 @@
-// Das Handy unten rechts: vier Apps zum Üben.
+// Das Handy unten rechts: fünf Apps zum Üben.
 //   Oxidr     – Swipe-App: Du bist ein Aldehyd oder Keton und suchst den Alkohol, aus dem du entstehst
 //   Molgramm  – Chats mit Molekülen (CHATS: m = Nachrichten [wer?, Text], a = Antworten [Text, Reaktion bei falsch]; ohne Reaktion = richtig)
 //   TikStoff  – kurze Clips mit Fragen (tikstoff.js)
+//   C-Bahn    – Laufspiel mit Fragetoren (cbahn.js)
 //   Tresor    – Zahlencodes knacken (TRESORE)
 (function () {
   // ---------- Inhalte ----------
@@ -79,6 +80,7 @@
     mol: `<svg viewBox="0 0 60 60"><path d="M30 12 L46 21 V39 L30 48 L14 39 V21Z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><path d="M23 27 H37 M23 34 H32" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
     tresor: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="15" fill="none" stroke="#111827" stroke-width="4.5"/><path d="M30 8 V22 M30 38 V52 M8 30 H22 M38 30 H52" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><circle cx="30" cy="30" r="4" fill="#111827"/></svg>`,
     tik: `<svg viewBox="0 0 60 60"><path d="M30 8 C40 22 47 30 47 39 A17 17 0 0 1 13 39 C13 30 20 22 30 8Z" fill="#fff"/><path d="M25 30 V46 L39 38Z" fill="#111827" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+    bahn: `<svg viewBox="0 0 60 60"><path d="M19 52 L27 40 M41 52 L33 40" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><rect x="15" y="10" width="30" height="32" rx="8" fill="#fff" stroke="#111827" stroke-width="3.5"/><rect x="20" y="16" width="20" height="11" rx="2.5" fill="#2f5d9e"/><circle cx="22" cy="34.5" r="3" fill="#e9c46a" stroke="#111827" stroke-width="2"/><circle cx="38" cy="34.5" r="3" fill="#e9c46a" stroke="#111827" stroke-width="2"/></svg>`,
     back: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
   const btn = document.createElement("button");
@@ -105,8 +107,8 @@
   function home() {
     const now = new Date(), u = unread();
     view("home", `<div class="hy-clock"><b>${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b><span>${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</span></div>
-      <div class="hy-apps"><button data-app="oxidr"><i class="rot">${IC.oxidr}</i>Oxidr</button><button data-app="mol"><i class="blau">${IC.mol}</i>${u ? `<em>${u}</em>` : ""}Molgramm</button><button data-app="tik"><i class="tinte">${IC.tik}</i>TikStoff</button><button data-app="tresor"><i class="gold">${IC.tresor}</i>Tresor</button></div>`);
-    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor) };
+      <div class="hy-apps"><button data-app="oxidr"><i class="rot">${IC.oxidr}</i>Oxidr</button><button data-app="mol"><i class="blau">${IC.mol}</i>${u ? `<em>${u}</em>` : ""}Molgramm</button><button data-app="tik"><i class="tinte">${IC.tik}</i>TikStoff</button><button data-app="tresor"><i class="gold">${IC.tresor}</i>Tresor</button><button data-app="bahn"><i class="gruen">${IC.bahn}</i>C-Bahn</button></div>`);
+    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); } };
     $$("[data-app]").forEach((b) => (b.onclick = A[b.dataset.app]));
   }
 

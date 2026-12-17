@@ -1,0 +1,11 @@
+/* C-Bahn (cbahn.js) */
+.v-cbahn{background:var(--c2)}.v-cbahn .hy-screen{overflow:hidden}.v-cbahn .hy-home{background:#24497d;color:#fff}
+.cb{position:absolute;inset:0;overflow:hidden;touch-action:none;outline:none}.cb canvas{position:absolute;inset:0;width:100%;height:100%}
+.cb-hud{position:absolute;inset:.2em .9em auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.cb-pkt{font:400 1.7em/1 var(--display)}.cb-leben{display:flex;gap:.2em}.cb-leben i{width:1.7em;height:1.7em}.cb-leben svg{display:block;width:100%;fill:#fff;stroke:var(--ink);stroke-width:2.4}.cb-leben .an svg{fill:var(--bad)}
+.cb-frage{position:absolute;inset:2.5em .7em auto;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 3px var(--ink),0 5px 0 var(--ink);padding:.6em .7em .7em;text-align:center;pointer-events:none;animation:cbrein .25s cubic-bezier(.2,1.4,.4,1)}@keyframes cbrein{from{transform:translateY(-60%);opacity:0}}
+.cb-frage strong{display:block;font-size:1.1em;line-height:1.2}.cb-mol .l-mol{display:block;width:auto;height:min(5.4em,13dvh);margin:.2em auto}
+.cb-frage ol{list-style:none;margin:.45em 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}.cb-frage li{display:grid;place-items:center;border-radius:11px;background:var(--c1);box-shadow:inset 0 0 0 2px var(--ink);font-weight:800;font-size:.98em;min-height:2.3em;padding:.1em .2em}.cb-frage .hier{background:#e9c46a}
+.cb-ruf{position:absolute;left:0;right:0;top:47%;text-align:center;font:400 1.7em/1.1 var(--display);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}.cb-ruf.gut{color:#e9c46a}
+.cb-menu{position:absolute;left:1.1em;right:1.1em;top:50%;transform:translateY(-50%);background:#fff;border-radius:24px;box-shadow:inset 0 0 0 3px var(--ink),0 6px 0 var(--ink);padding:1.3em 1.2em 1.1em;text-align:center;display:grid;gap:.9em}.cb-menu h2{font-size:2.1em}.cb-menu p{font-weight:700;line-height:1.45}.cb-menu p:empty{display:none}.cb-menu p b{font:400 2.4em/1.1 var(--display);color:var(--c7)}.cb-menu.ende .cb-hilfe{display:none}
+.cb-hilfe{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:.5em}.cb-hilfe span{background:var(--c1);border-radius:14px;padding:.5em .2em;font-weight:800;font-size:1.3em;line-height:1.2}.cb-hilfe small{display:block;font-size:.62em;font-weight:700}
