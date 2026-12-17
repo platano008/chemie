@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1797538143">
-<link rel="stylesheet" href="struktur.css?v=1797538143">
-<link rel="stylesheet" href="finish.css?v=1797538143">
-<link rel="stylesheet" href="feier.css?v=1797538143">
-<link rel="stylesheet" href="lernzettel.css?v=1797538143">
-<link rel="stylesheet" href="labor.css?v=1797538143">
-<link rel="stylesheet" href="handy.css?v=1797538143">
-<link rel="stylesheet" href="tikstoff.css?v=1797538143">
+<title>Mertzlab</title>
+<link rel="stylesheet" href="style.css?v=1797539124">
+<link rel="stylesheet" href="struktur.css?v=1797539124">
+<link rel="stylesheet" href="finish.css?v=1797539124">
+<link rel="stylesheet" href="feier.css?v=1797539124">
+<link rel="stylesheet" href="lernzettel.css?v=1797539124">
+<link rel="stylesheet" href="labor.css?v=1797539124">
+<link rel="stylesheet" href="handy.css?v=1797539124">
+<link rel="stylesheet" href="tikstoff.css?v=1797539124">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -220,22 +220,21 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1797538143"></script>
-<script src="lernzettel.js?v=1797538143"></script>
-<script src="teacher.js?v=1797538143"></script>
-<script src="snow.js?v=1797538143" defer></script>
-<script src="avatar.js?v=1797538143"></script>
-<script src="struktur.js?v=1797538143"></script>
-<script src="builder.js?v=1797538143"></script>
-<script src="games.js?v=1797538143"></script>
-<script src="uebungen.js?v=1797538143"></script>
-<script src="testfragen.js?v=1797538143"></script>
-<script src="dev.js?v=1797538143"></script>
-<script src="finish.js?v=1797538143"></script>
-<script src="feier.js?v=1797538143"></script>
-<script src="labor.js?v=1797538143"></script>
-<script src="tikstoff.js?v=1797538143"></script>
-<script src="handy.js?v=1797538143"></script>
+<script src="net.js?v=1797539124"></script>
+<script src="lernzettel.js?v=1797539124"></script>
+<script src="teacher.js?v=1797539124"></script>
+<script src="snow.js?v=1797539124" defer></script>
+<script src="avatar.js?v=1797539124"></script>
+<script src="struktur.js?v=1797539124"></script>
+<script src="builder.js?v=1797539124"></script>
+<script src="games.js?v=1797539124"></script>
+<script src="uebungen.js?v=1797539124"></script>
+<script src="dev.js?v=1797539124"></script>
+<script src="finish.js?v=1797539124"></script>
+<script src="feier.js?v=1797539124"></script>
+<script src="labor.js?v=1797539124"></script>
+<script src="tikstoff.js?v=1797539124"></script>
+<script src="handy.js?v=1797539124"></script>
 <script>
 const app = document.getElementById("app");
 const RAUM = "quiz"; // es gibt genau ein Quiz
@@ -250,7 +249,7 @@ function goHome() {
   if (window.Teacher) Teacher.unmount();
   document.documentElement.classList.add("is-start");
   app.innerHTML = `<div class="start"><div class="menu">
-    <h1>Chemie Quiz</h1>
+    <h1>Mertzlab</h1>
     <button class="step cur" id="hplay"><span class="card"><span class="txt">Mitspielen<small>Übungen, Molekül-Baukasten &amp; Quiz</small></span><span class="go">→</span></span></button>
     <button class="step avatar" id="hav"><span class="card"><span class="txt">Avatar bearbeiten<small>${P.profile ? `Du spielst als ${esc(P.profile.name)}.` : "Foto, Name, Rahmen &amp; Begleiter"}</small></span><span class="go">→</span></span></button>
     ${ARTEFAKT ? `<div class="more"><button class="btn ghost small" id="hlead">Quiz leiten</button></div>` : ""}
@@ -262,7 +261,7 @@ function goHome() {
 async function saveCsv(csv, name) {
   const dl = window.claude && claude.use ? await claude.use("downloads") : null;
   if (!dl) return toast("Herunterladen geht in dieser Ansicht nicht.", 3000);
-  try { await dl.save({ filename: name || "chemiequiz-ergebnisse.csv", data: csv }); } catch (e) { toast("Nicht gespeichert.", 2200); }
+  try { await dl.save({ filename: name || "mertzlab-ergebnisse.csv", data: csv }); } catch (e) { toast("Nicht gespeichert.", 2200); }
 }
 // Spielleitung läuft in einem eigenen Rahmen weiter, auch wenn man zurück zum Start geht
 function openLeiten() {
@@ -275,11 +274,8 @@ window.addEventListener("message", (e) => {
   if (!f || e.source !== f.contentWindow) return;
   if (e.data === "leiten-zu") { f.hidden = true; goHome(); }
   else if (e.data && typeof e.data.csv === "string") saveCsv(e.data.csv, e.data.name);
-  else if (e.data && typeof e.data.dev === "string" && UEBUNGEN[e.data.dev]) {
-    f.hidden = true;
-    P.profile = P.profile || loadProfile() || cleanProfile({ name: "Testspieler", frame: "schlicht" });
-    document.documentElement.classList.remove("is-start");
-    P.dev = true; startPractice(e.data.dev);
+  else if (e.data && (UEBUNGEN[e.data.dev] || e.data.dev === "labor")) {
+    f.hidden = true; devStart(e.data.dev);
   }
 });
 
@@ -314,8 +310,8 @@ function renderPath() {
       <span class="card"><span class="txt">${esc(n.t)}<small>${esc(n.sub)}</small></span><span class="go">${n.st === "lock" ? "" : "→"}</span></span></button></li>`;
   app.innerHTML = `<div class="village">
     <div class="wtop"><button class="btn ghost small back" id="phome">← Start</button>
-      <div class="title">Chemie Quiz</div>
-      <div class="right"><div class="devbar"><button class="btn ghost small" id="dev">Dev</button><button class="btn ghost small" id="devq">Dev-Fragen</button></div><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
+      <div class="title">Mertzlab</div>
+      <div class="right"><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
     <div class="teile">${["Carbonylgruppe", "Aldehyde", "Ketone", "Vergleich"].map((t, i) => `<section class="${i % 3 ? "" : "ganz"}"><h2>${t}</h2><ol class="steps">${nodes.filter((n) => UEBUNGEN[n.k] && UEBUNGEN[n.k].thema === t).map(step).join("")}</ol></section>`).join("")}
       <ol class="steps ende">${step(nodes[nodes.length - 1])}</ol></div></div>`;
   document.getElementById("phome").onclick = goHome;
@@ -327,8 +323,6 @@ function renderPath() {
   }));
   if (P.roam) P.roam.stop();
   P.roam = null;
-  document.getElementById("dev").onclick = renderDev;
-  document.getElementById("devq").onclick = renderLab;
   if (P.unlock) {
     const k = P.unlock; P.unlock = null;
     const b = app.querySelector(`.step[data-k="${k}"]`);
@@ -347,19 +341,12 @@ function renderLab() {
   document.getElementById("dback").onclick = renderPath;
   app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => startPractice("labor", +b.dataset.i)));
 }
-// Dev: alle Fragen mit Lösungen, Übungen direkt starten
-function renderDev() {
+// Aus der Spielleitung: Übung mit Lösungen öffnen, "labor" = Dev-Fragen
+function devStart(k) {
+  P.profile = P.profile || loadProfile() || cleanProfile({ name: "Testspieler", frame: "schlicht" });
   document.documentElement.classList.remove("is-start");
-  const U = UEBUNGEN, T = flattenQuiz(window.TESTQUIZ);
-  app.innerHTML = `<div class="devpage"><div class="devtop"><button class="btn ghost small" id="dback">← Lernpfad</button><b>Dev</b></div>
-    <div class="devwrap">
-      ${Object.keys(U).map((k) => `<section class="card"><div class="devhead"><h2>${esc(U[k].titel)} · ${esc(U[k].thema)}</h2><button class="btn small" data-u="${k}">Starten →</button></div>${devList(U[k].aufgaben)}</section>`).join("")}
-      <section class="card"><div class="devhead"><h2>Testquiz</h2><button class="btn small" id="dtest">Starten →</button></div>${devList(T)}</section>
-      <p class="muted">Die echten Quizfragen sind verschlüsselt. Du siehst sie unter „Quiz leiten“ → Dev, sobald du entsperrt hast.</p>
-    </div></div>`;
-  document.getElementById("dback").onclick = renderPath;
-  document.getElementById("dtest").onclick = () => { P.dev = true; startTest(); };
-  app.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => { P.dev = true; startPractice(b.dataset.u); }));
+  if (k === "labor") return renderLab();
+  P.dev = true; startPractice(k);
 }
 function sparksAt(el, n) {
   const r = el.getBoundingClientRect(), cols = ["#c9d9f0", "#55647c", "#e9c46a", "#b6e38c", "#9aa8bb"];
@@ -398,10 +385,9 @@ function renderEditor(thenPlay, error) {
   });
 }
 function renderMsg(title, text, btn) {
-  split(`<div class="kicker">Chemie Quiz</div><h2>${esc(title)}</h2><p class="muted">${text || ""}</p>
-    ${btn ? `<div class="stack"><button class="btn" id="mb">${esc(btn.label)}</button>${btn.extra || ""}<button class="btn ghost" id="mh">Zur Startseite</button></div>` : ""}`, P.profile ? leaveGame : null);
+  split(`<div class="kicker">Mertzlab</div><h2>${esc(title)}</h2><p class="muted">${text || ""}</p>
+    ${btn ? `<div class="stack"><button class="btn" id="mb">${esc(btn.label)}</button><button class="btn ghost" id="mh">Zur Startseite</button></div>` : ""}`, P.profile ? leaveGame : null);
   if (btn) document.getElementById("mh").onclick = goHome;
-  if (btn && btn.extra) { document.getElementById("mt").onclick = startTest; }
   if (btn) document.getElementById("mb").onclick = btn.onClick;
 }
 
@@ -418,7 +404,7 @@ function connect() {
       renderMsg(t === "peer-unavailable" ? "Quiz ist gerade nicht offen" : "Keine Verbindung",
         t === "peer-unavailable" ? (ARTEFAKT ? `Zum Ausprobieren hier: Auf der Startseite „Quiz leiten“ öffnen und entsperren, dann zurück und mitspielen. Mit der ganzen Klasse läuft das Quiz über <a href="${LIVE_URL}" target="_blank" rel="noopener">platano008.github.io/chemie</a>.` : "Warte, bis die Spielleitung das Quiz öffnet, und versuch es dann nochmal.")
           : t === "no-peerjs" ? "Die Verbindung konnte nicht geladen werden. Hast du Internet?" : "Probier es nochmal – oder wechsle zwischen WLAN und mobilen Daten.",
-        { label: "Nochmal versuchen", onClick: connect, extra: `<button class="btn ghost" id="mt">Testquiz spielen</button>` });
+        { label: "Nochmal versuchen", onClick: connect });
     }
   });
 }
@@ -509,7 +495,6 @@ function ensureGame() {
       <div class="me">${P.mode === "practice" ? "" : `${avatarHTML(P.profile, "2.4rem")}<span class="nm">${esc(P.profile.name)}</span>`}<span class="ptsw"><span class="pts" id="pts">0 Punkte</span></span></div>
     </header>
     <div class="gbody" id="gbody"><aside class="lz"></aside><main class="qa" id="qa"></main></div>
-    ${P.test ? `<div class="testflag">Testmodus</div>` : ""}
   </div>`;
   P.shown = 0; P.lzWas = false;
   P.lzOff = P.mode === "quiz";
@@ -656,7 +641,7 @@ function showQuestion() {
   closeLz(); Lernzettel.reset();
   setView(P.view);
   document.getElementById("qa").innerHTML = `<div class="qtop"><div class="qnum">Frage ${q.tqi + 1} von ${q.tTotal}</div>${q.zeit ? `<div class="uhr" role="timer" aria-label="Restzeit in Sekunden"><span><i></i></span><b></b></div>` : ""}</div>
-    <h1 class="qtext">${STRUKTUR.html(q.text)}</h1>${q.bild ? STRUKTUR.bild(q.bild) : ""}${P.dev && P.test && P.testF ? devSkipHTML() : ""}
+    <h1 class="qtext">${STRUKTUR.html(q.text)}</h1>${q.bild ? STRUKTUR.bild(q.bild) : ""}
     ${answersHTML(q.answers, q.bilder, q.ohneNamen)}
     <div id="fb"></div>`;
   document.querySelectorAll(".ans").forEach((b) => (b.onclick = () => {
@@ -666,13 +651,6 @@ function showQuestion() {
     b.querySelector(".mark").textContent = "…";
     P.conn.send({ t: "answer", qi: P.q.qi, choice: P.q.choice });
   }));
-  if (P.dev && P.test && P.testF) bindDevSkip((ok) => {
-    if (P.q.answered) return P.conn.send({ t: "next" });
-    const f = P.testF[P.q.qi], wrong = f.antworten.findIndex((_, j) => j !== f.richtig);
-    P.q.answered = true; P.q.choice = ok ? f.richtig : wrong;
-    P.conn.send({ t: "answer", qi: P.q.qi, choice: P.q.choice });
-    P.conn.send({ t: "next" });
-  });
   uhrStart();
 }
 function showTopicChange(prev, next) {
@@ -706,7 +684,7 @@ function showResult(m) {
 function showDone() {
   clearInterval(P.uhr);
   document.getElementById("qa").innerHTML = ""; document.getElementById("tname").textContent = "Geschafft";
-  Feier.ende(P.done, P.profile, P.test ? [["Nochmal testen", startTest], ["Zum Lernpfad", leaveGame]] : [["Zur Startseite", goHome]]);
+  Feier.ende(P.done, P.profile, [["Zur Startseite", goHome]]);
 }
 
 // ---------- Übungen (lokal, mit Lernzettel, ohne Punkte) ----------
@@ -819,41 +797,12 @@ function pracNext() {
   });
 }
 
-// ---------- Testmodus: lokales Quiz ohne Spielleitung ----------
-function startTest() {
-  const F = flattenQuiz(window.TESTQUIZ), POINTS = 100;
-  P.testF = F;
-  P.test = true; P.done = null; P.q = null; P.mode = "quiz"; P.session = "test-" + Date.now();
-  P.profile = P.profile || loadProfile() || cleanProfile({ name: "Testspieler", frame: "schlicht" });
-  const me = { qi: 0, score: 0, answers: [] };
-  const reply = (m) => setTimeout(() => onMsg(m), 200);
-  const ask = () => {
-    if (me.qi >= F.length) {
-      const parts = []; F.forEach((f, i) => { let x = parts[f.ti]; if (!x) x = parts[f.ti] = { thema: f.thema, correct: 0, total: 0 }; x.total++; if (me.answers[i]) x.correct++; });
-      const correct = me.answers.filter(Boolean).length;
-      return reply({ t: "done", score: me.score, correct, total: F.length, parts, rank: Math.max(1, 6 - correct), of: 8 });
-    }
-    const f = F[me.qi];
-    reply({ t: "question", qi: me.qi, total: F.length, text: f.frage, answers: f.antworten, score: me.score, thema: f.thema, ti: f.ti, tCount: f.tCount, tqi: f.tqi, tTotal: f.tTotal, stelle: f.stelle, bild: f.bild, bilder: f.bilder, ohneNamen: f.ohneNamen, zeit: f.zeit });
-  };
-  P.conn = { send(m) {
-    if (m.t === "answer" && m.qi === me.qi && me.answers[me.qi] === undefined) {
-      const f = F[me.qi], ok = m.choice === f.richtig;
-      me.answers[me.qi] = ok;
-      if (ok) me.score += POINTS;
-      reply({ t: "result", qi: me.qi, ok, choice: m.choice, gained: ok ? POINTS : 0, right: f.richtig, rightText: f.antworten[f.richtig], score: me.score, rank: Math.max(1, 6 - me.answers.filter(Boolean).length), of: 8 });
-    } else if (m.t === "next" && me.answers[me.qi] !== undefined) { me.qi++; ask(); }
-  } };
-  app.innerHTML = "";
-  ask();
-}
-
 // ---------- Start ----------
 goHome();
-{ // ?quiz (aus dem QR-Code): direkt ins Quiz · ?dev=a1 (aus der Spielleitung): Übung direkt starten
+{ // ?quiz: direkt ins Quiz · ?dev=a1 (aus der Spielleitung): Übung direkt starten
   const q = new URLSearchParams(location.search), d = q.get("dev");
   if (q.has("quiz")) { P.direkt = true; if (P.profile) connect(); else renderEditor(true); }
-  else if (UEBUNGEN[d]) { P.profile = P.profile || cleanProfile({ name: "Testspieler", frame: "schlicht" }); document.documentElement.classList.remove("is-start"); P.dev = true; startPractice(d); }
+  else if (UEBUNGEN[d] || d === "labor") devStart(d);
 }
 </script>
 </body>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz leiten – Chemie Quiz</title>
+<title>Quiz leiten – Mertzlab</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1797538143">
-<link rel="stylesheet" href="../struktur.css?v=1797538143">
-<link rel="stylesheet" href="../feier.css?v=1797538143">
+<link rel="stylesheet" href="../style.css?v=1797539124">
+<link rel="stylesheet" href="../struktur.css?v=1797539124">
+<link rel="stylesheet" href="../feier.css?v=1797539124">
 <style>
   html{color-scheme:light}
   html,body{height:100%}
@@ -143,19 +143,19 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="../qr.js?v=1797538143"></script>
+<script src="../qr.js?v=1797539124"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="../net.js?v=1797538143"></script>
-<script src="../avatar.js?v=1797538143"></script>
-<script src="fragen.enc.js?v=1797538143"></script>
-<script src="../struktur.js?v=1797538143"></script>
-<script src="../uebungen.js?v=1797538143"></script>
-<script src="../lernzettel.js?v=1797538143"></script>
-<script src="../dev.js?v=1797538143"></script>
-<script src="../teacher.js?v=1797538143"></script>
-<script src="../finish.js?v=1797538143"></script>
-<script src="../feier.js?v=1797538143"></script>
+<script src="../net.js?v=1797539124"></script>
+<script src="../avatar.js?v=1797539124"></script>
+<script src="fragen.enc.js?v=1797539124"></script>
+<script src="../struktur.js?v=1797539124"></script>
+<script src="../uebungen.js?v=1797539124"></script>
+<script src="../lernzettel.js?v=1797539124"></script>
+<script src="../dev.js?v=1797539124"></script>
+<script src="../teacher.js?v=1797539124"></script>
+<script src="../finish.js?v=1797539124"></script>
+<script src="../feier.js?v=1797539124"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -171,7 +171,7 @@ const list = () => [...S.players.values()];
 const ranked = () => list().sort((a, b) => b.score - a.score || b.correct - a.correct || b.qi - a.qi || a.joined - b.joined);
 const rankOf = (p) => ranked().indexOf(p) + 1;
 function toStart() { if (IN_CLAUDE) parent.postMessage("leiten-zu", "*"); else location.href = "../" + (LOCAL_MODE ? "?local=1" : ""); }
-function joinUrl() { const u = new URL("../?quiz", location.href); if (LOCAL_MODE) u.searchParams.set("local", "1"); return u.href.replace("quiz=&", "quiz&").replace(/quiz=$/, "quiz"); }
+function joinUrl() { const u = new URL("../", location.href); if (LOCAL_MODE) u.searchParams.set("local", "1"); return u.href; }
 
 // ---------- Rahmen ----------
 const ANSICHT = { qr: "Lobby", board: "Rangliste", report: "Auswertung", dev: "Dev" };
@@ -407,6 +407,7 @@ function renderDevL() {
     <div class="card"><div class="devhead"><h3>Fragen austauschen</h3><div class="devskip" style="margin:0"><button class="btn small" id="fl">Fragendatei laden</button>${eigene() ? `<button class="btn ghost small" id="fs">Verschlüsselt speichern</button><button class="btn ghost small" id="fz">Alte Fragen zurückholen</button>` : ""}</div></div>
       <p class="muted" id="fm" role="status" style="margin:.6rem 0 0">${esc(S.msg || (eigene() ? "Deine geladenen Fragen sind aktiv. Sie liegen verschlüsselt in diesem Browser." : "Die Datei wird mit deinem Passwort verschlüsselt und nur in diesem Browser gespeichert."))}</p><input type="file" id="ff" accept=".json,application/json" hidden></div>
     <div class="card"><div class="devhead"><h3>Quiz · ${N} Fragen · höchstens ${Math.ceil(QZ.fragen.reduce((s, f) => s + f.zeit, 0) / 60)} Minuten</h3></div>${devList(QZ.fragen)}</div>
+    <div class="card"><div class="devhead"><h3>Dev-Fragen</h3><button class="btn small" data-u="labor">Öffnen →</button></div></div>
     ${Object.keys(U).map((k) => `<div class="card"><div class="devhead"><h3>${esc(U[k].titel)} · ${esc(U[k].thema)}</h3><button class="btn small" data-u="${k}">Übung starten →</button></div>${devList(U[k].aufgaben)}</div>`).join("")}
     </div></section>`;
   S.msg = "";
@@ -493,7 +494,7 @@ function downloadCsv() {
 }
 function saveCsv(csv, name) {
   if (IN_CLAUDE) return parent.postMessage({ csv, name }, "*");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv])); a.download = name || "chemiequiz-ergebnisse.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv])); a.download = name || "mertzlab-ergebnisse.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 let refreshT = null;
 function refresh() {
@@ -673,7 +674,7 @@ async function oeffne(key) {
 function start(quiz) { QZ = quiz; QZ.fragen = flattenQuiz(quiz); boot(); }
 function renderGate(error) {
   app.innerHTML = `<main class="gate"><div class="card gatecard">
-      <div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Spielleitung</div></div></div>
+      <div class="brand">${logo}<div><div class="name">Mertzlab</div><div class="sub">Spielleitung</div></div></div>
       <h1>Quiz leiten</h1><p class="muted">Diese Seite ist nur für die Spielleitung. Gib das Passwort ein.</p>
       <label class="lbl" for="pw">Passwort</label>
       <input class="field" id="pw" type="password" autocomplete="current-password">
