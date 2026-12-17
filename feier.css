@@ -1,0 +1,42 @@
+/* Themenwechsel und Ergebnis im Quiz (feier.js) */
+.fei{position:fixed;inset:0;z-index:60;background:var(--c2);color:var(--ink);overflow:hidden}
+.fei h1,.fei h2{margin:0;text-transform:uppercase;white-space:nowrap;text-align:center;font-family:var(--display);font-weight:400;line-height:1}
+.fei-btn{min-height:3.6rem;font-size:1.15rem;background:#e9c46a;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),0 5px 0 var(--ink)}.fei-btn:hover{background:#f0d28a}
+.fei button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.fei-stand{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.fei-disc{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;aspect-ratio:1;border-radius:50%;background:#e9c46a}
+/* Thema geschafft */
+.fei-alt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.6rem}
+.fei-alt h2{font-size:min(6rem,15vh,calc(90vw / (var(--len) * .78)))}
+.fei-dots{display:flex;gap:.6rem}.fei-dots i{width:min(3.4rem,12vw);aspect-ratio:1;border-radius:50%;background:var(--c7);box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 var(--ink)}.fei-dots .no{background:#fff}
+.fei-dots svg{display:block;width:100%}.fei-dots path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.fei-dots .no path{stroke:var(--bad)}
+.fei-stempel{font:400 min(2.6rem,9vw)/1 var(--display);text-transform:uppercase;background:#e9c46a;border-radius:1.2rem;padding:.5em .7em;box-shadow:inset 0 0 0 4px var(--ink),0 6px 0 var(--ink);transform:rotate(-6deg)}
+/* Neues Thema */
+.fei-neu{position:absolute;inset:0;background:var(--c7);display:grid;align-content:center;justify-items:center;gap:clamp(1rem,3.2vh,2rem);padding:1rem}
+.fei-neu h1{color:#fff;font-size:min(8rem,17vh,calc(90vw / (var(--len) * .78)))}
+.fei-kette{display:flex}.fei-kette i{position:relative;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;font:700 1.05rem/1 var(--mono);background:#24497d;color:#c9d9f0;box-shadow:inset 0 0 0 3px var(--ink)}
+.fei-kette i+i{margin-left:1.3rem}.fei-kette i+i::before{content:"";position:absolute;right:100%;top:50%;width:1.3rem;height:4px;margin-top:-2px;background:var(--ink)}
+.fei-kette .war{background:#fff;color:var(--c7)}.fei-kette .ist{background:#e9c46a;color:var(--ink);transform:scale(1.25);z-index:1}
+.fei-neu .fei-stand{height:clamp(12rem,42vh,24rem);width:min(44rem,94vw)}
+.fei-neu .teacher-fig{position:relative;height:96%;width:auto;aspect-ratio:64/91}
+.fei-mol{position:absolute;right:0;bottom:8%;width:min(34%,14rem);background:#fff;border-radius:1.3rem;box-shadow:inset 0 0 0 3px var(--ink),0 6px 0 var(--ink);padding:.9rem .8rem;transform:rotate(3deg);z-index:1}.fei-mol svg{display:block;width:100%;max-height:22vh}
+.fei-ruf{position:absolute;right:calc(50% + clamp(5rem,15vh,8.6rem));top:9%;margin:0;width:max-content;max-width:13rem;background:#fff;border-radius:1.3rem;box-shadow:inset 0 0 0 3px var(--ink);padding:.7rem 1rem;font-weight:800;font-size:1.25rem;line-height:1.15;text-align:center;transform-origin:100% 100%;z-index:1}
+.fei-ruf::after{content:"";position:absolute;right:-.65rem;bottom:1rem;width:1.1rem;height:1.1rem;background:#fff;box-shadow:inset -3px -3px 0 var(--ink);transform:rotate(-45deg)}
+.fei-neu .fei-btn{min-width:min(22rem,80vw)}
+/* Ergebnis */
+.fei canvas{position:absolute;inset:0;width:100%;height:100%}
+.fei-zahl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center}.fei-zahl b{font:400 min(13rem,27vw,36vh)/1 var(--display)}.fei-zahl span{font-weight:800;font-size:1.8rem}
+.fei-scroll{position:absolute;inset:0;overflow:hidden auto}
+.fei-hero{min-height:100%;display:grid;grid-template-columns:minmax(0,31rem);justify-content:center;align-content:center;padding:1rem 1.1rem}
+.fei-hero h1{font-size:min(5rem,11vh,calc(88vw / (var(--len) * .76)))}
+.fei-ende .fei-stand{height:min(15rem,30vh);margin-top:clamp(.8rem,2.6vh,1.6rem)}
+.fei-du{position:relative;margin-bottom:1.3rem}.fei-med{position:absolute;left:-13%;bottom:-12%;width:38%;transform-origin:50% 0}.fei-med svg{display:block;width:100%}.fei-med text{font:400 25px/1 var(--display);fill:#111827}
+.fei-ende .teacher-fig{position:absolute;right:calc(50% - min(13.5rem,45vw));bottom:-.25rem;height:64%;width:auto;aspect-ratio:64/91;cursor:pointer}
+.fei-panel{position:relative;background:#fff;border-radius:1.6rem;box-shadow:inset 0 0 0 3px var(--ink),0 7px 0 var(--ink);padding:1rem 1.2rem;margin-bottom:7px}
+.fei-werte{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.fei-werte>div+div{border-left:2px solid var(--line)}
+.fei-werte b{display:block;font:400 clamp(1.9rem,6.2vh,2.9rem)/1.1 var(--display);color:var(--c7)}.fei-werte span{font-weight:700;font-size:.95rem}
+.fei-panel ul{list-style:none;margin:.9rem 0 0;padding:.7rem 0 0;border-top:2px solid var(--line);display:grid;gap:.45rem}.fei-panel li{display:flex;justify-content:space-between;align-items:center;gap:.8rem;font-weight:700;line-height:1.2}
+.fei-panel em{display:flex;gap:.3rem;flex:none}.fei-panel em i{width:1.25rem;height:1.25rem;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--ink);background:#fff}.fei-panel em .an{background:#e9c46a}
+.fei-btns{display:grid;gap:.2rem;margin-top:1.1rem}.fei-btns .lnk{border:0;background:none;color:#fff;font:700 1rem/1 var(--sans);min-height:2.9rem}
+@media (max-width:600px){.fei-neu .fei-stand{height:clamp(17rem,55vh,27rem)}.fei-neu .teacher-fig{height:60%}.fei-neu .fei-disc{height:60%}.fei-mol{width:48%;right:0;bottom:auto;top:0}.fei-mol svg{max-height:15vh}.fei-ruf{top:17%;right:56%;max-width:44%;font-size:1.15rem}.fei-ruf::after{right:1.6rem;bottom:-.55rem;transform:rotate(45deg)}.fei-kette i+i{margin-left:1rem}.fei-kette i+i::before{width:1rem}.fei-dots{gap:.4rem}}
+.fei-kette svg{width:72%;fill:none;stroke:var(--c7);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}

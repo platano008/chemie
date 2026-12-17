@@ -5,18 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz leiten – Chemie Quiz</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1797537166">
-<link rel="stylesheet" href="../struktur.css?v=1797537166">
+<link rel="stylesheet" href="../style.css?v=1797538143">
+<link rel="stylesheet" href="../struktur.css?v=1797538143">
+<link rel="stylesheet" href="../feier.css?v=1797538143">
 <style>
   html{color-scheme:light}
   html,body{height:100%}
   html{font-size:clamp(12px,min(1.3vw,1.9vh),24px)}
   @media (orientation:portrait){html{font-size:clamp(12px,min(2vw,1.5vh),24px)}}
   body{overflow:hidden}
-  #app{height:100dvh;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr)}
-  header.bar{display:flex;align-items:center;gap:1rem;padding:.9rem 2.2vw;flex-wrap:wrap}
-  header.bar .sp{flex:1}
-  header.bar .btn{padding:.7rem 1rem;font-size:.8rem}
+  #app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);position:relative}
+  .obenl,.menu{position:absolute;top:1.1rem;z-index:20}.obenl{left:1.4rem}.obenl.btn.ghost{background:#fff;color:var(--ink)}.menu{right:1.4rem}
+  .obenl,.menu>.btn{min-height:44px;padding:.7rem 1.1rem;font-size:.9rem}
+  .menu>.btn{display:flex;align-items:center;gap:.6rem;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink)}.menu>.btn svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.menu>.btn[aria-expanded=true] svg{transform:rotate(180deg)}
+  #ml{position:absolute;right:0;top:calc(100% + .7rem);width:max-content;min-width:15rem;max-height:calc(100dvh - 6.5rem);overflow:auto;background:#fff;color:var(--ink);border-radius:1.2rem;padding:.5rem;box-shadow:inset 0 0 0 2px var(--ink),0 5px 0 var(--ink);transform-origin:100% 0;animation:mauf .18s cubic-bezier(.2,1.4,.4,1)}#ml[hidden]{display:none}@keyframes mauf{from{transform:scale(.85);opacity:0}}
+  #ml button{display:block;width:100%;min-height:44px;padding:.5rem .9rem;border:0;border-radius:.8rem;background:none;color:inherit;font:700 1.05rem/1.2 var(--sans);text-align:left;cursor:pointer}#ml button:hover,#ml button:focus-visible{background:#e4ecf7}#ml .ist{background:var(--c7)!important;color:#fff}
+  #ml hr{border:0;border-top:2px solid var(--line);margin:.4rem .5rem}#ml small{display:block;border-top:2px solid var(--line);margin:.4rem .5rem 0;padding:.6rem .4rem .2rem;color:var(--muted);font-weight:700;font-size:.9rem}
   .stage{min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
   .bgart{position:absolute;inset:0;opacity:.2;pointer-events:none}
   .bgart pre{position:absolute;inset:0;margin:0;font:500 clamp(8px,1vmin,13px)/1 var(--mono);color:var(--c2);white-space:pre;overflow:hidden}
@@ -40,7 +44,7 @@
   .count{font:700 1.1rem/1 var(--mono);background:var(--c2);color:var(--ink);padding:.6rem 1rem;border-radius:.8rem}
   /* Säulen-Rangliste (dunkle Bühne) */
   .podbtn{background:linear-gradient(180deg,#e9c46a,#d9a83a) !important;color:#111827 !important;box-shadow:inset 0 0 0 2px #111827,0 3px 0 #111827 !important}
-  .boardview{flex:1;display:flex;flex-direction:column;padding:1.2rem 2.5vw .8rem;min-height:0;position:relative;color:#eef2f7;
+  .boardview{flex:1;display:flex;flex-direction:column;padding:1.3rem 2.5vw .8rem;min-height:0;position:relative;color:#eef2f7;
     background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(201,217,240,.22),transparent 70%),radial-gradient(ellipse 90% 60% at 50% 110%,rgba(125,140,165,.3),transparent 70%),#111827}
   .boardview h2{font:400 clamp(2.2rem,3.6rem,7vh)/.92 var(--display);text-transform:uppercase;margin:0;text-align:center;color:var(--c2);letter-spacing:.02em;text-shadow:0 .25rem 0 rgba(0,0,0,.35)}
   .boardview .sub{font:500 1rem/1.4 var(--mono);color:#a9b4c4;margin:.4rem 0 0;text-align:center}
@@ -113,7 +117,7 @@
   .pod .rest span b{color:#e9c46a}.pod .rest span i{font-style:normal;color:#a9b4c4}
   .pod .pbtns{position:absolute;top:1rem;right:1rem;display:flex;gap:.5rem;z-index:8}
   .pod .pbtns .btn{background:rgba(246,239,233,.12);color:#eef2f7;box-shadow:none}
-  .reportview{flex:1;overflow:auto;padding:1.4rem 2.5vw;min-height:0}
+  .reportview{flex:1;overflow:auto;padding:5.6rem 2.5vw 1.4rem;min-height:0}
   .reportview h2{font:400 3rem/.92 var(--display);text-transform:uppercase;margin:0}
   .reportview .sub{font:500 1rem/1.4 var(--mono);color:var(--muted);margin:.5rem 0 1.2rem}
   /* Auswertung */
@@ -134,21 +138,24 @@
   .remember{display:flex;align-items:center;gap:.6rem;margin-top:1rem;font-size:1rem;color:var(--muted)}
   .remember input{width:1.2rem;height:1.2rem;accent-color:var(--brand)}
   .center{margin:auto;text-align:center;max-width:40rem;padding:2rem;grid-row:1/-1}
-  @media (max-width:640px){ header.bar .btn{padding:.55rem .7rem;font-size:.7rem} }
+  @media (max-width:800px),(orientation:portrait){.qrview{padding-top:5.4rem}.boardview{padding-top:5.4rem}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="../qr.js?v=1797537166"></script>
+<script src="../qr.js?v=1797538143"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="../net.js?v=1797537166"></script>
-<script src="../avatar.js?v=1797537166"></script>
-<script src="fragen.enc.js?v=1797537166"></script>
-<script src="../struktur.js?v=1797537166"></script>
-<script src="../uebungen.js?v=1797537166"></script>
-<script src="../lernzettel.js?v=1797537166"></script>
-<script src="../dev.js?v=1797537166"></script>
+<script src="../net.js?v=1797538143"></script>
+<script src="../avatar.js?v=1797538143"></script>
+<script src="fragen.enc.js?v=1797538143"></script>
+<script src="../struktur.js?v=1797538143"></script>
+<script src="../uebungen.js?v=1797538143"></script>
+<script src="../lernzettel.js?v=1797538143"></script>
+<script src="../dev.js?v=1797538143"></script>
+<script src="../teacher.js?v=1797538143"></script>
+<script src="../finish.js?v=1797538143"></script>
+<script src="../feier.js?v=1797538143"></script>
 <script>
 const KEY_STORE = "chemiequiz-leiten-key";
 const POINTS = 100;
@@ -167,17 +174,37 @@ function toStart() { if (IN_CLAUDE) parent.postMessage("leiten-zu", "*"); else l
 function joinUrl() { const u = new URL("../?quiz", location.href); if (LOCAL_MODE) u.searchParams.set("local", "1"); return u.href.replace("quiz=&", "quiz&").replace(/quiz=$/, "quiz"); }
 
 // ---------- Rahmen ----------
+const ANSICHT = { qr: "Lobby", board: "Rangliste", report: "Auswertung", dev: "Dev" };
 function header() {
-  const b = (v, label) => `<button class="btn ${S.view === v ? "" : "ghost"}" data-v="${v}">${label}</button>`;
-  return `<header class="bar"><button class="btn ghost" id="lhome">← Start</button><div class="brand">${logo}<div><div class="name">Chemie Quiz</div><div class="sub">Quiz leiten</div></div></div>
-    <div class="sp"></div>${b("qr", "Lobby")}${b("board", "Rangliste")}${b("report", "Auswertung")}${b("dev", "Dev")}
-    <button class="btn podbtn" id="podium">🏆 Podium</button>
-    <button class="btn ghost" id="bots">+ 5 Test-Bots</button>
-    <button class="btn ghost" id="lock">Sperren</button></header>`;
+  return `<button class="btn ghost obenl" id="lhome">← Start</button>
+    <div class="menu"><button class="btn" id="mb" aria-expanded="false" aria-controls="ml"><span>${ANSICHT[S.view]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9 L12 16 L19 9"/></svg></button>
+      <div id="ml" hidden>
+        ${Object.keys(ANSICHT).map((v) => `<button data-v="${v}" class="${S.view === v ? "ist" : ""}">${ANSICHT[v]}</button>`).join("")}
+        <hr><button id="podium">Podium zeigen</button><button id="fragen">Fragen laden</button>
+        <small>Testen</small><button id="bots">5 Test-Bots dazu</button><button id="tthema">Animation: Themenwechsel</button><button id="tende">Animation: Ergebnis</button>
+        <hr><button id="lock">Sperren</button>
+      </div></div>`;
+}
+// Animationen der Spieler hier ausprobieren
+let testNr = 0;
+function testThema() {
+  const T = [...new Set(QZ.fragen.map((f) => f.thema))], a = T.length > 1 ? testNr++ % (T.length - 1) : 0, n = QZ.fragen.filter((f) => f.ti === a).length;
+  Feier.thema({ vor: T[a], nach: T[a + 1] || T[0], ti: Math.min(a + 1, T.length - 1), tCount: T.length, erg: Array.from({ length: n }, () => Math.random() < 0.75) }, () => {});
+}
+function testEnde() {
+  const teile = []; QZ.fragen.forEach((f) => { const x = (teile[f.ti] = teile[f.ti] || { thema: f.thema, correct: 0, total: 0 }); x.total++; if (Math.random() < 0.8) x.correct++; });
+  const c = teile.reduce((s, x) => s + x.correct, 0);
+  Feier.ende({ score: c * POINTS, correct: c, total: N, parts: teile, rank: 1 + Math.floor(Math.random() * 3), of: 24 }, ranked()[0] || cleanProfile({ name: "Test", frame: AV_FRAME_IDS[testNr++ % AV_FRAME_IDS.length] }), [["Fertig", () => {}], ["Nochmal abspielen", testEnde]]);
 }
 function render() {
   app.innerHTML = header() + `<main class="stage" id="stage"></main>`;
+  const mb = document.getElementById("mb"), ml = document.getElementById("ml"), auf = (v) => { ml.hidden = !v; mb.setAttribute("aria-expanded", v); };
+  mb.onclick = () => auf(ml.hidden);
+  ml.addEventListener("click", (e) => { if (e.target.closest("button")) auf(false); });
   app.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { S.view = b.dataset.v; render(); }));
+  document.getElementById("fragen").onclick = () => { S.view = "dev"; render(); document.getElementById("fl").click(); };
+  document.getElementById("tthema").onclick = testThema;
+  document.getElementById("tende").onclick = testEnde;
   document.getElementById("lhome").onclick = toStart;
   document.getElementById("bots").onclick = () => addBots(5);
   document.getElementById("podium").onclick = showPodium;
@@ -687,6 +714,10 @@ async function init() {
   renderGate();
 }
 window.addEventListener("resize", () => refresh());
+// Menü zu: daneben tippen oder Escape
+const menuZu = () => { const m = document.getElementById("ml"); if (m && !m.hidden) { m.hidden = true; document.getElementById("mb").setAttribute("aria-expanded", "false"); return true; } };
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu")) menuZu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menuZu()) document.getElementById("mb").focus(); });
 // Nicht aus Versehen schließen, während gespielt wird
 window.addEventListener("beforeunload", (e) => { if (!IN_CLAUDE && S.phase !== "lobby" && list().some((p) => p.online && !p.bot)) e.preventDefault(); });
 init();

@@ -38,6 +38,8 @@
     };
   }
 
+  window.Buehne = stage; // auch für feier.js
+
   const dot = (ok) => `<i class="${ok ? "ok" : "no"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ok ? "M6 12.5 L10.5 17 L18 8" : "M8 8 L16 16 M16 8 L8 16"}"/></svg></i>`;
 
   window.finishScreen = function (host, o) {

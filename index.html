@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chemie Quiz</title>
-<link rel="stylesheet" href="style.css?v=1797537166">
-<link rel="stylesheet" href="struktur.css?v=1797537166">
-<link rel="stylesheet" href="finish.css?v=1797537166">
-<link rel="stylesheet" href="lernzettel.css?v=1797537166">
-<link rel="stylesheet" href="labor.css?v=1797537166">
-<link rel="stylesheet" href="handy.css?v=1797537166">
-<link rel="stylesheet" href="tikstoff.css?v=1797537166">
+<link rel="stylesheet" href="style.css?v=1797538143">
+<link rel="stylesheet" href="struktur.css?v=1797538143">
+<link rel="stylesheet" href="finish.css?v=1797538143">
+<link rel="stylesheet" href="feier.css?v=1797538143">
+<link rel="stylesheet" href="lernzettel.css?v=1797538143">
+<link rel="stylesheet" href="labor.css?v=1797538143">
+<link rel="stylesheet" href="handy.css?v=1797538143">
+<link rel="stylesheet" href="tikstoff.css?v=1797538143">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -219,21 +220,22 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1797537166"></script>
-<script src="lernzettel.js?v=1797537166"></script>
-<script src="teacher.js?v=1797537166"></script>
-<script src="snow.js?v=1797537166" defer></script>
-<script src="avatar.js?v=1797537166"></script>
-<script src="struktur.js?v=1797537166"></script>
-<script src="builder.js?v=1797537166"></script>
-<script src="games.js?v=1797537166"></script>
-<script src="uebungen.js?v=1797537166"></script>
-<script src="testfragen.js?v=1797537166"></script>
-<script src="dev.js?v=1797537166"></script>
-<script src="finish.js?v=1797537166"></script>
-<script src="labor.js?v=1797537166"></script>
-<script src="tikstoff.js?v=1797537166"></script>
-<script src="handy.js?v=1797537166"></script>
+<script src="net.js?v=1797538143"></script>
+<script src="lernzettel.js?v=1797538143"></script>
+<script src="teacher.js?v=1797538143"></script>
+<script src="snow.js?v=1797538143" defer></script>
+<script src="avatar.js?v=1797538143"></script>
+<script src="struktur.js?v=1797538143"></script>
+<script src="builder.js?v=1797538143"></script>
+<script src="games.js?v=1797538143"></script>
+<script src="uebungen.js?v=1797538143"></script>
+<script src="testfragen.js?v=1797538143"></script>
+<script src="dev.js?v=1797538143"></script>
+<script src="finish.js?v=1797538143"></script>
+<script src="feier.js?v=1797538143"></script>
+<script src="labor.js?v=1797538143"></script>
+<script src="tikstoff.js?v=1797538143"></script>
+<script src="handy.js?v=1797538143"></script>
 <script>
 const app = document.getElementById("app");
 const RAUM = "quiz"; // es gibt genau ein Quiz
@@ -283,6 +285,7 @@ window.addEventListener("message", (e) => {
 
 // ---------- Split-Bildschirme ----------
 function split(cardHtml, back) {
+  Feier.weg();
   document.documentElement.classList.remove("is-start");
   app.innerHTML = `<div class="split"><div class="side"><div class="card"><button class="btn ghost small backbtn" id="backbtn">← Zurück</button>${cardHtml}</div></div></div>`;
   document.getElementById("backbtn").onclick = back || goHome;
@@ -493,7 +496,7 @@ function onMsg(m) {
   }
   if (m.t === "result") return showResult(m);
   if (m.t === "done") { P.done = m; ensureGame(); setPoints(m.score, false); if (!P.test) saveProg("quiz", { score: m.score, correct: m.correct, total: m.total }); return showDone(); }
-  if (m.t === "rank" && P.done) { P.done.rank = m.rank; P.done.of = m.of; const el = document.getElementById("rank"); if (el) el.textContent = `Platz ${m.rank} von ${m.of}`; }
+  if (m.t === "rank" && P.done) { P.done.rank = m.rank; P.done.of = m.of; Feier.rang(m.rank, m.of); }
 }
 
 // ---------- Spiel-Oberfläche ----------
@@ -674,17 +677,14 @@ function showQuestion() {
 }
 function showTopicChange(prev, next) {
   if (P.view === "lz") setView("q");
-  document.getElementById("qa").innerHTML = `<div class="mid pop">
-    <div class="kicker">Thema ${prev.ti + 1} geschafft 🎉</div>
-    <h2>${esc(prev.thema)} ✓</h2>
-    <p class="muted">Weiter geht's mit</p>
-    <div class="nexttopic">${esc(next.thema)}</div>
-    <button class="btn" id="go2" style="margin-top:.6rem">Los geht's →</button></div>`;
-  document.getElementById("go2").onclick = showQuestion;
+  document.getElementById("qa").innerHTML = "";
+  Feier.thema({ vor: prev.thema, nach: next.thema, ti: next.ti, tCount: next.tCount, erg: (P.erg || {})[prev.ti] }, showQuestion);
 }
 function showResult(m) {
   if (!P.q || m.qi !== P.q.qi || P.q.fertig) return;
   P.q.fertig = true;
+  if (!P.q.qi) P.erg = {};
+  ((P.erg = P.erg || {})[P.q.ti] = P.erg[P.q.ti] || [])[P.q.tqi] = !!m.ok;
   if (m.choice !== undefined) P.q.choice = m.choice;
   P.q.answered = true; uhrTick();
   setPoints(m.score, m.ok && m.gained > 0);
@@ -704,19 +704,9 @@ function showResult(m) {
   document.getElementById("next").onclick = () => P.conn.send({ t: "next" });
 }
 function showDone() {
-  const d = P.done;
-  const medal = d.rank === 1 ? "🥇" : d.rank === 2 ? "🥈" : d.rank === 3 ? "🥉" : "🏁";
-  document.getElementById("tname").textContent = "Geschafft";
-  document.getElementById("tpart").textContent = "Alle Themen";
-  document.getElementById("qa").innerHTML = `<div class="mid pop">${avatarHTML(P.profile, "6rem")}
-    <h2>Geschafft! ${medal}</h2>
-    <div class="big">${d.score} Punkte</div>
-    ${d.parts ? `<div class="parts">${d.parts.map((x) => `<span>${esc(x.thema)}: ${x.correct}/${x.total}</span>`).join("")}</div>` : ""}
-    <p class="muted">${d.correct} von ${d.total} Fragen richtig · <span id="rank">Platz ${d.rank} von ${d.of}</span></p>
-    <div class="stack" style="max-width:18rem;margin:1.2rem auto 0">${P.test ? `<button class="btn" id="again">Nochmal testen</button>` : ""}<button class="btn ghost" id="back">${P.test ? "Zum Lernpfad" : "Zur Startseite"}</button></div></div>`;
-  setTimeout(() => petSay(true), 300);
-  document.getElementById("back").onclick = () => (P.test ? renderPath() : goHome());
-  const again = document.getElementById("again"); if (again) again.onclick = startTest;
+  clearInterval(P.uhr);
+  document.getElementById("qa").innerHTML = ""; document.getElementById("tname").textContent = "Geschafft";
+  Feier.ende(P.done, P.profile, P.test ? [["Nochmal testen", startTest], ["Zum Lernpfad", leaveGame]] : [["Zur Startseite", goHome]]);
 }
 
 // ---------- Übungen (lokal, mit Lernzettel, ohne Punkte) ----------
