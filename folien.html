@@ -125,13 +125,15 @@
 <script src="pptx.js?v=1797411387"></script>
 <script src="teacher.js?v=1797411132"></script>
 <script>
-// ===================== Design-Sprache der Chemie-Quiz-Website =====================
+try { const a = localStorage.getItem("chemiequiz-folien"); if (a && !localStorage.getItem("mertzlab-folien")) localStorage.setItem("mertzlab-folien", a); } catch (e) {}
+
+// ===================== Design-Sprache der Mertzlab-Website =====================
 const W = 1920, H = 1080;
 const C = { ink: "#111827", c1: "#e4ecf7", c2: "#c9d9f0", c3: "#9aa8bb", c5: "#5b6678", c7: "#2f5d9e", c8: "#24497d", muted: "#5b6575", line: "#d5dbe4", bg: "#eef1f5", white: "#ffffff", ok: "#2e7d4f", bad: "#c0392b", gold: "#e9c46a" };
 const FONT = { display: '"Archivo Black","Inter Tight",sans-serif', sans: '"Inter Tight",system-ui,sans-serif', mono: '"IBM Plex Mono",ui-monospace,monospace' };
 const TEXTCOLORS = [["ink", C.ink], ["muted", C.muted], ["blau", C.c7], ["hell", C.c2], ["weiß", C.white], ["grün", C.ok], ["rot", C.bad]];
 const FILLS = { weiss: C.white, hellblau: C.c1, akzent: C.c2, blau: C.c7, dunkel: C.ink, grau: C.bg };
-const STORE = "chemiequiz-folien";
+const STORE = "mertzlab-folien";
 
 // ===================== Zustand =====================
 let doc = load() || { slides: [newSlide(true)] };
@@ -139,7 +141,7 @@ let cur = 0, sel = null, hist = [], fut = [];
 function newSlide(first) {
   const s = { id: uid(), bg: "punkte", els: [] };
   if (first) s.els.push(
-    { id: uid(), type: "text", x: 160, y: 150, w: 1200, preset: "kicker", text: "Chemie Quiz · Q-Phase", font: "mono", size: 30, weight: 700, color: "muted", align: "left", caps: true },
+    { id: uid(), type: "text", x: 160, y: 150, w: 1200, preset: "kicker", text: "Mertzlab · Q-Phase", font: "mono", size: 30, weight: 700, color: "muted", align: "left", caps: true },
     { id: uid(), type: "text", x: 160, y: 205, w: 1300, preset: "titel", text: "Aldehyde & Ketone", font: "display", size: 130, weight: 400, color: "ink", align: "left", caps: true },
     { id: uid(), type: "card", x: 160, y: 470, w: 980, h: 330, fill: "weiss", edge: true, r: 44 },
     { id: uid(), type: "text", x: 220, y: 530, w: 860, text: "Tippe auf ein Element, um es zu bearbeiten. Oben fügst du Texte, Karten, Knöpfe, Bilder und Herrn Mertz ein.", font: "sans", size: 44, weight: 600, color: "ink", align: "left" },
@@ -183,7 +185,7 @@ function mertzSrc(mood) {
 }
 
 // ===================== Videos (Bibliothek + eigene, eigene liegen in IndexedDB) =====================
-const idb = new Promise((res, rej) => { const r = indexedDB.open("chemiequiz-folien", 1); r.onupgradeneeded = () => r.result.createObjectStore("media"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idb = new Promise((res, rej) => { const r = indexedDB.open("mertzlab-folien", 1); r.onupgradeneeded = () => r.result.createObjectStore("media"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const idbPut = (k, v) => idb.then((db) => new Promise((res, rej) => { const tx = db.transaction("media", "readwrite"); tx.objectStore("media").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }));
 const idbGet = (k) => idb.then((db) => new Promise((res) => { const q = db.transaction("media").objectStore("media").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); })).catch(() => null);
 const VID = new Map();

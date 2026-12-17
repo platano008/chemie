@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz leiten – Mertzlab</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="../style.css?v=1797541215">
-<link rel="stylesheet" href="../struktur.css?v=1797541215">
-<link rel="stylesheet" href="../feier.css?v=1797541215">
+<link rel="stylesheet" href="../style.css?v=1797547832">
+<link rel="stylesheet" href="../struktur.css?v=1797547832">
+<link rel="stylesheet" href="../feier.css?v=1797547832">
 <style>
   html{color-scheme:light}
   html,body{height:100%}
@@ -143,21 +143,21 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="../qr.js?v=1797541215"></script>
+<script src="../qr.js?v=1797547832"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="../net.js?v=1797541215"></script>
-<script src="../avatar.js?v=1797541215"></script>
-<script src="fragen.enc.js?v=1797541215"></script>
-<script src="../struktur.js?v=1797541215"></script>
-<script src="../uebungen.js?v=1797541215"></script>
-<script src="../lernzettel.js?v=1797541215"></script>
-<script src="../dev.js?v=1797541215"></script>
-<script src="../teacher.js?v=1797541215"></script>
-<script src="../finish.js?v=1797541215"></script>
-<script src="../feier.js?v=1797541215"></script>
+<script src="../net.js?v=1797547832"></script>
+<script src="../avatar.js?v=1797547832"></script>
+<script src="fragen.enc.js?v=1797547832"></script>
+<script src="../struktur.js?v=1797547832"></script>
+<script src="../uebungen.js?v=1797547832"></script>
+<script src="../lernzettel.js?v=1797547832"></script>
+<script src="../dev.js?v=1797547832"></script>
+<script src="../teacher.js?v=1797547832"></script>
+<script src="../finish.js?v=1797547832"></script>
+<script src="../feier.js?v=1797547832"></script>
 <script>
-const KEY_STORE = "chemiequiz-leiten-key";
+const KEY_STORE = "mertzlab-leiten-key";
 const POINTS = 100;
 const app = document.getElementById("app");
 let QZ = null, N = 0;
@@ -356,7 +356,7 @@ function showPodium() {
     pod.querySelector(".flash").classList.add("go");
     reveal(1, true);
     pod.querySelector(".s1").classList.add("glow");
-    const t = pod.querySelector("#ptitle"); t.innerHTML = ps[0] ? `${esc(ps[0].name)}<small>ist Chemie-Champion! 🎉</small>` : `Siegerehrung`;
+    const t = pod.querySelector("#ptitle"); t.innerHTML = ps[0] ? `${esc(ps[0].name)}<small>ist Mertzlab-Champion! 🎉</small>` : `Siegerehrung`;
     setTimeout(() => { const c = pod.querySelector("#wcrown"); if (c) c.classList.add("in"); }, 650);
     fx.confetti(); fx.show(true);
   });
@@ -422,7 +422,7 @@ function renderDevL() {
 }
 
 // ---------- Eigene Fragen: Datei laden, mit dem Passwort verschlüsseln, im Browser merken ----------
-const FRAGEN_STORE = "chemiequiz-fragen";
+const FRAGEN_STORE = "mertzlab-fragen";
 let KEY = null;
 function eigene() { try { const d = JSON.parse(localStorage.getItem(FRAGEN_STORE) || "null"); return d && d.salt === window.QUIZ_ENC.salt ? d : null; } catch (e) { return null; } }
 function pruefe(quiz) {

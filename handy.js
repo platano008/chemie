@@ -66,7 +66,7 @@
   ];
 
   // ---------- Grundgerüst ----------
-  const KEY = "chemiequiz-handy", CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY = "mertzlab-handy", CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
   const S = Object.assign({ chat: {}, tresor: 0, dates: {} }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };

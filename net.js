@@ -1,7 +1,9 @@
 // Verbindung zwischen Beamer (Host) und Handys (Spieler).
 // Normal: PeerJS (WebRTC). Testmodus mit ?local=1: BroadcastChannel (mehrere Tabs im selben Browser).
 
-const PEER_PREFIX = "chemiequiz-pw-";
+// Alter Name: gespeicherte Daten aus „chemiequiz-…“ einmalig übernehmen
+try { for (const k of Object.keys(localStorage)) if (k.startsWith("chemiequiz-")) { const n = "mertzlab-" + k.slice(11); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } catch (e) {}
+const PEER_PREFIX = "mertzlab-pw-";
 const PEER_OPTS = {
   config: {
     iceServers: [

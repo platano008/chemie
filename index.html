@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mertzlab</title>
-<link rel="stylesheet" href="style.css?v=1797541215">
-<link rel="stylesheet" href="struktur.css?v=1797541215">
-<link rel="stylesheet" href="finish.css?v=1797541215">
-<link rel="stylesheet" href="feier.css?v=1797541215">
-<link rel="stylesheet" href="lernzettel.css?v=1797541215">
-<link rel="stylesheet" href="labor.css?v=1797541215">
-<link rel="stylesheet" href="handy.css?v=1797541215">
-<link rel="stylesheet" href="tikstoff.css?v=1797541215">
-<link rel="stylesheet" href="cbahn.css?v=1797541215">
+<link rel="stylesheet" href="style.css?v=1797547832">
+<link rel="stylesheet" href="struktur.css?v=1797547832">
+<link rel="stylesheet" href="finish.css?v=1797547832">
+<link rel="stylesheet" href="feier.css?v=1797547832">
+<link rel="stylesheet" href="lernzettel.css?v=1797547832">
+<link rel="stylesheet" href="labor.css?v=1797547832">
+<link rel="stylesheet" href="handy.css?v=1797547832">
+<link rel="stylesheet" href="tikstoff.css?v=1797547832">
+<link rel="stylesheet" href="cbahn.css?v=1797547832">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -60,6 +60,18 @@
   .gbody.lz-off .lz{margin:0;box-shadow:none}
   .qa{min-height:0;overflow:auto;display:flex;flex-direction:column;padding:.6rem clamp(1rem,3vw,2.2rem) 1.2rem;gap:1rem}
   .qnum{font:500 .85rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pfadknoepfe{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));z-index:30;display:flex;gap:.6rem;flex-wrap:wrap}
+  .pfadknoepfe .btn{min-height:48px;padding:.75rem 1.1rem;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+  .pfadknoepfe .ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink)}
+  .pfadknoepfe b{min-width:1.6em;height:1.6em;border-radius:1em;background:var(--bad);color:#fff;display:grid;place-items:center;font-size:.85em;padding:0 .35em}
+  .village{padding-bottom:6rem}
+  .fehlerbox{position:fixed;inset:0;z-index:70;background:rgba(17,24,39,.55);display:grid;justify-items:center;overflow:auto;padding:1.2rem .8rem}
+  .fehlerbox section{width:min(40rem,100%);align-self:start;background:var(--c7);border-radius:1.8rem;box-shadow:inset 0 0 0 3px var(--ink),0 7px 0 var(--ink);padding:1.1rem 0 1.4rem}
+  .fehlerbox header{display:flex;justify-content:space-between;align-items:center;padding:0 1.3rem .4rem}.fehlerbox h2{margin:0;color:#fff;font:400 1.7rem/1 var(--display);text-transform:uppercase}
+  .fehlerbox header .btn{background:#fff;color:var(--ink);min-height:44px}
+  .fehlerbox h3{margin:.4rem 0 .8rem;color:#fff;text-align:center;font-size:1.15rem}.fehlerbox .fin-fails{padding:.6rem 1rem 1rem}.fehlerbox .fin-fails>.btn{display:block;margin:1.1rem auto 0;background:#e9c46a;color:var(--ink)}
+  .fehlerbox .leer{color:#fff;font-weight:700;text-align:center;padding:1.5rem 1.6rem .5rem;line-height:1.4}
+  @media (max-width:560px){.pfadknoepfe{right:5.2rem}.pfadknoepfe .btn{padding:.65rem .85rem;font-size:.88rem}}
   .qtop{display:flex;align-items:center;gap:1rem;position:sticky;top:-.6rem;z-index:2;background:var(--bg);margin:-.6rem 0 -.5rem;padding:.6rem 0 .5rem}.qtop .qnum{flex:none}
   .uhr{flex:1;display:flex;align-items:center;gap:.6rem;min-width:0}.uhr span{flex:1;height:1rem;border-radius:1rem;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
   .uhr i{display:block;height:100%;border-radius:1rem;background:var(--c7);box-shadow:inset 0 0 0 2px var(--ink);transform-origin:0 50%;transition:transform .25s linear}
@@ -221,27 +233,27 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1797541215"></script>
-<script src="lernzettel.js?v=1797541215"></script>
-<script src="teacher.js?v=1797541215"></script>
-<script src="snow.js?v=1797541215" defer></script>
-<script src="avatar.js?v=1797541215"></script>
-<script src="struktur.js?v=1797541215"></script>
-<script src="builder.js?v=1797541215"></script>
-<script src="games.js?v=1797541215"></script>
-<script src="uebungen.js?v=1797541215"></script>
-<script src="dev.js?v=1797541215"></script>
-<script src="finish.js?v=1797541215"></script>
-<script src="feier.js?v=1797541215"></script>
-<script src="labor.js?v=1797541215"></script>
-<script src="tikstoff.js?v=1797541215"></script>
-<script src="cbahn.js?v=1797541215"></script>
-<script src="handy.js?v=1797541215"></script>
+<script src="net.js?v=1797547832"></script>
+<script src="lernzettel.js?v=1797547832"></script>
+<script src="teacher.js?v=1797547832"></script>
+<script src="snow.js?v=1797547832" defer></script>
+<script src="avatar.js?v=1797547832"></script>
+<script src="struktur.js?v=1797547832"></script>
+<script src="builder.js?v=1797547832"></script>
+<script src="games.js?v=1797547832"></script>
+<script src="uebungen.js?v=1797547832"></script>
+<script src="dev.js?v=1797547832"></script>
+<script src="finish.js?v=1797547832"></script>
+<script src="feier.js?v=1797547832"></script>
+<script src="labor.js?v=1797547832"></script>
+<script src="tikstoff.js?v=1797547832"></script>
+<script src="cbahn.js?v=1797547832"></script>
+<script src="handy.js?v=1797547832"></script>
 <script>
 const app = document.getElementById("app");
 const RAUM = "quiz"; // es gibt genau ein Quiz
 const MY_ID = (() => {
-  try { let id = localStorage.getItem("chemiequiz-id"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("chemiequiz-id", id); } return id; }
+  try { let id = localStorage.getItem("mertzlab-id"); if (!id) { id = Math.random().toString(36).slice(2, 12); localStorage.setItem("mertzlab-id", id); } return id; }
   catch (e) { return Math.random().toString(36).slice(2, 12); }
 })();
 const P = { conn: null, profile: loadProfile(), test: false, mode: "quiz", q: null, done: null, score: 0, shown: 0, view: "q", lzOff: false, retry: null, session: "" };
@@ -298,7 +310,11 @@ function renderConfirm() {
 }
 
 // ---------- Lernpfad (wie Duolingo) ----------
-const PROG_KEY = "chemiequiz-fortschritt-2"; // neue Nummer = Lernpfad neu aufgeteilt
+const PROG_KEY = "mertzlab-fortschritt-2";
+// Falsch beantwortete Fragen, je Übung und fürs Quiz (immer der letzte Durchgang)
+const FEHLER_KEY = "mertzlab-fehler";
+function fehler() { try { return JSON.parse(localStorage.getItem(FEHLER_KEY)) || {}; } catch (e) { return {}; } }
+function saveFehler(k, liste) { const f = fehler(); if (liste.length) f[k] = liste; else delete f[k]; try { localStorage.setItem(FEHLER_KEY, JSON.stringify(f)); } catch (e) {} } // neue Nummer = Lernpfad neu aufgeteilt
 function prog() { try { return JSON.parse(localStorage.getItem(PROG_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function saveProg(k, v) { const p = prog(); p[k] = v; try { localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
 function renderPath() {
@@ -315,7 +331,10 @@ function renderPath() {
       <div class="title">Mertzlab</div>
       <div class="right"><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
     <div class="teile">${["Carbonylgruppe", "Aldehyde", "Ketone", "Vergleich"].map((t, i) => `<section class="${i % 3 ? "" : "ganz"}"><h2>${t}</h2><ol class="steps">${nodes.filter((n) => UEBUNGEN[n.k] && UEBUNGEN[n.k].thema === t).map(step).join("")}</ol></section>`).join("")}
-      <ol class="steps ende">${step(nodes[nodes.length - 1])}</ol></div></div>`;
+      <ol class="steps ende">${step(nodes[nodes.length - 1])}</ol></div>
+    <div class="pfadknoepfe">${(() => { const n = Object.values(fehler()).reduce((s, l) => s + l.length, 0); return `<button class="btn" id="pfehler"><span aria-hidden="true">✗</span> Meine Fehler${n ? `<b>${n}</b>` : ""}</button>`; })()}<button class="btn ghost" id="plz"><span aria-hidden="true">↓</span> Lernzettel</button></div></div>`;
+  document.getElementById("pfehler").onclick = zeigFehler;
+  document.getElementById("plz").onclick = lernzettelLaden;
   document.getElementById("phome").onclick = goHome;
   app.querySelectorAll(".step").forEach((b) => (b.onclick = () => {
     const n = nodes.find((x) => x.k === b.dataset.k);
@@ -333,6 +352,31 @@ function renderPath() {
     const c = app.querySelector(".step.cur"), v = app.querySelector(".village");
     if (c && v.scrollHeight > v.clientHeight + 4) c.scrollIntoView({ block: "center" });
   }
+}
+// Unten links auf dem Lernpfad: falsche Antworten ansehen und Lernzettel herunterladen
+function zeigFehler() {
+  const f = fehler(), ks = Object.keys(UEBUNGEN).filter((k) => f[k]).concat(f.quiz ? ["quiz"] : []);
+  const d = document.createElement("div"); d.className = "fehlerbox";
+  d.innerHTML = `<section role="dialog" aria-modal="true" aria-labelledby="fh"><header><h2 id="fh">Meine Fehler</h2><button class="btn ghost small" id="fzu">Schließen</button></header>
+    ${ks.length ? ks.map((k) => { const U = UEBUNGEN[k]; return `<div class="fin-fails"><h3>${k === "quiz" ? "Quiz" : esc(U.thema + ": " + U.name)}</h3><ol>${f[k].map((l) => `<li><b>${STRUKTUR.html(l.frage)}</b>${l.bild ? STRUKTUR.bild(l.bild) : ""}${l.richtig ? `<p class="so">${STRUKTUR.html(l.richtig)}</p>` : ""}${l.du ? `<p class="du">Du: ${STRUKTUR.html(l.du)}</p>` : ""}</li>`).join("")}</ol>${k === "quiz" ? "" : `<button class="btn" data-k="${k}">Nochmal üben →</button>`}</div>`; }).join("")
+      : `<p class="leer">Noch keine Fehler. Mach eine Übung, dann siehst du hier, was du falsch hattest.</p>`}</section>`;
+  const zu = () => { d.remove(); document.removeEventListener("keydown", esc2); document.getElementById("pfehler")?.focus(); }, esc2 = (e) => e.key === "Escape" && zu();
+  d.onclick = (e) => { if (e.target === d) zu(); };
+  document.addEventListener("keydown", esc2);
+  document.body.appendChild(d);
+  d.querySelector("#fzu").onclick = zu;
+  d.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { zu(); if (P.roam) P.roam.stop(); startPractice(b.dataset.k); }));
+  d.querySelector("#fzu").focus();
+}
+async function lernzettelLaden() {
+  const datei = "Mertzlab-Lernzettel.pdf";
+  if (!ARTEFAKT) { const a = document.createElement("a"); a.href = datei; a.download = datei; document.body.appendChild(a); a.click(); a.remove(); return; }
+  try {
+    const dl = window.claude && claude.use ? await claude.use("downloads") : null;
+    const data = new Uint8Array(await (await fetch(datei)).arrayBuffer());
+    if (!dl) throw 0;
+    await dl.save({ filename: datei, data });
+  } catch (e) { window.open(datei, "_blank"); }
 }
 // Dev-Fragen: neue Aufgabentypen ausprobieren (labor.js)
 function renderLab() {
@@ -557,10 +601,10 @@ function petPeek(ok) {
 
 // Quiz: Lernzettel nur 3-mal (gilt jeweils für die aktuelle Frage)
 function joker() {
-  try { const j = JSON.parse(localStorage.getItem("chemiequiz-joker") || "null"); if (j && j.s === P.session) return j; } catch (e) {}
+  try { const j = JSON.parse(localStorage.getItem("mertzlab-joker") || "null"); if (j && j.s === P.session) return j; } catch (e) {}
   return { s: P.session, left: 3 };
 }
-function saveJoker(j) { try { localStorage.setItem("chemiequiz-joker", JSON.stringify(j)); } catch (e) {} }
+function saveJoker(j) { try { localStorage.setItem("mertzlab-joker", JSON.stringify(j)); } catch (e) {} }
 function closeLz() {
   if (matchMedia("(max-width:960px)").matches) { if (P.view === "lz") setView("q"); }
   else if (!P.lzOff) { P.lzOff = true; setView(P.view); }
@@ -665,6 +709,9 @@ function showResult(m) {
   P.q.fertig = true;
   if (!P.q.qi) P.erg = {};
   ((P.erg = P.erg || {})[P.q.ti] = P.erg[P.q.ti] || [])[P.q.tqi] = !!m.ok;
+  if (!P.q.qi) P.qFehler = [];
+  if (!m.ok) { (P.qFehler = P.qFehler || []).push({ frage: P.q.text, bild: P.q.bild || null, du: m.choice >= 0 ? P.q.answers[m.choice] : "Zeit abgelaufen", richtig: m.rightText }); }
+  saveFehler("quiz", P.qFehler || []);
   if (m.choice !== undefined) P.q.choice = m.choice;
   P.q.answered = true; uhrTick();
   setPoints(m.score, m.ok && m.gained > 0);
@@ -786,6 +833,7 @@ function pracNext() {
   if (!P.lab) {
     if (!prog()[k]) { const ks = Object.keys(UEBUNGEN); P.unlock = ks[ks.indexOf(k) + 1] || null; }
     saveProg(k, { correct, total });
+    if (!P.dev) saveFehler(k, P.prac.log.filter((l) => l && !l.ok));
   }
   pracPill();
   const b = document.getElementById("next"), r = b && b.getBoundingClientRect();

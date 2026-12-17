@@ -118,7 +118,7 @@ function avRing(id) {
 const AV_BACK = { atom: [30, -30, 90].map((r, i) => `<ellipse cx="50" cy="50" rx="${i === 2 ? 57 : 62}" ry="17" transform="rotate(${r} 50 50)" fill="none" stroke="#1f2937" stroke-width="3.6"/><ellipse cx="50" cy="50" rx="${i === 2 ? 57 : 62}" ry="17" transform="rotate(${r} 50 50)" fill="none" stroke="#a9b5cc" stroke-width="1.6"/>`).join("") };
 const AV_FRAME_IDS = AV_FRAMES.map((f) => f.id);
 const AV_COLORS = AV_FRAMES.map((f) => f.color); // (für ältere Stellen)
-const AV_KEY = "chemiequiz-profil";
+const AV_KEY = "mertzlab-profil";
 
 function frameOf(id) { return AV_FRAMES.find((f) => f.id === id) || AV_FRAMES[AV_FRAMES.length - 1]; }
 function loadProfile() {
