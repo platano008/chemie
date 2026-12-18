@@ -3,15 +3,41 @@
 (function () {
   const L = "#1f2937";
   const S = `stroke="${L}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"`;
-  const SKIN = "#f0c8ab", SKIN_D = "#d9a98a", PULLI = "#2b2e34", PULLI_D = "#1e2025", JEANS = "#3d5f93", JEANS_D = "#2f4c78", SHOE = "#2b2522";
+  // Skins für den Mertz-Store (handy.js) und den Jackpot im Atom-Slot. Gespeichert in mertzlab-skins.
+  const BASIS = { SKIN: "#f0c8ab", SKIN_D: "#d9a98a", PULLI: "#2b2e34", PULLI_D: "#1e2025", JEANS: "#3d5f93", JEANS_D: "#2f4c78", SHOE: "#2b2522", SH: "#3a3e46", BEARD: "#9b6a48", HAIR: "#9a7a58" };
+  const SKINS = [
+    { id: "std", n: "Klassik", p: 0, t: "Schwarzer Pulli, Jeans, Daumen hoch." },
+    { id: "kupfer", n: "Kupfer-Hoodie", p: 25, t: "Glänzt wie frisch reduziertes Kupfer.", c: { PULLI: "#b8662f", PULLI_D: "#8f4a1e", SH: "#7d3f17" } },
+    { id: "kittel", n: "Laborkittel", p: 35, t: "Kittel und Schutzbrille. Sicherheit zuerst.", c: { PULLI: "#f6f8fb", PULLI_D: "#d5dce6", SH: "#b9c3d1" }, x: ["kittel", "brille"], tag: "Bestseller" },
+    { id: "xmas", n: "Weihnachts-Mertz", p: 45, t: "Ho ho ho – Oxidation!", c: { PULLI: "#c0392b", PULLI_D: "#922b21", SH: "#8e2219", JEANS: "#2f3b4f", JEANS_D: "#202a3a" }, x: ["muetze", "flocken"], tag: "Saison" },
+    { id: "kuerbis", n: "Kürbis-König", p: 60, t: "Für alle, die die Grundschule getroffen haben.", c: { PULLI: "#e8781e", PULLI_D: "#b85a10", SH: "#a14d0c", JEANS: "#2c3a28", JEANS_D: "#1f2a1c" }, x: ["kuerbis"] },
+    { id: "drip", n: "Aceton-Drip", p: 120, t: "Sonnenbrille, Goldkette, lila Hoodie.", c: { PULLI: "#6b3fc4", PULLI_D: "#4e2a96", SH: "#3f2080", JEANS: "#1d2430", JEANS_D: "#11161e", SHOE: "#f4f4f4" }, x: ["sonne", "kette"], tag: "Neu" },
+    { id: "gold", n: "Goldener Mertz", p: null, t: "Nur im Atom-Slot: 3× Herr Mertz.", c: { SKIN: "#f4cd55", SKIN_D: "#c8961f", PULLI: "#e9b52f", PULLI_D: "#b8860b", SH: "#a8740a", JEANS: "#d9a521", JEANS_D: "#a67a0c", SHOE: "#8a6206", BEARD: "#b5800f", HAIR: "#b5800f" }, x: ["krone", "kette"], gold: 1 }
+  ];
+  const SKEY = "mertzlab-skins";
+  const sLoad = () => { let d; try { d = JSON.parse(localStorage.getItem(SKEY)); } catch (e) {} if (!d || !Array.isArray(d.hab)) d = { hab: ["std"], an: "std" }; if (!d.hab.includes("std")) d.hab.push("std"); return d; };
+  const sSave = (d) => { try { localStorage.setItem(SKEY, JSON.stringify(d)); } catch (e) {} };
+  window.Skins = {
+    SKINS,
+    hat: (id) => sLoad().hab.includes(id),
+    an: () => { const d = sLoad(); return SKINS.some((s) => s.id === d.an) && d.hab.includes(d.an) ? d.an : "std"; },
+    anziehen(id) { const d = sLoad(); if (!d.hab.includes(id)) return false; d.an = id; sSave(d); dispatchEvent(new CustomEvent("skin", { detail: id })); return true; },
+    geben(id) { const d = sLoad(); if (d.hab.includes(id)) return false; d.hab.push(id); sSave(d); dispatchEvent(new CustomEvent("skin", { detail: d.an })); return true; },
+    kaufen(id) { const s = SKINS.find((x) => x.id === id); if (!s || s.p == null || this.hat(id)) return false; if (!Wallet.sub(s.p, "Mertz-Store: " + s.n)) return false; this.geben(id); return true; }
+  };
+  addEventListener("storage", (e) => { if (e.key === SKEY) dispatchEvent(new CustomEvent("skin")); });
+  let uid = 0;
   const g = (cls, ox, oy, inner) => `<g class="${cls}" style="transform-origin:${ox}px ${oy}px">${inner}</g>`;
-  const hand = (x, y) => `<path d="M${x - 6} ${y - 2} q0 9 6 9 q6 0 6 -9 q0 -4 -6 -4 q-6 0 -6 4z" fill="${SKIN}" ${S}/>`;
 
-  function svg() {
+  // svg(skinId, {kopf}) – ohne skinId der angezogene Skin; kopf: nur der Kopf (für die Slot-Walzen)
+  function svg(id, o) {
+    o = o || {};
+    const sk = SKINS.find((s) => s.id === (id || Skins.an())) || SKINS[0], C = Object.assign({}, BASIS, sk.c || {}), X = sk.x || [];
+    const { SKIN, SKIN_D, PULLI, PULLI_D, JEANS, JEANS_D, SHOE } = C, cid = "mz-head" + ++uid;
     // Süßer Stil nach Pauls Foto: sehr kurze dunkelblonde Haare mit hohen Geheimratsecken,
     // kurzer rotbrauner Vollbart, breite kräftige Statur, dunkles Oberteil, Jeans, Daumen hoch.
-    const SH = "#3a3e46", BEARD = "#9b6a48", HAIR = "#9a7a58";
-    return `<svg viewBox="0 0 140 200" aria-hidden="true">
+    const { SH, BEARD, HAIR } = C;
+    return `<svg viewBox="${o.kopf ? "18 -6 104 104" : "0 0 140 200"}" aria-hidden="true" class="skin-${sk.id}">
       <ellipse class="t-shadow" cx="70" cy="194" rx="40" ry="4.5" fill="#000" opacity=".1"/>
       <g class="t-all" style="transform-origin:70px 192px">
       <!-- Beine (einzeln beweglich) -->
@@ -41,7 +67,9 @@
       <path d="M52.6 92 q17.4 11 34.8 0" fill="none" stroke="${L}" stroke-width="1.8" stroke-linecap="round"/>
       <path d="M44 114 q12 7 24 2 M72 116 q12 5 24 -2" stroke="${SH}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       <path d="M70 118 v18" stroke="${SH}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
-      <!-- kurze Ärmel, eng um die Oberarme (bewegen sich mit den Armen) -->
+      ${X.includes("kittel") ? `<path d="M58 93 L70 120 L82 93 q-12 6 -24 0z" fill="#3d5f93" ${S}/><path d="M70 120 v31" stroke="${L}" stroke-width="1.6"/><circle cx="66" cy="130" r="1.6" fill="${L}"/><circle cx="66" cy="142" r="1.6" fill="${L}"/><path d="M38 126 h14 v10 h-14z" fill="none" stroke="${SH}" stroke-width="1.4"/><path d="M44 120 v8" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>` : ""}
+      ${X.includes("flocken") ? [[44, 128], [96, 124], [70, 140], [58, 112], [86, 110]].map(([x, y]) => `<path d="M${x - 4} ${y} h8 M${x} ${y - 4} v8 M${x - 3} ${y - 3} l6 6 M${x + 3} ${y - 3} l-6 6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`).join("") : ""}
+      ${X.includes("kette") ? `<path d="M52 94 q18 26 36 0" fill="none" stroke="#f7d154" stroke-width="3.4" stroke-dasharray="2.2 1.4"/><circle cx="70" cy="117" r="8" fill="#f7d154" ${S}/><text x="70" y="120.6" text-anchor="middle" font-size="9" font-weight="900" fill="${L}" font-family="sans-serif">e⁻</text>` : ""}      <!-- kurze Ärmel, eng um die Oberarme (bewegen sich mit den Armen) -->
       <g class="t-armR" style="transform-origin:124px 112px"><path d="M138 118 q0 -13 -14 -13 q-12 0 -15 9 l1 12 q14 4 28 0z" fill="${PULLI}" ${S}/></g>
       <g class="t-armL" style="transform-origin:16px 112px">
       <path d="M2 118 q0 -13 14 -13 q12 0 15 9 l-1 12 q-14 4 -28 0z" fill="${PULLI}" ${S}/>
@@ -59,9 +87,9 @@
       <g class="t-head" style="transform-origin:70px 94px">
       <ellipse cx="30.6" cy="62" rx="6.6" ry="9" fill="${SKIN}" ${S}/><path d="M29.6 58 q3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <ellipse cx="109.4" cy="62" rx="6.6" ry="9" fill="${SKIN}" ${S}/><path d="M110.4 58 q-3 4 0 8" stroke="${SKIN_D}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <defs><clipPath id="mz-head"><path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z"/></clipPath></defs>
+      <defs><clipPath id="${cid}"><path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z"/></clipPath></defs>
       <path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z" fill="${SKIN}"/>
-      <g clip-path="url(#mz-head)">
+      <g clip-path="url(#${cid})">
       <!-- sehr kurze Haare mit hohen Geheimratsecken -->
       <path d="M34.4 47 q0 -29 35.6 -29 q35.6 0 35.6 29 q-2 -8 -6 -12 q-3 6 -10 6 q-3 -6 -8 -7 q-6 4 -11.6 4 q-5.6 0 -11.6 -4 q-5 1 -8 7 q-7 0 -10 -6 q-4 4 -6 12z" fill="${HAIR}" opacity=".6"/>
       ${Array.from({ length: 46 }, (_, i) => { const a = Math.PI * (1.1 + (i / 45) * 0.8), r = 25 + (i % 4) * 2.4; return `<circle cx="${(70 + Math.cos(a) * r * 1.2).toFixed(1)}" cy="${(48 + Math.sin(a) * r).toFixed(1)}" r=".7" fill="#6e5238" opacity=".55"/>`; }).join("")}
@@ -82,6 +110,11 @@
       <path class="t-smile" d="M61 82 q10 4.6 19 -.8" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
       <path class="t-open" d="M63 80.6 q7.4 9 15 0z" fill="#8a3434" ${S}/>
       <path class="t-wavy" d="M62 83 q3 -2.4 5.4 0 q3 2.4 5.4 0 q3 -2.4 5.4 0" stroke="${L}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      ${X.includes("brille") ? `<path d="M30 63 h80" stroke="#2f5d9e" stroke-width="5" stroke-linecap="round"/><rect x="43" y="55" width="25" height="19" rx="8" fill="#cfeaff" fill-opacity=".55" ${S}/><rect x="72" y="55" width="25" height="19" rx="8" fill="#cfeaff" fill-opacity=".55" ${S}/><path d="M47 59 l5 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>` : ""}
+      ${X.includes("sonne") ? `<path d="M41 58 h58 v4 q-1 12 -12 12 q-9 0 -12 -10 h-10 q-3 10 -12 10 q-11 0 -12 -12z" fill="#111827" ${S}/><path d="M46 61 l8 -2 M80 61 l8 -2" stroke="#7aa8ff" stroke-width="2" stroke-linecap="round"/>` : ""}
+      ${X.includes("muetze") ? `<path d="M34 34 q8 -26 40 -26 q26 0 40 8 l12 14 q-10 -4 -16 2 l-2 4z" fill="#c0392b" ${S}/><rect x="30" y="29" width="80" height="13" rx="6.5" fill="#fff" ${S}/><circle cx="125" cy="31" r="7" fill="#fff" ${S}/>` : ""}
+      ${X.includes("kuerbis") ? `<path d="M70 4 q2 -6 7 -7" stroke="#4d7a2a" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="18" rx="25" ry="14" fill="#f28c28" ${S}/><path d="M58 7 q-4 11 0 23 M70 4 v28 M82 7 q4 11 0 23" stroke="#c4610f" stroke-width="1.6" fill="none"/><path d="M60 16 l4 -4 l4 4z M72 16 l4 -4 l4 4z" fill="${L}"/><path d="M62 22 q8 5 16 0" stroke="${L}" stroke-width="1.8" fill="none" stroke-linecap="round"/>` : ""}
+      ${X.includes("krone") ? `<path d="M40 30 l3 -26 l13 14 l14 -20 l14 20 l13 -14 l3 26z" fill="#ffd54a" ${S}/><circle cx="70" cy="22" r="4" fill="#e5383b" ${S}/><circle cx="52" cy="25" r="2.8" fill="#2f5d9e" ${S}/><circle cx="88" cy="25" r="2.8" fill="#2e7d4f" ${S}/>` : ""}
       </g>
       <!-- Effekte -->
       <g class="t-fx">
@@ -198,7 +231,10 @@
       return ok ? "nod" : "shake";
     },
     streak() { return streak; },
+    // anderer Skin angezogen: Figur neu zeichnen, Pose bleibt
+    neu() { if (fig) fig.innerHTML = svg(); },
     say,
     svg
   };
 })();
+addEventListener("skin", () => window.Teacher && Teacher.neu());

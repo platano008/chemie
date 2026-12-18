@@ -21,9 +21,41 @@
 .sl-erg,.sl-pleite{position:absolute;left:.8em;right:.8em;bottom:9.4em;background:#fff;color:var(--ink);border-radius:22px;box-shadow:inset 0 0 0 3px var(--ink),0 6px 0 var(--ink);padding:.8em .9em .9em;text-align:center;animation:cbrein .3s cubic-bezier(.2,1.4,.4,1);z-index:2}
 .sl-mol .l-mol{display:block;width:auto;height:min(6em,15dvh);margin:0 auto}.sl-name{display:block;font:400 1.3em/1.2 var(--display)}.sl-erg p{margin:.3em 0;font-weight:700}
 .sl-erg.jack{background:#ffd54a}.sl-erg.jack .sl-name{color:#c0392b}
-.sl-wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}.sl-wahl button{min-height:46px;border:0;border-radius:12px;background:var(--c1);box-shadow:inset 0 0 0 2px var(--ink);font-weight:800}
-.sl-wahl .ok{background:#2e7d4f;color:#fff}.sl-wahl .no{background:#f7dede;box-shadow:inset 0 0 0 2px var(--bad)}.sl-wahl button:disabled{opacity:1}.sl-msg{min-height:1.3em}
+
 .sl-pleite{top:50%;bottom:auto;transform:translateY(-50%);display:grid;gap:.7em;padding:1.3em}.sl-pleite h2{font-size:1.5em}
 .v-slot{color:#fff}.sl .sl-dreh{color:var(--ink)!important;background:#ffd54a!important}.sl .sl-dreh:disabled{opacity:.55}
 .sl-erg{pointer-events:none}.sl-erg.gut{background:#d9f7e1}.sl-erg.nix{background:#f2f2f2}.sl-msg{font-weight:800}
 .sl-auto{margin-top:.2em}
+/* Herr Mertz auf den Walzen */
+.sl-z.mz{background:radial-gradient(circle,#fff3c4,#ffd54a 70%)}.sl-mz{display:inline-block;width:62px;height:62px}.sl-mz svg{width:100%;height:100%;display:block}
+.sl-plan .sl-mz{width:1.5em;height:1.5em;vertical-align:-.45em;margin:0 -.1em}.sl-plan .jj{color:#111827;background:#ffd54a;border-radius:1em;padding:.15em .5em}
+.sl-plan{font-size:.72em}
+.sl-kopf{gap:.5em}.sl-kopf b{margin-right:auto}.sl-ton{width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.25);font-size:1.1em;cursor:pointer}
+.sl-w.steht{animation:slsteht .18s ease-out}@keyframes slsteht{40%{transform:translateY(5px)}}
+.sl.spannung .sl-w:nth-child(3){box-shadow:0 0 0 4px #ffd54a,0 0 26px 8px #ffd54a;animation:slglut .22s ease-in-out infinite alternate}@keyframes slglut{to{box-shadow:0 0 0 4px #e5383b,0 0 40px 14px #ff9f1c}}
+.sl.spannung .sl-auto{animation:slwackel .09s linear infinite}@keyframes slwackel{50%{transform:translateX(1.5px)}}
+.sl.gewinn .sl-lampen i{animation:sllampe2 .16s steps(1) infinite}.sl.gewinn .sl-lampen i:nth-child(2n){animation-delay:.08s}@keyframes sllampe2{50%{background:#ffd54a;box-shadow:inset 0 0 0 2px var(--ink),0 0 12px #ffd54a}}
+.sl-fig{width:5.4em;height:7.4em;margin:0 auto}.sl-fig svg{width:100%;height:100%}
+/* Gewinn-Show */
+.sl-win{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(255,213,74,.35),rgba(17,24,39,.88) 70%);animation:swrein .25s ease-out}
+.sl-win.weg{animation:swraus .25s ease-in forwards}@keyframes swrein{from{opacity:0}}@keyframes swraus{to{opacity:0;transform:scale(1.08)}}
+.sl-win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.sw-blitz{position:absolute;inset:0;background:#fff;opacity:0;animation:swblitz .5s ease-out;pointer-events:none;z-index:3}@keyframes swblitz{0%{opacity:.95}100%{opacity:0}}
+.sw-rays{position:absolute;left:50%;top:45%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,213,74,.38) 0 10deg,transparent 10deg 20deg);animation:swdreh 6s linear infinite;opacity:0}
+.st2 .sw-rays,.st4 .sw-rays{opacity:1}.st4 .sw-rays{background:repeating-conic-gradient(rgba(255,213,74,.55) 0 8deg,rgba(229,56,59,.25) 8deg 16deg);animation-duration:3.5s}@keyframes swdreh{to{transform:rotate(360deg)}}
+.sw-in{position:relative;z-index:4;display:grid;justify-items:center;gap:.35em;text-align:center;padding:1em;color:#fff}
+.sw-titel{font:400 2.5em/1 var(--display);letter-spacing:.02em;color:#ffd54a;-webkit-text-stroke:2px #111827;text-shadow:0 5px 0 #111827,0 0 24px rgba(255,213,74,.8);white-space:nowrap}
+.st4 .sw-titel{font-size:2.1em;animation:swgold .5s ease-in-out infinite alternate}@keyframes swgold{to{color:#fff6c9;text-shadow:0 5px 0 #111827,0 0 40px #ffd54a,0 0 70px #e5383b}}
+.sw-titel span{display:inline-block;animation:swbuch .55s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--i) * 55ms + .15s)}@keyframes swbuch{from{transform:translateY(-70px) scale(.2) rotate(-25deg);opacity:0}}
+.fertig .sw-titel span{animation:swhuepf .5s ease-in-out infinite alternate;animation-delay:calc(var(--i) * 60ms)}@keyframes swhuepf{to{transform:translateY(-6px)}}
+.sw-zahl{font:400 3.4em/1 var(--display);color:#fff;-webkit-text-stroke:2px #111827;text-shadow:0 5px 0 #111827;font-variant-numeric:tabular-nums}
+.st1 .sw-zahl{font-size:2.8em}.fertig .sw-zahl{animation:swpunch .45s cubic-bezier(.2,2,.4,1)}@keyframes swpunch{40%{transform:scale(1.45)}}
+.sw-sub{font:700 1em/1.2 var(--mono);color:#ffe9a8}
+.sw-fig{width:8.4em;height:11em;filter:drop-shadow(0 0 18px rgba(255,213,74,.95));animation:swfig .8s cubic-bezier(.2,1.5,.4,1) both}.sw-fig svg{width:100%;height:100%}@keyframes swfig{from{transform:translateY(120%) scale(.4)}}
+.sw-skin{background:#ffd54a;color:#111827;border-radius:16px;padding:.5em 1em;box-shadow:inset 0 0 0 3px #111827,0 5px 0 #111827;opacity:0;animation:swstempel .5s cubic-bezier(.2,1.8,.4,1) 1.6s forwards}.sw-skin small{display:block;font-weight:800;font-size:.75em;text-transform:uppercase;letter-spacing:.06em}.sw-skin b{font:400 1.3em/1.2 var(--display)}
+@keyframes swstempel{from{opacity:0;transform:scale(2.6) rotate(-12deg)}to{opacity:1;transform:rotate(-3deg)}}
+.sl .sw-an{margin-top:.3em;background:#00d632!important;color:#111827!important}
+.sw-weiter{margin-top:.2em;min-height:44px;padding:0 1.4em;border:0;border-radius:1em;background:rgba(255,255,255,.15);color:#fff;font-weight:800;box-shadow:inset 0 0 0 2px #fff;opacity:0;transition:opacity .3s}.fertig .sw-weiter{opacity:1}.st1 .sw-weiter{background:none;box-shadow:none;font-weight:600}
+.skin-gold{filter:drop-shadow(0 0 6px rgba(255,213,74,.9))}
+@media (prefers-reduced-motion:reduce){.sl-win *,.sl-win{animation:none!important}.sw-skin,.sw-weiter{opacity:1}}
+.sl.gewinn .sl-erg{visibility:hidden}

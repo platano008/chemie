@@ -1,0 +1,24 @@
+/* Mertz-Store (store.js) */
+.v-store{background:#111827}.v-store .hy-screen{overflow:hidden}.v-store .hy-status{color:#fff}.v-store .hy-home{background:#ff5a1f}
+.ms{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#f4f1ec;color:var(--ink)}
+.ms>header{display:flex;justify-content:space-between;align-items:center;padding:.1em 1em .7em;background:#111827;color:#fff}
+.ms>header b{font:400 1.45em/1 var(--display);letter-spacing:.04em}.ms>header i{font-style:normal;color:#ff5a1f;margin-left:.2em}
+.ms>header span{font:700 .95em/1 var(--mono);background:#00d632;color:#111827;border-radius:1em;padding:.35em .7em}
+.ms-body{overflow:auto;padding-bottom:1.2em}
+.ms-hero{display:grid;grid-template-columns:7.4em 1fr;align-items:center;gap:.6em;margin:.8em;padding:.6em .9em .6em .4em;background:linear-gradient(135deg,#ff5a1f,#ff9a3d);border-radius:22px;box-shadow:inset 0 0 0 3px var(--ink),0 5px 0 var(--ink)}
+.ms-hero.gold{background:linear-gradient(135deg,#ffd54a,#e9a23b 60%,#fff3c4)}
+.ms-hero .teacher-fig{width:7em;height:10em}.ms-hero svg{width:100%;height:100%}
+.ms-hero small{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.72em}.ms-hero h2{font:400 1.35em/1.1 var(--display);margin:.15em 0 .3em}.ms-hero p{margin:0;font-size:.88em;line-height:1.35;font-weight:600}
+.ms h3{margin:.9em 1em .4em;font-size:1em}
+.ms-grid{list-style:none;margin:0 .8em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr));gap:.6em}
+.ms-grid li{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 2.5px var(--ink),0 4px 0 var(--ink);padding:.5em .5em .6em;display:grid;gap:.15em;text-align:center}
+.ms-grid li.vor{box-shadow:inset 0 0 0 3px #ff5a1f,0 4px 0 var(--ink)}
+.ms-grid li.gold{background:linear-gradient(160deg,#2a2210,#111827);color:#ffd54a}
+.ms-grid li.knall{animation:msknall .6s cubic-bezier(.2,1.8,.4,1)}@keyframes msknall{30%{transform:scale(1.08) rotate(-2deg)}}
+.ms-bild{position:relative;border:0;background:#f4f1ec;border-radius:12px;height:7.6em;padding:.3em 0 0;cursor:pointer}.gold .ms-bild{background:radial-gradient(circle,#5a4510,#1a1608)}
+.ms-bild .teacher-fig{display:block;height:100%}.ms-bild svg{height:100%;width:auto}
+.ms-bild em{position:absolute;left:.35em;top:.35em;z-index:1;font:700 .62em/1 var(--mono);font-style:normal;text-transform:uppercase;background:#ff5a1f;color:#fff;border-radius:.6em;padding:.3em .5em}.gold .ms-bild em{background:#ffd54a;color:#111827}
+.ms-grid b{font-size:.92em;line-height:1.2;margin-top:.2em}.ms-grid small{font:700 .74em/1.2 var(--mono);color:var(--muted)}.gold small{color:#e9c46a}
+.ms-k{margin-top:.3em;min-height:40px;border:0;border-radius:12px;font-weight:800;font-size:.82em;box-shadow:inset 0 0 0 2px var(--ink)}
+.ms-k.kauf{background:#ff5a1f;color:#fff}.ms-k.kauf:disabled{background:#eee;color:var(--muted);font-size:.72em}.ms-k.zieh{background:#111827;color:#fff}.ms-k.an{background:#d9f7e1;color:#0a8a28;opacity:1}.ms-k.slot{background:#ffd54a;color:#111827}
+.ms-fuss{margin:.9em 1.2em 0;font-size:.82em;color:var(--muted);line-height:1.35}

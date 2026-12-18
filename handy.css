@@ -123,3 +123,4 @@ body:has(.leiten:not([hidden])) .hy-btn{display:none}
 .hy-apps .app-slot{background:radial-gradient(circle at 50% 30%,#d61f3a,#7a1020)}
 .hy-apps .app-cash{background:#00d632}
 .hy-geld{margin-left:auto;margin-right:.8em;font:700 .85em/1 var(--mono);font-style:normal;background:#00d632;color:#111827;border-radius:1em;padding:.25em .55em}
+.hy-apps .app-store{background:#111827}

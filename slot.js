@@ -1,74 +1,196 @@
 // Atom-Slot: Spielautomat auf dem Handy (handy.js öffnet ihn mit AtomSlot.start(...)).
 // Drei Walzen ergeben ein Molekül: Rest links, Mitte (C=O oder CH–OH), Rest rechts.
-// Gewinn je nach Molekül: Alkohol verliert, Aldehyd gibt den Einsatz zurück, Keton x2, Aceton x6.
+// Dazu kann auf jeder Walze Herr Mertz kommen (Wahrscheinlichkeit P_MZ).
+// Gewinn: Alkohol ×0, Aldehyd ×1, Keton ×2, Aceton ×6, 1× Mertz ×0, 2× Mertz ×3,
+// 3× Mertz ×25 + exklusiver Skin „Goldener Mertz“ (teacher.js / Skins). Erwartungswert knapp unter 1.
 // Gespielt wird mit den Elektronen aus wallet.js, nicht mit Geld.
 window.AtomSlot = (function () {
-  const REST = ["H", "CH₃", "C₂H₅"], MITTE = ["C=O", "CH–OH"];
+  const MZ = "MZ", REST = ["H", "CH₃", "C₂H₅", MZ], MITTE = ["C=O", "CH–OH", MZ];
   const NAME = { "C=O": [["Methanal", "Ethanal", "Propanal"], [null, "Propanon", "Butanon"], [null, null, "Pentan-3-on"]], "CH–OH": [["Methanol", "Ethanol", "Propan-1-ol"], [null, "Propan-2-ol", "Butan-2-ol"], [null, null, "Pentan-3-ol"]] };
   const KLASSE = (m, a, b) => (m === "CH–OH" ? "Alkohol" : a && b ? "Keton" : "Aldehyd");
-  const FAKTOR = { Alkohol: 0, Aldehyd: 1, Keton: 2 }, JACKPOT = 6, EINSATZ = [1, 5, 10];
+  const FAKTOR = { Alkohol: 0, Aldehyd: 1, Keton: 2 }, ACETON = 6, MZ2 = 3, MZ3 = 25, EINSATZ = [1, 5, 10], P_MZ = 0.2;
   const H = 76; // Höhe einer Zelle in px
+  const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Sounds mit WebAudio (keine Dateien). Stumm schaltbar, Einstellung in S.slot.stumm.
+  const Ton = (function () {
+    let ac = null, aus = false;
+    const ctx = () => { if (aus) return null; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; };
+    function ton(f, d, typ, vol, wann, f2) {
+      const c = ctx(); if (!c) return;
+      const t = c.currentTime + (wann || 0), o = c.createOscillator(), g = c.createGain();
+      o.type = typ || "square"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+    return {
+      set stumm(v) { aus = !!v; }, get stumm() { return aus; },
+      start: () => ctx(),
+      tick: () => ton(1400, 0.025, "square", 0.025),
+      stop: () => ton(220, 0.12, "triangle", 0.18, 0, 90),
+      spannung: (i) => ton(300 + i * 60, 0.09, "sawtooth", 0.04),
+      verlust: () => { ton(392, 0.18, "triangle", 0.1); ton(330, 0.18, "triangle", 0.1, 0.16); ton(262, 0.35, "triangle", 0.1, 0.32, 200); },
+      muenze: (h) => { ton(1600 + (h || 0) * 40, 0.07, "square", 0.04); ton(2400 + (h || 0) * 40, 0.12, "sine", 0.05, 0.04); },
+      gewinn(stufe) {
+        const N = [523, 659, 784, 1047, 1319, 1568, 2093], k = stufe >= 3 ? 7 : stufe === 2 ? 5 : 4;
+        for (let i = 0; i < k; i++) ton(N[i], 0.16, "square", 0.07, i * 0.085);
+        if (stufe >= 2) for (let i = 0; i < 3; i++) ton(N[k - 1], 0.25, "sawtooth", 0.05, k * 0.085 + i * 0.12);
+      },
+      boom: () => { ton(110, 0.6, "sawtooth", 0.2, 0, 40); ton(55, 0.8, "sine", 0.3, 0, 30); },
+      punch: () => ton(880, 0.25, "square", 0.08, 0, 1760)
+    };
+  })();
+
+  // Partikel (e⁻-Münzen, Konfetti, Funken) auf einem Canvas
+  function regen(cv, stufe, dauer) {
+    const g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = cv.clientWidth, Hh = cv.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; g.scale(dpr, dpr);
+    const FAR = ["#ffd54a", "#e5383b", "#25f4ee", "#fe2c55", "#00d632", "#ffffff", "#6b3fc4"], P = [];
+    const neu = (x, y, vx, vy) => { const r = Math.random(), typ = r < 0.45 ? "m" : r < 0.85 ? "k" : "f"; P.push({ x, y, vx, vy, typ, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, s: typ === "m" ? 9 + Math.random() * 6 : 4 + Math.random() * 5, c: FAR[(Math.random() * FAR.length) | 0], t: 0 }); };
+    const knall = (n) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 6 + Math.random() * (8 + stufe * 2); neu(W / 2, Hh * 0.45, Math.cos(a) * v, Math.sin(a) * v); } };
+    knall([0, 50, 90, 140, 220][stufe]);
+    const t0 = performance.now(); let alt = t0, nach = [0, 0, 600, 1200, 1800][stufe];
+    (function f(jetzt) {
+      if (!cv.isConnected) return;
+      const dt = Math.min(2, (jetzt - alt) / 16.7); alt = jetzt;
+      const lauf = jetzt - t0;
+      if (lauf < dauer) { if (stufe >= 2 && Math.random() < 0.35 * stufe) neu(Math.random() * W, -20, (Math.random() - 0.5) * 2, 2 + Math.random() * 3); if (nach && lauf > nach) { knall(40 + stufe * 15); nach = nach * 2.2 < dauer ? nach * 2.2 : 0; } }
+      g.clearRect(0, 0, W, Hh);
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i]; p.t += dt; p.vy += 0.28 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.y > Hh + 30) { P.splice(i, 1); continue; }
+        g.save(); g.translate(p.x, p.y);
+        if (p.typ === "m") { const sx = Math.abs(Math.cos(p.rot)); g.scale(Math.max(0.15, sx), 1); g.fillStyle = "#ffd54a"; g.strokeStyle = "#111827"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, p.s, 0, 7); g.fill(); g.stroke(); if (sx > 0.5) { g.fillStyle = "#111827"; g.font = `900 ${p.s}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("e⁻", 0, 1); } }
+        else if (p.typ === "k") { g.rotate(p.rot); g.scale(1, Math.cos(p.rot * 2)); g.fillStyle = p.c; g.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); }
+        else { g.rotate(p.rot); g.fillStyle = "#fff6c9"; g.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? p.s * 0.35 : p.s * 1.4, a = (k * Math.PI) / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); }
+        g.restore();
+      }
+      if (P.length || lauf < dauer) requestAnimationFrame(f);
+    })(t0);
+  }
 
   function start(root, S, save) {
-    const B = S.slot || (S.slot = {}); B.einsatz = B.einsatz || 1;
-    const zelle = (t) => `<span class="sl-z">${t}</span>`;
+    const B = S.slot || (S.slot = {}); B.einsatz = B.einsatz || 1; Ton.stumm = B.stumm;
+    const kopf = () => `<span class="sl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>`;
+    const zelle = (t) => `<span class="sl-z${t === MZ ? " mz" : ""}">${t === MZ ? kopf() : t}</span>`;
     const streifen = (L) => { let h = ""; for (let i = 0; i < 12; i++) h += L.map(zelle).join(""); return h; };
-    root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><span class="sl-e" aria-live="polite"></span></div>
+    root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
       <div class="sl-auto"><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
-      <div class="sl-unten"><div class="sl-plan"><span>Alkohol ×0</span><span>Aldehyd ×1</span><span>Keton ×2</span><span class="j">Aceton ×${JACKPOT}</span></div>
+      <div class="sl-unten"><div class="sl-plan"><span>Alkohol ×0</span><span>Aldehyd ×1</span><span>Keton ×2</span><span class="j">Aceton ×${ACETON}</span><span>1× ${kopf()} ×0</span><span class="j">2× ${kopf()} ×${MZ2}</span><span class="jj">3× ${kopf()} ×${MZ3} + Skin</span></div>
         <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻</button>`).join("")}</div>
         <button class="hy-cta sl-dreh">Drehen</button></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".sl"), dreh = $(".sl-dreh"), erg = $(".sl-erg");
     const s = [0, 1, 2].map((i) => $(`[data-w="${i}"]`)), pos = [0, 0, 0];
-    let laeuft = false, wurf = null;
+    let laeuft = false, wurf = null, show = null;
     const zeig = () => {
       if (!box.isConnected) return removeEventListener("elektronen", zeig);
       $(".sl-e").textContent = Wallet.e() + " e⁻";
+      $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
       root.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
       dreh.textContent = `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || Wallet.e() < B.einsatz;
-      $(".sl-pleite").hidden = laeuft || Wallet.e() >= EINSATZ[0];
+      $(".sl-pleite").hidden = laeuft || !!show || Wallet.e() >= EINSATZ[0];
     };
     addEventListener("elektronen", zeig);
     root.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { B.einsatz = +b.dataset.n; save(); zeig(); }));
-    const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $(".sl-ton").onclick = () => { Ton.stumm = B.stumm = !Ton.stumm; save(); zeig(); };
     function setz(i, idx, dauer) { // Walze i bleibt auf Feld idx stehen (Mitte des Fensters)
       const L = i === 1 ? MITTE : REST, n = L.length, ziel = (n * 9 + idx) * H - H;
       s[i].style.transition = dauer ? `transform ${dauer}ms cubic-bezier(.2,.75,.25,1.04)` : "none";
       s[i].style.transform = `translateY(${-ziel}px)`; pos[i] = idx;
     }
-    function drehen() {
-      if (laeuft || !Wallet.sub(B.einsatz, "Atom-Slot")) return;
+    const ziehe = (L) => (Math.random() < P_MZ ? L.length - 1 : Math.floor(Math.random() * (L.length - 1)));
+    // r (nur für Tests): feste Walzen-Indizes
+    function drehen(r) {
+      if (laeuft || show || !Wallet.sub(B.einsatz, "Atom-Slot")) return;
+      Ton.start();
       laeuft = true; erg.hidden = true; zeig();
       const h = $(".sl-hebel"); h.classList.remove("zug"); void h.offsetWidth; h.classList.add("zug");
       box.classList.add("dreht");
-      const r = [Math.floor(Math.random() * 3), Math.floor(Math.random() * 2), Math.floor(Math.random() * 3)];
+      r = Array.isArray(r) ? r : [ziehe(REST), ziehe(MITTE), ziehe(REST)];
       s.forEach((x, i) => { const L = i === 1 ? MITTE : REST; x.style.transition = "none"; x.style.transform = `translateY(${-(L.length * 2 + pos[i]) * H + H}px)`; });
       void s[0].offsetWidth;
-      const T = CALM() ? [0, 0, 0] : [1300, 1800, 2400];
+      const spannung = r[0] === 3 && r[1] === 2; // zwei Mertz liegen schon: die letzte Walze lässt sich Zeit
+      const T = CALM() ? [0, 0, 0] : [1300, 1800, spannung ? 4400 : 2400];
       r.forEach((idx, i) => setz(i, idx, T[i]));
-      setTimeout(() => fertig(r), T[2] + 120);
+      let tk = 0; const tic = setInterval(() => { Ton.tick(); if (++tk * 70 > T[2]) clearInterval(tic); }, 70);
+      [0, 1].forEach((i) => setTimeout(() => { Ton.stop(); s[i].parentNode.classList.add("steht"); }, T[i]));
+      if (spannung && !CALM()) setTimeout(() => { box.classList.add("spannung"); let k = 0; const sp = setInterval(() => { Ton.spannung(k++); if (k > 22) clearInterval(sp); }, 110); }, T[1]);
+      setTimeout(() => { clearInterval(tic); Ton.stop(); s.forEach((x) => x.parentNode.classList.remove("steht")); fertig(r); }, T[2] + 120);
     }
     function fertig(r) {
-      laeuft = false; box.classList.remove("dreht");
-      const m = MITTE[r[1]], lo = Math.min(r[0], r[2]), hi = Math.max(r[0], r[2]);
-      wurf = { name: NAME[m][lo][hi], k: KLASSE(m, lo, hi) }; wurf.jackpot = wurf.name === "Propanon";
-      const f = wurf.jackpot ? JACKPOT : FAKTOR[wurf.k], gewinn = B.einsatz * f; wurf.gewinn = gewinn;
-      if (gewinn) Wallet.add(gewinn, wurf.jackpot ? "Atom-Slot: Jackpot" : "Atom-Slot: " + wurf.k);
-      $(".sl-mol").innerHTML = STRUKTUR.svg(wurf.name, { still: 1 });
-      $(".sl-name").textContent = wurf.jackpot ? "JACKPOT! Aceton" : `${wurf.name} · ${wurf.k}`;
-      $(".sl-msg").textContent = gewinn > B.einsatz ? `×${f} → +${gewinn} e⁻` : gewinn ? "Einsatz zurück" : "Alkohol – leider nichts";
-      erg.className = "sl-erg " + (wurf.jackpot ? "jack" : gewinn > B.einsatz ? "gut" : gewinn ? "" : "nix"); erg.hidden = false;
-      zeig(); dreh.focus({ preventScroll: true });
-      if (wurf.jackpot && !CALM()) box.animate([{ filter: "brightness(1.4)" }, { filter: "none" }], { duration: 300, iterations: 4 });
+      laeuft = false; box.classList.remove("dreht", "spannung");
+      const nMZ = [r[0] === 3, r[1] === 2, r[2] === 3].filter(Boolean).length;
+      let f, titel, text, mol = "";
+      wurf = { mz: nMZ, jackpot: false, skin: false };
+      if (nMZ === 3) {
+        f = MZ3; wurf.jackpot = true; wurf.name = "3× Herr Mertz"; wurf.k = "Mertz";
+        wurf.skin = window.Skins ? Skins.geben("gold") : false;
+        titel = "3× HERR MERTZ!"; text = `×${f} → +${B.einsatz * f} e⁻`;
+      } else if (nMZ) {
+        f = nMZ === 2 ? MZ2 : 0; wurf.name = nMZ + "× Herr Mertz"; wurf.k = "Mertz";
+        titel = nMZ === 2 ? "Doppel-Mertz!" : "Herr Mertz";
+        text = nMZ === 2 ? `×${f} → +${B.einsatz * f} e⁻` : "hat deinen Einsatz eingesammelt.";
+        mol = `<div class="teacher-fig t-${nMZ === 2 ? "nod" : "shake"} sl-fig">${Teacher.svg()}</div>`;
+      } else {
+        const m = MITTE[r[1]], lo = Math.min(r[0], r[2]), hi = Math.max(r[0], r[2]);
+        wurf.name = NAME[m][lo][hi]; wurf.k = KLASSE(m, lo, hi); wurf.aceton = wurf.name === "Propanon";
+        f = wurf.aceton ? ACETON : FAKTOR[wurf.k];
+        titel = wurf.aceton ? "Aceton!" : `${wurf.name} · ${wurf.k}`;
+        text = f > 1 ? `×${f} → +${B.einsatz * f} e⁻` : f ? "Einsatz zurück" : "Alkohol – leider nichts";
+        mol = STRUKTUR.svg(wurf.name, { still: 1 });
+      }
+      const gewinn = B.einsatz * f; wurf.gewinn = gewinn; wurf.f = f;
+      if (gewinn) Wallet.add(gewinn, nMZ === 3 ? "Atom-Slot: 3× Herr Mertz" : "Atom-Slot: " + (wurf.aceton ? "Aceton" : nMZ === 2 ? "Doppel-Mertz" : wurf.k));
+      $(".sl-mol").innerHTML = mol; $(".sl-name").textContent = titel; $(".sl-msg").textContent = text;
+      erg.className = "sl-erg " + (f >= ACETON ? "jack" : f > 1 ? "gut" : f ? "" : "nix"); erg.hidden = nMZ === 3;
+      zeig();
+      if (f > 1) feiern(f, gewinn, titel); else { if (!f) Ton.verlust(); dreh.focus({ preventScroll: true }); }
     }
-    dreh.onclick = drehen; $(".sl-hebel").onclick = drehen;
+
+    // Die große Gewinn-Show. Stufe 1: ×2/×3, 2: Aceton ×6, 4: 3× Mertz
+    function feiern(f, gewinn, was) {
+      const stufe = f >= MZ3 ? 4 : f >= ACETON ? 2 : 1, ruhig = CALM();
+      const TITEL = { 1: f === MZ2 ? "DOPPEL-MERTZ!" : "NICE!", 2: "BIG WIN!", 4: "MERTZ JACKPOT" }[stufe];
+      const buch = (t) => [...t].map((c, i) => `<span style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
+      show = document.createElement("div");
+      show.className = `sl-win st${stufe}`; show.setAttribute("role", "dialog"); show.setAttribute("aria-label", TITEL + " " + gewinn + " Elektronen");
+      show.innerHTML = `<div class="sw-blitz"></div><div class="sw-rays"></div><canvas aria-hidden="true"></canvas>
+        <div class="sw-in">${stufe === 4 ? `<div class="sw-fig teacher-fig t-dance">${Teacher.svg("gold")}</div>` : ""}
+          <div class="sw-titel">${buch(TITEL)}</div>
+          <div class="sw-zahl">+<b>0</b> e⁻</div><div class="sw-sub">×${f} · ${was.replace(/!$/, "")}</div>
+          ${stufe === 4 ? (wurf.skin ? `<div class="sw-skin"><small>Exklusiver Skin freigeschaltet</small><b>Goldener Mertz</b></div><button class="sw-an hy-cta">Gleich anziehen</button>` : `<div class="sw-skin"><small>Den Goldenen Mertz hast du schon.</small><b>Dafür extra Elektronen!</b></div>`) : ""}
+          <button class="sw-weiter">${stufe >= 2 ? "Weiter" : "Tippen zum Weiter"}</button></div>`;
+      box.appendChild(show); box.classList.add("gewinn"); zeig();
+      const zahl = show.querySelector(".sw-zahl b"), dauer = ruhig ? 0 : [0, 900, 1800, 0, 2600][stufe];
+      if (!ruhig) {
+        regen(show.querySelector("canvas"), stufe, [0, 1400, 3200, 0, 6000][stufe]);
+        if (stufe >= 2) { Ton.boom(); (root.closest(".hy-screen") || box).animate([{ transform: "translate(0,0)" }, { transform: "translate(-6px,4px)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-4px,-2px)" }, { transform: "translate(0,0)" }], { duration: 320, iterations: stufe === 4 ? 3 : 2 }); }
+        try { navigator.vibrate && navigator.vibrate(stufe >= 2 ? [80, 50, 80, 50, 200] : [50, 30, 50]); } catch (e) {}
+      }
+      Ton.gewinn(stufe);
+      const t0 = performance.now(); let alt = -1;
+      (function z(jetzt) {
+        if (!show) return;
+        const k = dauer ? Math.min(1, (jetzt - t0) / dauer) : 1, n = Math.round(gewinn * (1 - Math.pow(1 - k, 3)));
+        if (n !== alt) { zahl.textContent = n; if (n && n % Math.max(1, Math.round(gewinn / 25)) === 0) Ton.muenze(n % 12); alt = n; }
+        if (k < 1) return requestAnimationFrame(z);
+        show.classList.add("fertig"); Ton.punch();
+        if (stufe === 1) setTimeout(() => zu(), 1800);
+      })(t0);
+      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); zeig(); dreh.focus({ preventScroll: true }); };
+      show.querySelector(".sw-weiter").onclick = zu;
+      if (stufe === 1) show.onclick = zu;
+      const an = show.querySelector(".sw-an"); if (an) an.onclick = (e) => { e.stopPropagation(); Skins.anziehen("gold"); an.textContent = "Angezogen ✓"; an.disabled = true; };
+      show.querySelector(stufe === 4 && an ? ".sw-an" : ".sw-weiter").focus({ preventScroll: true });
+    }
+    dreh.onclick = () => drehen(); $(".sl-hebel").onclick = () => drehen();
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
     zeig();
-    return { drehen, get wurf() { return wurf; } };
+    return { drehen, get wurf() { return wurf; }, get show() { return show; } };
   }
-  return { start };
+  return { start, Ton };
 })();
