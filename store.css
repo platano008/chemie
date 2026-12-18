@@ -121,7 +121,7 @@
 .mb-show.lvl2 .mb-bild,.mb-show.lvl4 .mb-bild{animation:mbdreh 1s cubic-bezier(.2,.9,.3,1) both,mblegend 1.6s ease-in-out 1s infinite alternate}@keyframes mbdreh{from{transform:perspective(600px) rotateY(-900deg) scale(.2)}}
 .mb-show.lvl2 .mb-titel span,.mb-show.lvl4 .mb-titel span{text-shadow:0 5px 0 #111827,-3px 0 0 #ff2d55,3px 0 0 #25f4ee;animation:swbuch .55s cubic-bezier(.2,1.8,.4,1) both,mbglitch .25s steps(2) infinite;animation-delay:calc(var(--i) * 60ms),calc(var(--i) * 60ms + .6s)}
 @keyframes mbglitch{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px) skewX(-6deg)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,2px) skewX(5deg)}}
-.mb-show.lvl4 .mb-rays{animation:swdreh 2s linear infinite,mbhue 1s linear infinite}@keyframes mbhue{to{filter:hue-rotate(360deg)}}
+.mb-show.lvl4 .mb-rays{animation:swdreh 2s linear infinite}@keyframes mbhue{to{filter:hue-rotate(360deg)}}
 .mb-show.lvl4::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--glow);animation:mbstrobo .12s steps(1) 12;opacity:0}@keyframes mbstrobo{50%{opacity:.35}}
 .mb-riss{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}.mb-riss path{fill:none;stroke:#fff;stroke-width:.5;stroke-dasharray:300;stroke-dashoffset:300;animation:mbriss .35s ease-out .15s forwards;filter:drop-shadow(0 0 1px #000)}@keyframes mbriss{to{stroke-dashoffset:0}}
 .r-p.offen .mb-preis{animation:mbpreis .55s cubic-bezier(.2,1.7,.4,1) both,mbgrau 2s ease-out .4s forwards}@keyframes mbgrau{to{filter:grayscale(.6)}}

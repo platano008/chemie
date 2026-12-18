@@ -9,7 +9,9 @@ window.AtomSlot = (function () {
   // ⭐ (STERN) gibt es nur auf den äußeren Walzen: zwei Sterne auf der Linie = 10 Freispiele
   const MZ = "MZ", STERN = "STERN", REST = ["H", "CH₃", "C₂H₅", MZ, STERN], MITTE = ["C=O", "CH–OH", MZ];
   // Level: Erfahrung pro Dreh, neue Automaten-Designs
-  const XP_FUER = (l) => 30 + l * 20, DESIGNS = [["std", "Klassik", 1], ["neon", "Neon", 3], ["gold", "Gold", 6], ["weltraum", "Weltraum", 10], ["regenbogen", "Regenbogen", 15]];
+  const XP_FUER = (l) => 20 + l * 10;
+  const DESIGNS = [["std", "Klassik", 1], ["neon", "Neon", 3], ["gold", "Gold", 6], ["weltraum", "Weltraum", 10], ["regenbogen", "Regenbogen", 15],
+    ["lava", "Lava", 20], ["eis", "Eis", 25], ["matrix", "Matrix", 30], ["candy", "Candy", 35], ["mertz", "Mertz-Edition", 40]];
   const SPRUCH = {
     los: ["Viel Glück!", "Na, traust du dich?", "Los geht's!", "Heute ist dein Tag.", "Dreh, dreh, dreh!"],
     spannung: ["Oh … nur noch eine Walze!", "Jetzt wird's spannend!", "Komm schon …"],
@@ -78,7 +80,8 @@ window.AtomSlot = (function () {
       cv = document.createElement("canvas"); cv.className = "fx-welt"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
       g = cv.getContext("2d"); groesse(); addEventListener("resize", groesse);
     }
-    const teil = (x, y, vx, vy) => { const r = Math.random(), typ = r < 0.45 ? "m" : r < 0.85 ? "k" : "f"; P.push({ x, y, vx, vy, typ, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, s: typ === "m" ? 9 + Math.random() * 6 : 4 + Math.random() * 5, c: FAR[(Math.random() * FAR.length) | 0] }); };
+    const teil = (x, y, vx, vy) => { if (P.length > 320) return; // Obergrenze, damit schwache Handys nicht abstürzen
+ const r = Math.random(), typ = r < 0.45 ? "m" : r < 0.85 ? "k" : "f"; P.push({ x, y, vx, vy, typ, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, s: typ === "m" ? 9 + Math.random() * 6 : 4 + Math.random() * 5, c: FAR[(Math.random() * FAR.length) | 0] }); };
     function schleife() {
       let alt = performance.now();
       (function f(jetzt) {
@@ -175,7 +178,7 @@ window.AtomSlot = (function () {
     }
     function xpPlus() {
       if (demo) return;
-      B.xp += 3 + Math.round(B.einsatz / 5);
+      B.xp += 5 + Math.round(B.einsatz / 2);
       let auf = false;
       while (B.xp >= XP_FUER(B.lvl)) { B.xp -= XP_FUER(B.lvl); B.lvl++; auf = true; }
       levelZeigen(); save();
@@ -198,14 +201,16 @@ window.AtomSlot = (function () {
     // ---------- Freispiele ----------
     function fsZeigen() { const el = $(".sl-fs"); el.hidden = !fs; box.classList.toggle("freispiel", !!fs); if (fs) el.innerHTML = `⭐ FREISPIEL <b>${FREI - fs.rest + fs.extra}/${FREI + fs.extra}</b> · ×2`; }
     function bonusStart() {
-      if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); fsZeigen(); return; }
+      if (!da()) return;
+      if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); mertz("Noch mehr Freispiele!", "jubel", 2200); fsZeigen(); setTimeout(naechste, 2100); return; }
       fs = { rest: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
       banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800);
       Ton.gewinn(3); if (!CALM()) regen(box, 2, 1500);
       if (window.HandyFX) HandyFX.aura("#a259ff", 2400, true);
-      setTimeout(() => { box.classList.remove("regen"); naechste(); }, 2500);
+      setTimeout(() => { if (!da()) return; box.classList.remove("regen"); naechste(); }, 2500);
     }
     function bonusEnde() {
+      if (!fs || !da()) return;
       const g = fs.gesamt; fs = null; fsZeigen();
       banner("BONUS VORBEI", `+${g} e⁻ aus den Freispielen`, "bonus", 2800);
       mertz(g > 0 ? `${g} e⁻ im Bonus – stark!` : "Kein Glück im Bonus …", g > 0 ? "love" : "sad", 3000);
@@ -222,8 +227,8 @@ window.AtomSlot = (function () {
     const plan = () => { const x = Tb(); $(".sl-plan").innerHTML = `<span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${zahl(x.Aldehyd)}</span><span data-k="keton">Keton ×${zahl(x.Keton)}</span><span data-k="aceton">Aceton ×${x.Aceton}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${x.MZ2}</span><span data-k="mz3">3× ${kopf()} ×${x.MZ3} + Skin</span>`; $(".sl-plan").dataset.einsatz = B.einsatz; };
     if (!TABELLE[B.einsatz]) B.einsatz = 1;
     const zeig = () => {
+      if (!box.isConnected) return removeEventListener("elektronen", zeig); // App schon zu: nichts mehr anfassen
       if ($(".sl-plan").dataset.einsatz != B.einsatz) plan();
-      if (!box.isConnected) return removeEventListener("elektronen", zeig);
       if (anzeige == null) $(".sl-e").textContent = Wallet.e() + " e⁻";
       $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
       root.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
