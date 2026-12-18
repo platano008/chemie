@@ -62,7 +62,7 @@ window.Roulette = (function () {
         <div class="rt-dutz">${[1, 2, 3].map((d) => `<button class="rt-f leer" data-w="d${d}">${d}. 12</button>`).join("")}</div>
         <div class="rt-aussen"><button class="rt-f leer" data-w="tief">1–18</button><button class="rt-f leer" data-w="gerade">Gerade</button><button class="rt-f rot" data-w="rot" aria-label="Rot">◆</button><button class="rt-f schwarz" data-w="schwarz" aria-label="Schwarz">◆</button><button class="rt-f leer" data-w="ungerade">Ungerade</button><button class="rt-f leer" data-w="hoch">19–36</button></div>
       </div>
-      <div class="rt-chips" role="radiogroup" aria-label="Chip-Wert">${CHIPS.map((c) => `<button class="rt-chip c${c}" data-c="${c}" role="radio">${c}</button>`).join("")}</div>
+      <div class="rt-chips" role="radiogroup" aria-label="Chip-Wert">${CHIPS.map((c) => `<button class="rt-chip c${c}" data-c="${c}" role="radio">${c}</button>`).join("")}<button class="rt-chip eigen" role="radio" aria-label="Eigener Chip-Wert">✎</button></div>
       <div class="rt-knoepfe"><button class="rt-weg">Löschen</button><button class="rt-dreh">DREHEN</button></div>
     </div>`;
     const $ = (s) => root.querySelector(s), box = $(".rt"), dreh = $(".rt-dreh"), info = $(".rt-info"), mitte = $(".rt-mitte");
@@ -70,7 +70,9 @@ window.Roulette = (function () {
     const summe = () => Object.values(einsaetze).reduce((a, b) => a + b, 0);
 
     function chipsZeigen() {
-      root.querySelectorAll(".rt-chip").forEach((b) => { b.classList.toggle("an", +b.dataset.c === chip); b.setAttribute("aria-checked", +b.dataset.c === chip); b.disabled = laeuft; });
+      const eg = $(".rt-chip.eigen"), eigen = !CHIPS.includes(chip);
+      eg.textContent = eigen ? (chip >= 1000 ? Math.round(chip / 100) / 10 + "k" : chip) : "✎"; eg.classList.toggle("an", eigen); eg.setAttribute("aria-checked", eigen); eg.disabled = laeuft;
+      root.querySelectorAll(".rt-chip[data-c]").forEach((b) => { b.classList.toggle("an", +b.dataset.c === chip); b.setAttribute("aria-checked", +b.dataset.c === chip); b.disabled = laeuft; });
     }
     function tischZeigen(infoLassen) {
       root.querySelectorAll("[data-w]").forEach((b) => {
@@ -90,7 +92,11 @@ window.Roulette = (function () {
     }
     function histZeigen() { $(".rt-hist").innerHTML = B.hist.slice(0, 8).map((z) => `<i class="${farbe(z)}">${z}</i>`).join(""); }
 
-    root.querySelectorAll(".rt-chip").forEach((b) => (b.onclick = () => { chip = +b.dataset.c; chipsZeigen(); const t = ton(); if (t) t.tick(); }));
+    $(".rt-chip.eigen").onclick = () => {
+      if (!window.AtomSlot || !AtomSlot.eingabe) return;
+      AtomSlot.eingabe({ titel: "Eigener Chip", wert: CHIPS.includes(chip) ? 25 : chip, max: Math.max(1, Wallet.e() - summe()), ok: (n) => { chip = n; chipsZeigen(); } }, box);
+    };
+    root.querySelectorAll(".rt-chip[data-c]").forEach((b) => (b.onclick = () => { chip = +b.dataset.c; chipsZeigen(); const t = ton(); if (t) t.tick(); }));
     root.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => {
       if (laeuft) return;
       if (summe() + chip > Wallet.e()) { info.textContent = "Nicht genug Elektronen für diesen Chip."; box.classList.remove("wackel"); void box.offsetWidth; box.classList.add("wackel"); return; }

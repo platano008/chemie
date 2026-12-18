@@ -133,7 +133,7 @@ window.AtomSlot = (function () {
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
       <div class="sl-unten"><div class="sl-plan"></div>
-        <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻${n === 50 ? "<small>Risiko</small>" : ""}</button>`).join("")}</div>
+        <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻${n === 50 ? "<small>Risiko</small>" : ""}</button>`).join("")}<button class="sl-eigen" aria-label="Eigener Einsatz">✎</button></div>
         <div class="sl-zeile"><div class="sl-mod" aria-live="polite"><p class="sl-sag" hidden></p><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg() : ""}</div></div><button class="hy-cta sl-dreh">Drehen</button><button class="sl-autok" aria-pressed="false" aria-label="Automatisch drehen">AUTO<small>▶</small></button></div></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
@@ -263,15 +263,19 @@ window.AtomSlot = (function () {
         drehen();
       }, 900);
     }
-    const Tb = () => TABELLE[B.einsatz] || TABELLE[1];
+    // Eigener Einsatz: Gewinnfaktoren wie bei der nächstkleineren Stufe (1/5 viel, 10 mittel, ab 50 wenig)
+    const stufeVon = (e) => (e >= 50 ? 50 : e >= 10 ? 10 : e >= 5 ? 5 : 1);
+    const Tb = () => TABELLE[stufeVon(B.einsatz)];
     const plan = () => { const x = Tb(); $(".sl-plan").innerHTML = `<span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${zahl(x.Aldehyd)}</span><span data-k="keton">Keton ×${zahl(x.Keton)}</span><span data-k="aceton">Aceton ×${x.Aceton}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${x.MZ2}</span><span data-k="mz3">3× ${kopf()} ×${x.MZ3} + Skin</span>`; $(".sl-plan").dataset.einsatz = B.einsatz; };
-    if (!TABELLE[B.einsatz]) B.einsatz = 1;
+    B.einsatz = Math.max(1, Math.floor(+B.einsatz) || 1);
     const zeig = () => {
       if (!box.isConnected) return removeEventListener("elektronen", zeig); // App schon zu: nichts mehr anfassen
       if ($(".sl-plan").dataset.einsatz != B.einsatz) plan();
       if (anzeige == null) $(".sl-e").textContent = Wallet.e() + " e⁻";
       $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
       box.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
+      const eg = $(".sl-eigen"), eigen = !EINSATZ.includes(B.einsatz);
+      eg.classList.toggle("an", eigen); eg.textContent = eigen ? (B.einsatz >= 10000 ? Math.round(B.einsatz / 1000) + "k" : B.einsatz) + " ✎" : "✎"; eg.disabled = laeuft || !!fs;
       dreh.textContent = fs ? `Freispiel läuft …` : auto ? `Auto läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || !!fs || auto || Wallet.e() < B.einsatz;
       if (fs) box.querySelectorAll("[data-n]").forEach((b) => (b.disabled = true));
       const pleite = !laeuft && !show && !fs && Wallet.e() < EINSATZ[0];
@@ -280,6 +284,7 @@ window.AtomSlot = (function () {
     };
     addEventListener("elektronen", zeig);
     box.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { B.einsatz = +b.dataset.n; save(); zeig(); }));
+    $(".sl-eigen").onclick = () => eingabe({ titel: "Eigener Einsatz", wert: B.einsatz, max: Wallet.e(), ok: (n) => { B.einsatz = n; save(); zeig(); } }, box);
     $(".sl-ton").onclick = () => { Ton.stumm = B.stumm = !Ton.stumm; save(); zeig(); };
     function setz(i, idx, dauer) { // Walze i bleibt auf Feld idx stehen (Mitte des Fensters)
       const L = i === 1 ? MITTE : REST, n = L.length, ziel = (n * 9 + idx) * ZH - ZH;
@@ -548,5 +553,32 @@ window.AtomSlot = (function () {
     const api = { drehen, demo: demoMenue, auto: autoSetzen, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, get mini() { return !!mini; }, B };
     return api;
   }
-  return { start, Ton, regen };
+  // Zahlenfeld für eigene Einsätze (Slot und Roulette). o: { titel, wert, max, ok(n) }
+  function eingabe(o, wo) {
+    const alt = wo.querySelector(".ein-box"); if (alt) alt.remove();
+    const max = Math.max(1, Math.floor(o.max || 1)), el = document.createElement("div");
+    el.className = "ein-box"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", o.titel);
+    el.innerHTML = `<form class="ein-karte" novalidate><b>${o.titel}</b><small>Du hast ${max} e⁻</small>
+      <div class="ein-zeile"><button type="button" data-d="-10">−10</button><input type="number" inputmode="numeric" min="1" max="${max}" step="1" value="${Math.min(o.wert || 1, max)}" aria-label="Einsatz in Elektronen"><button type="button" data-d="10">+10</button></div>
+      <div class="ein-schnell">${[["½", 0.5], ["¼", 0.25], ["10 %", 0.1], ["ALL IN", 1]].map(([t, f]) => `<button type="button" data-f="${f}">${t}</button>`).join("")}</div>
+      <p class="ein-fehler" aria-live="polite"></p>
+      <div class="ein-k"><button type="button" class="ein-ab">Abbrechen</button><button type="submit" class="ein-ok">OK</button></div></form>`;
+    wo.appendChild(el);
+    const inp = el.querySelector("input"), fehler = el.querySelector(".ein-fehler");
+    const setz = (n) => { inp.value = Math.max(1, Math.min(max, Math.floor(n) || 1)); fehler.textContent = ""; };
+    el.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => setz((+inp.value || 0) + +b.dataset.d)));
+    el.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => setz(max * +b.dataset.f)));
+    const zu = () => el.remove();
+    el.querySelector(".ein-ab").onclick = zu; el.onclick = (e) => { if (e.target === el) zu(); };
+    el.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); zu(); } };
+    el.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      const n = Math.floor(+inp.value);
+      if (!n || n < 1) { fehler.textContent = "Mindestens 1 e⁻."; return; }
+      if (n > max) { fehler.textContent = `So viel hast du nicht (max. ${max} e⁻).`; return; }
+      zu(); o.ok(n);
+    };
+    inp.focus(); inp.select();
+  }
+  return { start, Ton, regen, eingabe };
 })();
