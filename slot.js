@@ -458,22 +458,23 @@ window.AtomSlot = (function () {
     $(".sl-autok").onclick = () => autoSetzen(!auto);
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
     // ---------- Mini-Slot oben links ----------
-    const WICHTIG = "button,a[href],input,textarea,select,[contenteditable],[role=dialog],[role=alertdialog],[aria-modal=true],.qa,.ans,.qtop,.fehlerbox,.leiten,.toast,h1,h2,h3";
+    // In Übungen, im Quiz und beim Quiz-Leiten ist der Mini ausgeblendet; über den Spielen im Handy bleibt er sichtbar
+    const lernt = () => !!document.querySelector(".game, .leiten") || (typeof P !== "undefined" && P && !!P.conn);
     const laeuftNoch = () => auto || !!fs || laeuft || !!show;
     function zuMini() {
       if (mini || MINI) return;
       const wrap = document.createElement("div"); wrap.className = "sl-mini";
-      wrap.innerHTML = `<div class="slm-kopf"><button class="slm-auf" aria-label="Atom-Slot öffnen"><b>Atom-Slot</b><span class="slm-e"></span></button><button class="slm-stop" aria-label="Auto-Dreh stoppen">■</button></div><div class="slm-fenster" aria-hidden="true"></div><span class="slm-plus" aria-live="polite"></span>`;
+      wrap.setAttribute("role", "button"); wrap.tabIndex = 0; wrap.setAttribute("aria-label", "Atom-Slot läuft – groß öffnen");
+      wrap.innerHTML = `<div class="slm-fenster" aria-hidden="true"></div><span class="slm-plus" aria-live="polite"></span><span class="slm-e" aria-hidden="true"></span>`;
       document.body.appendChild(wrap);
       const fenster = wrap.querySelector(".slm-fenster");
       if (box.parentNode) box.remove();
       box.classList.add("mini"); box.classList.remove("zoom"); fenster.appendChild(box);
-      mini = { wrap, fenster, unter: false };
+      mini = { wrap, fenster, aus: null, geldT: 0 };
       MINI = { zurueck };
-      groesseMini(); miniGeld();
+      groesseMini(); ausCheck();
       const auf = () => { if (window.Handy && Handy.app) Handy.app("slot"); };
-      wrap.querySelector(".slm-auf").onclick = auf; fenster.onclick = auf;
-      wrap.querySelector(".slm-stop").onclick = () => { if (auto) autoSetzen(false); wrap.classList.add("stoppt"); };
+      wrap.onclick = auf; wrap.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auf(); } };
       if (!CALM()) wrap.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.2,1.4,.4,1)" });
     }
     function groesseMini() { // Automat auf feste Breite bringen und verkleinern; das Fenster bekommt die verkleinerte Größe
@@ -482,7 +483,12 @@ window.AtomSlot = (function () {
       box.style.setProperty("--mk", k);
       mini.fenster.style.width = Math.round(box.offsetWidth * k) + "px"; mini.fenster.style.height = Math.round(box.offsetHeight * k) + "px";
     }
-    const miniGeld = () => { if (mini) mini.wrap.querySelector(".slm-e").textContent = Wallet.e() + " e⁻"; };
+    // Kontostand kurz einblenden, sobald sich etwas ändert (Einsatz bezahlt, Gewinn)
+    const miniGeld = () => {
+      if (!mini) return;
+      const el = mini.wrap.querySelector(".slm-e"); el.textContent = Wallet.e() + " e⁻"; el.classList.add("zeig");
+      clearTimeout(mini.geldT); mini.geldT = setTimeout(() => el.classList.remove("zeig"), 1500);
+    };
     addEventListener("elektronen", miniGeld);
     function miniPlus(n, stufe) {
       if (!mini) return;
@@ -507,14 +513,10 @@ window.AtomSlot = (function () {
       if (ro) ro.observe(box);
       return api;
     }
-    // Liegt der Mini über etwas Wichtigem (Frage, Knopf, Dialog), rutscht er darunter: fast durchsichtig und nicht klickbar
-    function unterCheck() {
+    function ausCheck() {
       if (!mini) return;
-      const w = mini.wrap, r = w.getBoundingClientRect();
-      const L = r.left + 10, R = r.right - 10, O = r.top + 10, U = r.bottom - 10, X = (L + R) / 2, Y = (O + U) / 2;
-      const P = [[L, O], [X, O], [R, O], [L, Y], [X, Y], [R, Y], [L, U], [X, U], [R, U]];
-      const treffer = P.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !w.contains(el) && el !== document.body && el !== document.documentElement && el.closest(WICHTIG)));
-      if (treffer !== mini.unter) { mini.unter = treffer; w.classList.toggle("unter", treffer); }
+      const aus = lernt();
+      if (aus !== mini.aus) { mini.aus = aus; mini.wrap.classList.toggle("aus", aus); }
     }
     let mo = null;
     function beobachten() {
@@ -529,7 +531,7 @@ window.AtomSlot = (function () {
       if (!box.isConnected) { if (!mini) clearInterval(takt); return; }
       if (!mini) { if ((auto || fs) && !box.offsetParent && box.parentNode === root) zuMini(); return; } // Handy weggelegt
       if (!auto && !fs && !laeuft && !show) return miniWeg();
-      unterCheck();
+      ausCheck();
     }, 300);
     addEventListener("resize", () => groesseMini());
 
