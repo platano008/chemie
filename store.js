@@ -161,7 +161,7 @@ window.MertzStore = (function () {
       const b = Deko.BOXEN.find((x) => x.id === boxId), erg = Deko.oeffnen(boxId, test);
       if (!erg) return;
       const { item, neu, rueck, weg } = erg, R = Deko.R[item.r], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, T = window.AtomSlot && AtomSlot.Ton;
-      const N = 46, WIN = 40, karte = (x) => `<div class="mr-k" style="--rc:${Deko.R[x.r].c}"><div class="mr-b">${bild(x.typ, x.id)}</div><span>${x.n}</span></div>`;
+      const N = 46, WIN = 40, karte = (x) => `<div class="mr-k" data-r="${x.r}" style="--rc:${Deko.R[x.r].c}"><div class="mr-b">${bild(x.typ, x.id)}</div><span>${x.n}</span></div>`;
       const reihe = Array.from({ length: N }, () => Deko.zufall(b));
       reihe[WIN] = item;
       if (item.r !== "l") { const L = Deko.pool("l"); reihe[WIN + 1] = L[Math.floor(Math.random() * L.length)]; } // knapp daneben ist auch vorbei
@@ -171,7 +171,8 @@ window.MertzStore = (function () {
       const art = { skin: "Skin für Herr Mertz", wand: "Handy-Hintergrund", rahmen: "Handy-Hülle", geld: "Elektronen", pech: item.t }[item.typ];
       const ov = document.createElement("div");
       ov.className = "mb-show r-" + item.r; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", b.n + " öffnen");
-      ov.innerHTML = `<div class="mb-rays"></div><div class="mb-blitz"></div><canvas aria-hidden="true"></canvas>
+      ov.innerHTML = `<div class="mb-rays"></div><div class="mb-blitz"></div><canvas aria-hidden="true"></canvas><div class="mb-welle"></div>
+        <svg class="mb-blitze" viewBox="0 0 200 200" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2, p = [0, 1, 2, 3, 4].map((k) => { const rr = 38 + k * 14, j = (k % 2 ? 1 : -1) * 0.22; return `${(100 + Math.cos(a + j) * rr).toFixed(1)},${(100 + Math.sin(a + j) * rr).toFixed(1)}`; }).join(" "); return `<polyline points="${p}" style="--d:${i * 70}ms"/>`; }).join("")}</svg>
         <div class="mb-box">${BOX_SVG(boxId)}</div>
         <div class="mb-walze" hidden><div class="mr-fenster"><div class="mr-band">${reihe.map(karte).join("")}</div></div><i class="mr-zeiger"></i><button class="mr-skip">Überspringen</button></div>
         <div class="mb-preis" hidden><div class="mb-titel">${buch(TITEL)}</div><div class="mb-bild">${bild(item.typ, item.id)}</div><b>${item.n}</b>
@@ -188,7 +189,10 @@ window.MertzStore = (function () {
         ov.style.setProperty("--glow", R.c);
         const gew = band.children[WIN]; if (gew) gew.classList.add("gewinner");
         setTimeout(() => {
-          walze.hidden = true; preis.hidden = false; ov.classList.add("offen");
+          walze.hidden = true; preis.hidden = false; ov.classList.add("offen", "lvl" + lvl);
+          welle(lvl >= 4 ? 3 : lvl >= 2 ? 2 : 1);
+          if (item.r === "p") ov.insertAdjacentHTML("beforeend", `<svg class="mb-riss" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 40 L40 18 L44 6 M52 40 L70 26 L84 30 L96 18 M52 40 L78 52 L100 50 M52 40 L60 70 L54 86 L60 100 M52 40 L30 58 L12 54 L0 64 M52 40 L24 34 L6 30 M44 18 L30 12 M70 26 L72 10 M60 70 L76 80 M30 58 L34 80"/></svg>`);
+          if (lvl === 4 && !ruhig) { const c = root.closest(".hy-case") || root; c.animate([{ transform: "none" }, { transform: "translate(-10px,6px) rotate(-1.5deg)" }, { transform: "translate(10px,-6px) rotate(1.5deg)" }, { transform: "none" }], { duration: 220, iterations: 6 }); [700, 1500, 2400].forEach((ms) => setTimeout(() => { if (ov.isConnected) { welle(2); if (T) T.boom(); } }, ms)); }
           if (T) { if (item.r === "p") T.verlust(); else { if (lvl >= 2) T.boom(); T.gewinn(Math.max(1, lvl)); } }
           if (!ruhig) {
             if (lvl && window.AtomSlot && AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), lvl, [0, 1600, 3000, 0, 6500][lvl]);
@@ -203,15 +207,25 @@ window.MertzStore = (function () {
       // Akt 2: Walze
       function walzeLos() {
         walze.hidden = false; box.remove();
-        const k = band.children[0], w = k.offsetWidth + 8, mitte = walze.querySelector(".mr-fenster").clientWidth / 2;
-        const ziel = WIN * w + w / 2 - mitte + (Math.random() - 0.5) * w * 0.7;
+        const K = [...band.children], g = K[WIN], mitte = walze.querySelector(".mr-fenster").clientWidth / 2;
+        const ziel = g.offsetLeft + g.offsetWidth / 2 - mitte + (Math.random() - 0.5) * g.offsetWidth * 0.6;
         if (ruhig) { band.style.transform = `translateX(${-ziel}px)`; return auftritt(); }
         anim = band.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-ziel}px)` }], { duration: 5600, easing: "cubic-bezier(.08,.62,.12,1)", fill: "forwards" });
-        let alt = -1;
+        let alt = -1, altX = 0, herz = 0;
+        const zeiger = walze.querySelector(".mr-zeiger");
         (function tick() {
           if (fertig || !ov.isConnected) return;
-          const x = -new DOMMatrix(getComputedStyle(band).transform).m41, n = Math.floor((x + mitte) / w);
-          if (n !== alt) { alt = n; if (T) T.tick(); const c = band.children[n]; if (c) c.classList.add("vorbei"); }
+          const x = -new DOMMatrix(getComputedStyle(band).transform).m41, v = Math.abs(x - altX); altX = x;
+          let n = 0; while (n < K.length - 1 && K[n].offsetLeft + K[n].offsetWidth + 4 < x + mitte) n++;
+          if (n !== alt) {
+            if (K[alt]) K[alt].classList.remove("drunter");
+            alt = n; K[n].classList.add("drunter"); if (T) T.tick();
+            ov.style.setProperty("--glow", Deko.R[K[n].dataset.r].c); // Hintergrund leuchtet in der Farbe der Karte unter dem Zeiger
+            zeiger.animate([{ transform: "scaleY(1.15)" }, { transform: "none" }], { duration: 120 });
+          }
+          walze.classList.toggle("schnell", v > 14);
+          if (v < 2.2 && v > 0 && !ov.classList.contains("zeitlupe")) ov.classList.add("zeitlupe");
+          if (ov.classList.contains("zeitlupe") && performance.now() - herz > 520) { herz = performance.now(); if (T) T.spannung(0); }
           requestAnimationFrame(tick);
         })();
         anim.onfinish = auftritt;
@@ -223,10 +237,19 @@ window.MertzStore = (function () {
       else {
         ov.style.setProperty("--glow", "#a259ff");
         box.classList.add("rein");
-        setTimeout(() => { box.classList.add("wackel"); let k = 0; const sp = setInterval(() => { if (T) T.spannung(k); if (++k > 8) clearInterval(sp); }, 100); }, 450);
-        setTimeout(() => { box.classList.add("boom"); ov.classList.add("blitz"); if (T) T.boom(); if (AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), 1, 400); }, 1350);
-        setTimeout(walzeLos, 1700);
+        const FARBEN = Object.values(Deko.R).map((x) => x.c);
+        setTimeout(() => {
+          box.classList.add("wackel"); ov.classList.add("lade");
+          let k = 0; const sp = setInterval(() => { if (T) T.spannung(k * 2); ov.style.setProperty("--glow", FARBEN[k % FARBEN.length]); if (++k > 14) clearInterval(sp); }, 70);
+          saugen();
+        }, 450);
+        setTimeout(() => { ov.classList.remove("lade"); box.classList.add("boom"); ov.classList.add("blitz"); welle(2); if (T) T.boom(); if (AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), 2, 500); }, 1500);
+        setTimeout(walzeLos, 1850);
       }
+      // Schockwelle(n) aus der Mitte
+      function welle(n) { if (ruhig) return; for (let i = 0; i < n; i++) { const w = document.createElement("i"); w.className = "mb-ring"; ov.appendChild(w); w.animate([{ transform: "translate(-50%,-50%) scale(.1)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(5)", opacity: 0 }], { duration: 700, delay: i * 140, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => w.remove(); } }
+      // Funken werden in die Box gesaugt
+      function saugen() { for (let i = 0; i < 28; i++) { const d = document.createElement("i"); d.className = "mb-saug"; ov.appendChild(d); const a = Math.random() * Math.PI * 2, rr = 180 + Math.random() * 120; d.animate([{ transform: `translate(calc(-50% + ${Math.cos(a) * rr}px), calc(-50% + ${Math.sin(a) * rr}px)) scale(1)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }], { duration: 600 + Math.random() * 400, delay: Math.random() * 450, easing: "cubic-bezier(.6,0,.9,.6)", fill: "both" }).onfinish = () => d.remove(); } }
       const zu = () => { ov.remove(); zeichnen(); };
       ov.querySelector(".mb-zu").onclick = zu;
       ov.querySelector(".mb-nochmal").onclick = () => { zu(); if (Wallet.e() >= b.p) oeffnen(boxId); };

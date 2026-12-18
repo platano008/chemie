@@ -99,3 +99,30 @@
 .r-p.mb-show{background:radial-gradient(circle at 50% 45%,rgba(120,26,26,.75),transparent 70%),#0a0a0e}
 .r-l .mb-titel{font-size:2.15em}.mb-titel{font-size:2.2em}
 .ms-klau .t-joy,.ms-klau .t-smile,.ms-klau .t-hearteyes,.ms-klau .t-fx>*{opacity:0}.ms-klau .t-open{opacity:1}
+/* Walze: feste Kartenbreite */
+.mr-k{width:96px;min-width:96px;max-width:96px;overflow:hidden;transition:transform .12s}.mr-b{overflow:hidden}.mr-b .teacher-fig{width:auto}
+.mr-k.drunter{transform:scale(1.1);box-shadow:inset 0 0 0 3px #fff,inset 0 -6px 0 var(--rc),0 0 24px var(--rc)}
+.mr-fenster::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 40px,rgba(255,255,255,.14) 40px 42px);opacity:0;transition:opacity .2s}
+.mb-walze.schnell .mr-fenster::after{opacity:1;animation:mrstreak .12s linear infinite}@keyframes mrstreak{to{background-position:-42px 0}}
+.mb-walze.schnell .mr-band{filter:blur(1.5px)}
+.mb-show{transition:background .15s}
+.mb-show.zeitlupe::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 120px 40px rgba(0,0,0,.9);animation:mbherz .52s ease-in-out infinite}@keyframes mbherz{0%,100%{opacity:.6}15%{opacity:1}30%{opacity:.7}45%{opacity:.95}}
+.mb-show.zeitlupe .mr-zeiger{box-shadow:0 0 22px 6px var(--glow)}
+.mb-show.offen::after{display:none}
+/* Laden: Blitze, Zoom */
+.mb-blitze{position:absolute;left:50%;top:50%;width:22em;height:22em;transform:translate(-50%,-50%);z-index:3;opacity:0;pointer-events:none;overflow:visible}
+.mb-blitze polyline{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--glow));opacity:0}
+.mb-show.lade .mb-blitze{opacity:1}.mb-show.lade .mb-blitze polyline{animation:mbzuck .18s steps(1) infinite;animation-delay:var(--d)}@keyframes mbzuck{0%{opacity:1}50%{opacity:0}}
+.mb-show.lade{animation:mbzoom 1.05s ease-in forwards}@keyframes mbzoom{0%{transform:none}20%{transform:scale(1.02) translate(2px,-1px)}40%{transform:scale(1.04) translate(-3px,2px)}60%{transform:scale(1.06) translate(4px,-2px)}80%{transform:scale(1.08) translate(-5px,3px)}100%{transform:scale(1.1)}}
+.mb-show.lade .mb-rays{opacity:.7;animation-duration:1.2s}
+.mb-saug{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--glow);z-index:3;pointer-events:none}
+.mb-ring{position:absolute;left:50%;top:50%;width:9em;height:9em;border-radius:50%;border:6px solid var(--glow);box-shadow:0 0 30px var(--glow),inset 0 0 30px var(--glow);z-index:4;pointer-events:none}
+/* Auftritt: krasser */
+.mb-show.lvl2 .mb-bild,.mb-show.lvl4 .mb-bild{animation:mbdreh 1s cubic-bezier(.2,.9,.3,1) both,mblegend 1.6s ease-in-out 1s infinite alternate}@keyframes mbdreh{from{transform:perspective(600px) rotateY(-900deg) scale(.2)}}
+.mb-show.lvl2 .mb-titel span,.mb-show.lvl4 .mb-titel span{text-shadow:0 5px 0 #111827,-3px 0 0 #ff2d55,3px 0 0 #25f4ee;animation:swbuch .55s cubic-bezier(.2,1.8,.4,1) both,mbglitch .25s steps(2) infinite;animation-delay:calc(var(--i) * 60ms),calc(var(--i) * 60ms + .6s)}
+@keyframes mbglitch{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px) skewX(-6deg)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,2px) skewX(5deg)}}
+.mb-show.lvl4 .mb-rays{animation:swdreh 2s linear infinite,mbhue 1s linear infinite}@keyframes mbhue{to{filter:hue-rotate(360deg)}}
+.mb-show.lvl4::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--glow);animation:mbstrobo .12s steps(1) 12;opacity:0}@keyframes mbstrobo{50%{opacity:.35}}
+.mb-riss{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}.mb-riss path{fill:none;stroke:#fff;stroke-width:.5;stroke-dasharray:300;stroke-dashoffset:300;animation:mbriss .35s ease-out .15s forwards;filter:drop-shadow(0 0 1px #000)}@keyframes mbriss{to{stroke-dashoffset:0}}
+.r-p.offen .mb-preis{animation:mbpreis .55s cubic-bezier(.2,1.7,.4,1) both,mbgrau 2s ease-out .4s forwards}@keyframes mbgrau{to{filter:grayscale(.6)}}
+@media (prefers-reduced-motion:reduce){.mb-show,.mb-show *{animation:none!important}.mb-show::before,.mb-show::after{display:none}}
