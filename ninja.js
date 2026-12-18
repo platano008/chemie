@@ -1,5 +1,5 @@
 // Molekül-Ninja: Handy-Spiel (handy.js öffnet es mit Ninja.start(...)).
-// Strukturformeln fliegen hoch. Mission oben: z. B. „Schneide alle KETONE!“ – nur die richtigen durchwischen.
+// Strukturformeln fliegen hoch. Mission oben: „Schneide alle KETONE!“ oder „… ALDEHYDE!“ – Alkohole nie schneiden.
 // Falsch geschnitten oder ein gesuchtes Molekül fallen gelassen = ein Leben weg. Herr Mertz nicht schneiden!
 // Mehrere richtige in einem Wisch = Combo. Goldene Moleküle zählen dreifach. Elektronen gibt es am Ende.
 window.Ninja = (function () {
@@ -9,7 +9,7 @@ window.Ninja = (function () {
     Alkohol: { n: "Alkohole", c: "#4fb3ff", mol: ["Methanol", "Ethanol", "Propan-1-ol", "Propan-2-ol", "Butan-1-ol", "Butan-2-ol", "Pentan-3-ol", "2-Methylpropan-2-ol"] }
   };
   const KLASSE = {}; Object.entries(ART).forEach(([k, a]) => a.mol.forEach((m) => (KLASSE[m] = k)));
-  const LEBEN = 3, PRO_MISSION = 6;
+  const LEBEN = 3, PRO_MISSION = 6, ZIELE = ["Aldehyd", "Keton"]; // Alkohole sind nie die Mission
   const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ton = () => (window.AtomSlot && AtomSlot.Ton) || null;
   const zufall = (a) => a[Math.floor(Math.random() * a.length)];
@@ -19,7 +19,7 @@ window.Ninja = (function () {
     root.innerHTML = `<div class="nj"><canvas aria-hidden="true"></canvas><div class="nj-welt"></div>
       <div class="nj-hud"><span class="nj-leben" aria-label="Leben"></span><b class="nj-pkt">0</b></div>
       <div class="nj-mission" aria-live="polite"></div>
-      <div class="nj-menu"><div class="nj-logo">MOLEKÜL<span>NINJA</span></div><p class="nj-info">Wisch nur durch die gesuchten Moleküle.<br>Falsch geschnitten oder fallen gelassen = Leben weg.<br><b>Herrn Mertz niemals schneiden!</b></p><p class="nj-erg"></p><button class="hy-cta">Los</button></div></div>`;
+      <div class="nj-menu"><div class="nj-logo">MOLEKÜL<span>NINJA</span></div><p class="nj-info">Wisch nur durch die gesuchten Aldehyde oder Ketone.<br><b class="nj-alk">Alkohole niemals schneiden!</b><br>Falsch geschnitten oder fallen gelassen = Leben weg.<br><b>Herrn Mertz niemals schneiden!</b></p><p class="nj-erg"></p><button class="hy-cta">Los</button></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".nj"), welt = $(".nj-welt"), cv = $("canvas"), c = cv.getContext("2d"), menu = $(".nj-menu"), mission = $(".nj-mission");
     let W = 0, H = 0, D = 1, last = 0;
     const g = { phase: "menu", leben: LEBEN, pkt: 0, richtig: 0, falsch: 0, ziel: "Keton", seitMission: 0, objs: [], teile: [], spur: [], texte: [], naechste: 0, welle: 0, t: 0, beben: 0, bestCombo: 0, wisch: null };
@@ -53,7 +53,7 @@ window.Ninja = (function () {
       welt.appendChild(el);
       // Größe nach Länge des Moleküls: kurze klein, lange breiter – Schrift bleibt gleich groß
       if (typ === "mol") { const vb = el.querySelector("svg").viewBox.baseVal; el.style.width = Math.min(W * 0.5, vb.width * 0.55) + "px"; }
-      const tempo = 1 + Math.min(0.6, g.welle * 0.025), hoehe = H * (0.45 + Math.random() * 0.35), gr = H * 2.2 * tempo * tempo;
+      const tempo = 1 + Math.min(0.45, g.welle * 0.02), hoehe = H * (0.5 + Math.random() * 0.3), gr = H * 0.7 * tempo * tempo; // wenig Schwerkraft: lange Flugzeit
       const breite = anzahl > 1 ? 1 / 3 : 0.7, mitte = anzahl > 1 ? (spur + 0.5) / 3 : 0.5;
       const x = W * (mitte + (Math.random() - 0.5) * breite * 0.5), ziel = x + W * (Math.random() - 0.5) * 0.12;
       const vy = -Math.sqrt(2 * gr * hoehe), flug = (2 * -vy) / gr;
@@ -119,7 +119,7 @@ window.Ninja = (function () {
         text(W / 2, H * 0.42, `${w.treffer}er COMBO! +${bonus}`, "#ffd54a"); const T = ton(); if (T) T.gewinn(w.treffer >= 3 ? 2 : 1);
         if (window.AtomSlot && AtomSlot.regen && !CALM()) AtomSlot.regen(box, w.treffer >= 3 ? 2 : 1, 600);
       }
-      if (g.seitMission >= PRO_MISSION) { g.seitMission = 0; g.ziel = zufall(Object.keys(ART).filter((k) => k !== g.ziel)); missionZeigen(true); const T = ton(); if (T) T.gewinn(1); }
+      if (g.seitMission >= PRO_MISSION) { g.seitMission = 0; g.ziel = zufall(ZIELE.filter((k) => k !== g.ziel)); missionZeigen(true); const T = ton(); if (T) T.gewinn(1); }
       if (g.leben <= 0) ende();
     };
     box.addEventListener("pointerup", loslassen); box.addEventListener("pointercancel", loslassen);
@@ -138,7 +138,7 @@ window.Ninja = (function () {
       g.t += dt; g.beben = Math.max(0, g.beben - dt * 2.5);
       if (g.phase === "spiel") {
         g.naechste -= dt;
-        if (g.naechste <= 0) { werfen(); g.naechste = Math.max(0.85, 2 - g.welle * 0.05); }
+        if (g.naechste <= 0) { werfen(); g.naechste = Math.max(1.4, 2.6 - g.welle * 0.05); }
       }
       // Moleküle schieben sich sanft auseinander, wenn sie sich zu nahe kommen
       const L = g.objs.filter((o) => !o.weg);
@@ -203,7 +203,7 @@ window.Ninja = (function () {
     }
     menu.querySelector("button").onclick = () => {
       g.objs.forEach((o) => o.el.remove());
-      Object.assign(g, { phase: "spiel", leben: LEBEN, pkt: 0, richtig: 0, falsch: 0, ziel: zufall(Object.keys(ART)), seitMission: 0, objs: [], teile: [], texte: [], naechste: 0.6, welle: 0, bestCombo: 0 });
+      Object.assign(g, { phase: "spiel", leben: LEBEN, pkt: 0, richtig: 0, falsch: 0, ziel: zufall(ZIELE), seitMission: 0, objs: [], teile: [], texte: [], naechste: 0.6, welle: 0, bestCombo: 0 });
       leben(); pkt(); menu.hidden = true; mission.hidden = false; missionZeigen(true);
     };
     menu.querySelector(".nj-erg").textContent = B.best ? "Rekord: " + B.best : "";
