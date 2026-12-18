@@ -1,0 +1,32 @@
+/* Molekül-Ninja (ninja.js) */
+.v-ninja{background:#0f2a1d}.v-ninja .hy-screen{overflow:hidden}.v-ninja .hy-status,.v-ninja .hy-home{color:#fff}.v-ninja .hy-home{background:#0f2a1d}
+.nj{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;
+ background:radial-gradient(120% 80% at 50% 30%,#1f4d36,#0f2a1d 70%),#0f2a1d;color:#fff}
+.nj::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:radial-gradient(circle,rgba(255,255,255,.18) 0 1px,transparent 1.5px) 0 0/7px 9px,radial-gradient(circle,rgba(255,255,255,.1) 0 1px,transparent 1.5px) 3px 4px/11px 13px}
+.nj::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(#8a5a34,#5e3b1f);box-shadow:0 -3px 0 #3d2612;pointer-events:none}
+.nj canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.nj-welt{position:absolute;inset:0;z-index:2;pointer-events:none}
+.nj-o{position:absolute;left:0;top:0;width:min(56%,14em);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;will-change:transform;
+ background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,.03) 62%,transparent 70%)}
+.nj-o .l-mol{width:100%;height:auto;max-height:100%;filter:drop-shadow(0 0 4px rgba(255,255,255,.35))}
+.nj-o .l-mol text{fill:#f8fafc}.nj-o .l-mol line,.nj-o .l-mol path{stroke:#f8fafc}.nj-o .l-mol .cO{fill:#ff8a8a}
+.nj-o.gold{background:radial-gradient(circle,rgba(255,213,74,.5),rgba(255,213,74,.1) 62%,transparent 70%);animation:njgold .5s ease-in-out infinite alternate}
+.nj-o.gold .l-mol text{fill:#ffe58a}.nj-o.gold .l-mol line{stroke:#ffe58a}@keyframes njgold{to{filter:drop-shadow(0 0 16px #ffd54a)}}
+.nj-o.mertz{width:min(30%,7.4em);background:radial-gradient(circle,rgba(229,56,59,.45),transparent 68%)}.nj-o.mertz .teacher-fig{width:100%;height:100%}.nj-o.mertz svg{width:100%;height:100%}
+.nj-o.mertz .t-joy,.nj-o.mertz .t-open,.nj-o.mertz .t-wavy,.nj-o.mertz .t-hearteyes,.nj-o.mertz .t-fx>*{opacity:0}
+.nj-o.mertz::after{content:"⚠";position:absolute;right:4%;top:0;font-size:1.2em;color:#ffd54a;text-shadow:0 0 6px #000}
+.nj-o.haelfte.links{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}.nj-o.haelfte.rechts{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
+.nj-hud{position:absolute;inset:.4em .9em auto;display:flex;justify-content:space-between;align-items:center;z-index:4;pointer-events:none}
+.nj-leben{display:flex;gap:.3em}.nj-leben i{font:900 1.3em/1 sans-serif;font-style:normal;color:rgba(255,255,255,.2)}.nj-leben i.an{color:#ff4d5e;text-shadow:0 0 8px rgba(255,77,94,.7)}
+.nj-pkt{font:400 2em/1 var(--display);color:#ffd54a;text-shadow:0 3px 0 #000}
+.nj-mission{position:absolute;left:50%;top:3em;transform:translateX(-50%);z-index:4;pointer-events:none;text-align:center;white-space:nowrap;font:400 1.15em/1.2 var(--display);background:rgba(0,0,0,.45);border-radius:14px;padding:.4em .9em;box-shadow:inset 0 0 0 2px var(--k)}
+.nj-mission small{display:block;font:800 .55em/1.4 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:#9fd3b4}.nj-mission b{color:var(--k);font-weight:400}
+.nj-menu{position:absolute;left:1em;right:1em;top:50%;transform:translateY(-50%);z-index:5;text-align:center;display:grid;gap:.9em;padding:1.4em 1.1em;border-radius:24px;background:rgba(8,20,14,.88);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15),0 20px 40px rgba(0,0,0,.4)}
+.nj-menu[hidden]{display:none}
+.nj-logo{font:400 2.3em/.95 var(--display);color:#fff;letter-spacing:.02em;text-shadow:0 4px 0 #000}.nj-logo span{display:block;color:#ff4d5e;font-size:1.25em;transform:skewX(-10deg);text-shadow:0 4px 0 #000,0 0 20px rgba(255,77,94,.6)}
+.nj-info{line-height:1.45;color:#cfe8da;font-size:.92em}.nj-info b{color:#ffd54a}
+.nj-erg:empty{display:none}.nj-erg{line-height:1.5;color:#cfe8da}.nj-erg b{display:block;font:400 2.6em/1.1 var(--display);color:#ffd54a}
+.nj-rek{display:block;font:400 1.3em/1 var(--display);color:#ff4d5e;margin-bottom:.2em}.nj-e{display:inline-block;margin-top:.3em;background:#00d632;color:#0b1a12;font:800 .95em/1 var(--mono);border-radius:1em;padding:.35em .7em}
+.nj-menu .hy-cta{background:linear-gradient(180deg,#ff6b6b,#e5383b);color:#fff}
+.hy-apps .app-ninja{background:linear-gradient(135deg,#1f4d36,#0f2a1d)}
+@media (prefers-reduced-motion:reduce){.nj-o.gold{animation:none}}
