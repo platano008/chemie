@@ -1,5 +1,8 @@
 // Verbindung zwischen Beamer (Host) und Handys (Spieler).
 // Normal: PeerJS (WebRTC). Testmodus mit ?local=1: BroadcastChannel (mehrere Tabs im selben Browser).
+// Notfall-Weg: Klappt die direkte Verbindung nicht (z. B. Schul-WLAN blockiert Geräte untereinander), laufen
+// die Nachrichten über den PeerJS-Vermittlungsserver (wss, Port 443), mit dem beide ohnehin verbunden sind.
+// Dafür werden kleine Nachrichten als „CANDIDATE“ mit eigenem Kennzeichen (mzr) verschickt.
 
 // Alter Name: gespeicherte Daten aus „chemiequiz-…“ einmalig übernehmen
 try { for (const k of Object.keys(localStorage)) if (k.startsWith("chemiequiz-")) { const n = "mertzlab-" + k.slice(11); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } catch (e) {}
@@ -59,12 +62,33 @@ function hostPeer(code, h, versuche) {
   const peer = new Peer(PEER_PREFIX + code, PEER_OPTS);
   hostListen.ende = () => { try { peer.destroy(); } catch (e) {} };
   window.addEventListener("pagehide", () => { try { peer.destroy(); } catch (e) {} });
-  peer.on("open", () => h.ready(code));
+
   peer.on("error", (e) => {
     if (e && e.type === "unavailable-id" && versuche > 0) { try { peer.destroy(); } catch (x) {} setTimeout(() => hostPeer(code, h, versuche - 1), 2500); return; }
     h.error(e, peer);
   });
   peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+  // Notfall-Weg (Relay) auf der Seite der Spielleitung
+  const relays = {};
+  let relayDran = false;
+  const relayAn = () => {
+    const sock = peer.socket || peer._socket;
+    if (relayDran || !sock || !sock.on) return; relayDran = true;
+    sock.on("message", (m) => {
+      const p = m && m.payload;
+      if (!p || !p.mzr || !m.src) return;
+      const src = m.src, senden = (x) => { try { sock.send({ type: "CANDIDATE", dst: src, payload: x }); } catch (e) {} };
+      let c = relays[src];
+      if (p.mzr === "hallo") {
+        if (!c) { c = relays[src] = makeConn((d) => senden({ mzr: "d", d })); c.relay = true; h.join(c); }
+        senden({ mzr: "ok" }); return;
+      }
+      if (!c) return;
+      if (p.mzr === "d") c.emit("data", p.d);
+      if (p.mzr === "tschuess") { delete relays[src]; c.emit("close"); }
+    });
+  };
+  peer.on("open", () => { relayAn(); h.ready(code); });
   peer.on("connection", (conn) => {
     const c = makeConn((d) => { try { conn.send(d); } catch (e) {} });
     conn.on("open", () => h.join(c));
@@ -99,18 +123,40 @@ function joinHost(code, h) {
   let opened = false, vorbei = false;
   const weg = () => { try { peer.destroy(); } catch (e) {} };
   const fehler = (e) => { if (opened || vorbei) return; vorbei = true; weg(); h.error(e); };
+  const ziel = PEER_PREFIX + code;
+  let relay = false;
   peer.on("open", () => {
-    const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    const conn = peer.connect(ziel, { reliable: true });
     const c = makeConn((d) => { try { conn.send(d); } catch (e) {} });
     c.close = weg;
-    conn.on("open", () => { if (vorbei) return; opened = true; h.open(c); });
-    conn.on("data", (d) => c.emit("data", d));
-    conn.on("close", () => c.emit("close"));
-    conn.on("error", () => c.emit("close"));
+    conn.on("open", () => { if (vorbei || relay) { try { conn.close(); } catch (e) {} return; } opened = true; h.open(c); });
+    conn.on("data", (d) => { if (!relay) c.emit("data", d); });
+    conn.on("close", () => { if (!relay) c.emit("close"); });
+    conn.on("error", () => { if (!relay && opened) c.emit("close"); });
+    // Notfall-Weg: nach 5 Sekunden ohne direkte Verbindung über den Vermittlungsserver
+    setTimeout(() => { if (!opened && !vorbei) relayStart(); }, 5000);
   });
-  peer.on("error", fehler);
+  function relayStart() {
+    const sock = peer.socket || peer._socket;
+    if (!sock || !sock.on) return;
+    relay = true;
+    const senden = (x) => { try { sock.send({ type: "CANDIDATE", dst: ziel, payload: x }); } catch (e) {} };
+    const c = makeConn((d) => senden({ mzr: "d", d }));
+    c.relay = true;
+    c.close = () => { senden({ mzr: "tschuess" }); setTimeout(weg, 200); };
+    sock.on("message", (m) => {
+      const p = m && m.payload;
+      if (!p || !p.mzr || m.src !== ziel) return;
+      if (p.mzr === "ok" && !opened && !vorbei) { opened = true; h.open(c); }
+      else if (p.mzr === "d" && opened) c.emit("data", p.d);
+    });
+    let n = 0; const hallo = () => { if (opened || vorbei || n++ > 6) return; senden({ mzr: "hallo" }); setTimeout(hallo, 1500); };
+    hallo();
+    window.addEventListener("pagehide", () => senden({ mzr: "tschuess" }));
+  }
+  peer.on("error", (e) => { if (e && e.type === "peer-unavailable") return fehler(e); if (!relay) fehler(e); });
   window.addEventListener("pagehide", weg);
-  setTimeout(() => fehler({ type: "timeout" }), 15000);
+  setTimeout(() => fehler({ type: "timeout" }), 18000);
   return { close() { vorbei = true; weg(); } };
 }
 
