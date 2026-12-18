@@ -76,7 +76,8 @@ window.Katapult = (function () {
     });
     function landung(hit, x, y) {
       g.phase = "pause"; g.k = null;
-      if (hit) { g.treffer++; const p = 100 + Math.round((g.schule / WW - 0.4) * 400); g.pkt += p; pkt(); sag(hit === "dach" ? `PLATSCH! Aufs Dach +${p}` : `Volltreffer! +${p}`, 1); g.platsch.push({ x, y, t: 0 }); g.wackel = 0.5; }
+      if (hit) { g.treffer++; const p = 100 + Math.round((g.schule / WW - 0.4) * 400); g.pkt += p; pkt(); if (window.Wallet) Wallet.add(8, "Katapult-Treffer"); if (window.Boerse) Boerse.schub("DACH", 0.06);
+        sag(hit === "dach" ? `PLATSCH! Aufs Dach +${p}` : `Volltreffer! +${p}`, 1); g.platsch.push({ x, y, t: 0 }); g.wackel = 0.5; }
       else { sag(x < g.schule - 8 ? "Zu kurz!" : "Zu weit!", 0); g.platsch.push({ x, y: 0, t: 0, matsch: 1 }); }
       setTimeout(() => { if (hit) { g.schule = WW * (0.48 + Math.random() * 0.37); g.wind = Math.round((Math.random() - 0.5) * 6); } neueFrage(); }, 1500);
     }

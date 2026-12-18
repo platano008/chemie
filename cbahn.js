@@ -53,8 +53,8 @@ window.CBahn = (function () {
     function autsch(g, text) {
       g.leben--; g.schutz = 1.6; g.wackel = 0.35; leben(); sag(text, 0);
       if (g.leben > 0) return;
-      g.an = false; const p = Math.round(g.pkt), rek = p > B.best; if (rek) { B.best = p; save(); }
-      frage.hidden = true; menu.querySelector("h2").textContent = rek ? "Neuer Rekord!" : "Entgleist!"; menu.querySelector("p").innerHTML = `<b>${p}</b> Punkte<br>${g.e} Elektronen gesammelt${rek ? "" : `<br>Rekord: ${B.best}`}`; menu.querySelector("button").textContent = "Nochmal"; menu.classList.add("ende"); menu.hidden = false; menu.querySelector("button").focus({ preventScroll: true });
+      g.an = false; const p = Math.round(g.pkt), rek = p > B.best; if (rek) { B.best = p; save(); } if (window.Wallet) Wallet.add(g.e + Math.floor(p / 250), "C-Bahn");
+      frage.hidden = true; menu.querySelector("h2").textContent = rek ? "Neuer Rekord!" : "Entgleist!"; menu.querySelector("p").innerHTML = `<b>${p}</b> Punkte<br>${g.e + Math.floor(p / 250)} e⁻ verdient${rek ? "" : `<br>Rekord: ${B.best}`}`; menu.querySelector("button").textContent = "Nochmal"; menu.classList.add("ende"); menu.hidden = false; menu.querySelector("button").focus({ preventScroll: true });
     }
     function schritt(g, dt) {
       g.t += dt; if (!g.an) return;

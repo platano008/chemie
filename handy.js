@@ -1,10 +1,11 @@
-// Das Handy unten rechts: sieben Apps zum Üben.
+// Das Handy unten rechts: acht Apps zum Üben.
 //   Oxidr     – Swipe-App: Du bist ein Aldehyd oder Keton und suchst den Alkohol, aus dem du entstehst
 //   Molgramm  – Chats mit Molekülen (CHATS: m = Nachrichten [wer?, Text], a = Antworten [Text, Reaktion bei falsch]; ohne Reaktion = richtig)
 //   TikStoff  – kurze Clips mit Fragen (tikstoff.js)
 //   C-Bahn    – Laufspiel mit Fragetoren (cbahn.js)
 //   Katapult  – Kürbis-Katapult mit Fragen (katapult.js)
 //   Atom-Slot – Spielautomat: Molekül ziehen und einordnen (slot.js)
+//   e⁻Cash    – Konto für die Elektronen und eine erfundene Börse (cash.js)
 //   Tresor    – Zahlencodes knacken (TRESORE)
 (function () {
   // ---------- Inhalte ----------
@@ -88,6 +89,7 @@
     molApp: `<svg viewBox="0 0 60 60"><path d="M30 10 L47.3 20 V40 L30 50 L12.7 40 V20Z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><circle cx="30" cy="30" r="9" fill="none" stroke="#fff" stroke-width="4.2"/><circle cx="41" cy="18.5" r="2.8" fill="#fff"/></svg>`,
     tikApp: `<svg viewBox="0 0 60 60">${[["#25f4ee", -2.4, -2], ["#fe2c55", 2.4, 2], ["#fff", 0, 0]].map(([f, x, y]) => `<g transform="translate(${x} ${y})"><path d="M24 10 H36 M26 10 V24 L14 46 Q12 51 18 51 H42 Q48 51 46 46 L34 24 V10Z" fill="${f}"/><path d="M19 41 H41" stroke="#111827" stroke-width="3" stroke-linecap="round" opacity="${f === "#fff" ? 1 : 0}"/></g>`).join("")}</svg>`,
     slot: `<svg viewBox="0 0 60 60"><rect x="9" y="12" width="36" height="38" rx="7" fill="#ffd54a" stroke="#111827" stroke-width="3.5"/><rect x="14" y="20" width="26" height="16" rx="3" fill="#fff" stroke="#111827" stroke-width="3"/><path d="M23 20 V36 M31 20 V36" stroke="#111827" stroke-width="2.5"/><text x="18.6" y="32" font-size="9" font-family="Archivo Black,sans-serif" fill="#c0392b" text-anchor="middle">C</text><text x="27" y="32" font-size="9" font-family="Archivo Black,sans-serif" fill="#c0392b" text-anchor="middle">=</text><text x="35.4" y="32" font-size="9" font-family="Archivo Black,sans-serif" fill="#c0392b" text-anchor="middle">O</text><path d="M49 34 V18" stroke="#111827" stroke-width="3.5" stroke-linecap="round"/><circle cx="49" cy="15" r="4.5" fill="#e5383b" stroke="#111827" stroke-width="3"/></svg>`,
+    cash: `<svg viewBox="0 0 60 60"><text x="30" y="40" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="30" fill="#fff">e</text><text x="44" y="24" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="16" fill="#fff">−</text></svg>`,
     back: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
   const btn = document.createElement("button");
@@ -96,14 +98,16 @@
   document.body.appendChild(btn);
   const box = document.createElement("div");
   box.className = "hy"; box.hidden = true;
-  box.innerHTML = `<div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div>`;
+  box.innerHTML = `<div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><em class="hy-geld" aria-label="Elektronen"></em><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div>`;
   document.body.appendChild(box);
   const scr = box.querySelector(".hy-screen"), phone = box.querySelector(".hy-phone"), $ = (s) => scr.querySelector(s), $$ = (s) => [...scr.querySelectorAll(s)];
   let visit = 0; // jede neue Ansicht zählt hoch, alte Zeitgeber laufen dann ins Leere
   const later = (ms, f) => { const v = visit; setTimeout(() => v === visit && !box.hidden && f(), CALM() ? Math.min(ms, 80) : ms); };
   const view = (cls, html) => { visit++; phone.className = "hy-phone v-" + cls; scr.innerHTML = html; scr.scrollTop = 0; };
   const clock = () => (box.querySelector(".hy-status span").textContent = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
-  function open() { clock(); box.hidden = false; document.body.classList.add("hy-on"); home(); phone.querySelector(".hy-x").focus({ preventScroll: true }); }
+  const geld = () => (box.querySelector(".hy-geld").textContent = (window.Wallet ? Wallet.e() : 0) + " e⁻");
+  addEventListener("elektronen", geld);
+  function open() { clock(); geld(); box.hidden = false; document.body.classList.add("hy-on"); home(); phone.querySelector(".hy-x").focus({ preventScroll: true }); }
   function close() { visit++; box.hidden = true; document.body.classList.remove("hy-on"); btn.focus({ preventScroll: true }); }
   btn.onclick = open;
   box.onclick = (e) => { if (e.target === box) close(); };
@@ -114,8 +118,8 @@
   function home() {
     const now = new Date(), u = unread();
     view("home", `<div class="hy-clock"><b>${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b><span>${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</span></div>
-      <div class="hy-apps"><button data-app="oxidr"><i class="app-ox">${IC.oxidr}</i>Oxidr</button><button data-app="mol"><i class="app-mol">${IC.molApp}</i>${u ? `<em>${u}</em>` : ""}Molgramm</button><button data-app="tik"><i class="app-tik">${IC.tikApp}</i>TikStoff</button><button data-app="tresor"><i class="gold">${IC.tresor}</i>Tresor</button><button data-app="bahn"><i class="app-bahn">${IC.bahn}</i>C-Bahn</button><button data-app="kat"><i class="hellblau">${IC.kat}</i>Katapult</button><button data-app="slot"><i class="app-slot">${IC.slot}</i>Atom-Slot</button></div>`);
-    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); }, kat: () => { view("kat", ""); Katapult.start(scr, S, save); }, slot: () => { view("slot", ""); AtomSlot.start(scr, S, save); } };
+      <div class="hy-apps"><button data-app="oxidr"><i class="app-ox">${IC.oxidr}</i>Oxidr</button><button data-app="mol"><i class="app-mol">${IC.molApp}</i>${u ? `<em>${u}</em>` : ""}Molgramm</button><button data-app="tik"><i class="app-tik">${IC.tikApp}</i>TikStoff</button><button data-app="tresor"><i class="gold">${IC.tresor}</i>Tresor</button><button data-app="bahn"><i class="app-bahn">${IC.bahn}</i>C-Bahn</button><button data-app="kat"><i class="hellblau">${IC.kat}</i>Katapult</button><button data-app="slot"><i class="app-slot">${IC.slot}</i>Atom-Slot</button><button data-app="cash"><i class="app-cash">${IC.cash}</i>e⁻Cash</button></div>`);
+    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); }, kat: () => { view("kat", ""); Katapult.start(scr, S, save); }, slot: () => { view("slot", ""); AtomSlot.start(scr, S, save); }, cash: () => { view("cash", ""); ECash.start(scr); } };
     $$("[data-app]").forEach((b) => (b.onclick = A[b.dataset.app]));
   }
 
@@ -255,7 +259,7 @@
       const ok = v.filter((x, j) => x === T.r[j][2]).length, w = $(".wheel svg");
       if (ok < 3) { if (!CALM()) w.animate([{ transform: "rotate(0)" }, { transform: "rotate(35deg)" }, { transform: "rotate(0)" }], 350); shake($(".tr-safe")); return note(ok ? `${ok} von 3 ${ok === 1 ? "stimmt" : "stimmen"} schon.` : "Klemmt! Noch keine Zahl stimmt.", 1); }
       fin = true; if (!CALM()) w.animate([{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], { duration: 700, easing: "ease-in-out" });
-      S.tresor = i + 1; save();
+      S.tresor = i + 1; save(); if (window.Wallet) Wallet.add(15, "Tresor geknackt");
       later(700, () => { $(".tr-safe").classList.add("open"); $(".in .teacher-fig").className = "teacher-fig t-nod"; note("Klick! Der Tresor ist offen."); $("[data-n]").hidden = false; });
     };
     $("[data-n]").onclick = () => safe(i + 1);

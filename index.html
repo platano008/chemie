@@ -4,17 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mertzlab</title>
-<link rel="stylesheet" href="style.css?v=1797582026">
-<link rel="stylesheet" href="struktur.css?v=1797582026">
-<link rel="stylesheet" href="finish.css?v=1797582026">
-<link rel="stylesheet" href="feier.css?v=1797582026">
-<link rel="stylesheet" href="lernzettel.css?v=1797582026">
-<link rel="stylesheet" href="labor.css?v=1797582026">
-<link rel="stylesheet" href="handy.css?v=1797582026">
-<link rel="stylesheet" href="tikstoff.css?v=1797582026">
-<link rel="stylesheet" href="cbahn.css?v=1797582026">
-<link rel="stylesheet" href="katapult.css?v=1797582026">
-<link rel="stylesheet" href="slot.css?v=1797582026">
+<link rel="stylesheet" href="style.css?v=1797583169">
+<link rel="stylesheet" href="struktur.css?v=1797583169">
+<link rel="stylesheet" href="finish.css?v=1797583169">
+<link rel="stylesheet" href="feier.css?v=1797583169">
+<link rel="stylesheet" href="lernzettel.css?v=1797583169">
+<link rel="stylesheet" href="labor.css?v=1797583169">
+<link rel="stylesheet" href="handy.css?v=1797583169">
+<link rel="stylesheet" href="tikstoff.css?v=1797583169">
+<link rel="stylesheet" href="cbahn.css?v=1797583169">
+<link rel="stylesheet" href="katapult.css?v=1797583169">
+<link rel="stylesheet" href="slot.css?v=1797583169">
+<link rel="stylesheet" href="cash.css?v=1797583169">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -75,6 +76,7 @@
   .fehlerbox header .btn{background:#fff;color:var(--ink);min-height:44px}
   .fehlerbox h3{margin:.4rem 0 .8rem;color:#fff;text-align:center;font-size:1.15rem}.fehlerbox .fin-fails{padding:.6rem 1rem 1rem}.fehlerbox .fin-fails>.btn{display:block;margin:1.1rem auto 0;background:#e9c46a;color:var(--ink)}
   .fehlerbox .leer{color:#fff;font-weight:700;text-align:center;padding:1.5rem 1.6rem .5rem;line-height:1.4}
+  .e-plus{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:6.6rem;z-index:90;background:#00d632;color:#111827;font:700 1rem/1 var(--mono);padding:.45rem .7rem;border-radius:2rem;box-shadow:inset 0 0 0 2px #111827,0 3px 0 #111827;pointer-events:none}
   .qtop{display:flex;align-items:center;gap:1rem;position:sticky;top:-.6rem;z-index:2;background:var(--bg);margin:-.6rem 0 -.5rem;padding:.6rem 0 .5rem}.qtop .qnum{flex:none}
   .uhr{flex:1;display:flex;align-items:center;gap:.6rem;min-width:0}.uhr span{flex:1;height:1rem;border-radius:1rem;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
   .uhr i{display:block;height:100%;border-radius:1rem;background:var(--c7);box-shadow:inset 0 0 0 2px var(--ink);transform-origin:0 50%;transition:transform .25s linear}
@@ -236,24 +238,26 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1797582026"></script>
-<script src="lernzettel.js?v=1797582026"></script>
-<script src="teacher.js?v=1797582026"></script>
-<script src="snow.js?v=1797582026" defer></script>
-<script src="avatar.js?v=1797582026"></script>
-<script src="struktur.js?v=1797582026"></script>
-<script src="builder.js?v=1797582026"></script>
-<script src="games.js?v=1797582026"></script>
-<script src="uebungen.js?v=1797582026"></script>
-<script src="dev.js?v=1797582026"></script>
-<script src="finish.js?v=1797582026"></script>
-<script src="feier.js?v=1797582026"></script>
-<script src="labor.js?v=1797582026"></script>
-<script src="tikstoff.js?v=1797582026"></script>
-<script src="cbahn.js?v=1797582026"></script>
-<script src="katapult.js?v=1797582026"></script>
-<script src="slot.js?v=1797582026"></script>
-<script src="handy.js?v=1797582026"></script>
+<script src="net.js?v=1797583169"></script>
+<script src="wallet.js?v=1797583169"></script>
+<script src="lernzettel.js?v=1797583169"></script>
+<script src="teacher.js?v=1797583169"></script>
+<script src="snow.js?v=1797583169" defer></script>
+<script src="avatar.js?v=1797583169"></script>
+<script src="struktur.js?v=1797583169"></script>
+<script src="builder.js?v=1797583169"></script>
+<script src="games.js?v=1797583169"></script>
+<script src="uebungen.js?v=1797583169"></script>
+<script src="dev.js?v=1797583169"></script>
+<script src="finish.js?v=1797583169"></script>
+<script src="feier.js?v=1797583169"></script>
+<script src="labor.js?v=1797583169"></script>
+<script src="tikstoff.js?v=1797583169"></script>
+<script src="cbahn.js?v=1797583169"></script>
+<script src="katapult.js?v=1797583169"></script>
+<script src="slot.js?v=1797583169"></script>
+<script src="cash.js?v=1797583169"></script>
+<script src="handy.js?v=1797583169"></script>
 <script>
 const app = document.getElementById("app");
 const RAUM = "quiz"; // es gibt genau ein Quiz
@@ -532,7 +536,7 @@ function onMsg(m) {
     return showQuestion();
   }
   if (m.t === "result") return showResult(m);
-  if (m.t === "done") { P.done = m; ensureGame(); setPoints(m.score, false); if (!P.test) saveProg("quiz", { score: m.score, correct: m.correct, total: m.total }); return showDone(); }
+  if (m.t === "done") { P.done = m; ensureGame(); setPoints(m.score, false); if (!P.test) { saveProg("quiz", { score: m.score, correct: m.correct, total: m.total }); Wallet.add(m.correct * 3, "Quiz"); } return showDone(); }
   if (m.t === "rank" && P.done) { P.done.rank = m.rank; P.done.of = m.of; Feier.rang(m.rank, m.of); }
 }
 
@@ -838,7 +842,7 @@ function pracNext() {
   if (!P.lab) {
     if (!prog()[k]) { const ks = Object.keys(UEBUNGEN); P.unlock = ks[ks.indexOf(k) + 1] || null; }
     saveProg(k, { correct, total });
-    if (!P.dev) saveFehler(k, P.prac.log.filter((l) => l && !l.ok));
+    if (!P.dev) { saveFehler(k, P.prac.log.filter((l) => l && !l.ok)); Wallet.add(correct * 2, "Übung: " + U.name); }
   }
   pracPill();
   const b = document.getElementById("next"), r = b && b.getBoundingClientRect();

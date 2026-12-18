@@ -95,7 +95,7 @@ window.TikStoff = (function () {
       const nx = el.querySelector(".next"); if (nx) nx.onclick = () => go(i + 1);
       const show = () => { const q = el.querySelector(".tk-q"); q.classList.add("fertig"); q.querySelectorAll("button").forEach((b) => { b.disabled = true; b.classList.toggle("ok", b.dataset.a === "0"); b.classList.toggle("no", b.dataset.a === "1" && !s.ok); }); q.querySelector("strong").textContent = (s.ok ? "Richtig! " : "Nicht ganz. ") + c.w; };
       if (s.ok !== undefined) show();
-      el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => { s.ok = b.dataset.a === "0" ? 1 : 0; save(); show(); count(); }));
+      el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => { s.ok = b.dataset.a === "0" ? 1 : 0; save(); show(); count(); if (s.ok && window.Wallet) Wallet.add(5, "TikStoff"); }));
       el.querySelector(".komm").onclick = () => {
         const d = document.createElement("div"); d.className = "tk-komm";
         d.innerHTML = `<section role="dialog" aria-label="Kommentare"><header><b>${c.k.length} Kommentare</b><button>Schließen</button></header>${c.k.map(([w, t]) => `<p><b>@${w}</b>${t}</p>`).join("")}</section>`;
