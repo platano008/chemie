@@ -26,11 +26,20 @@ window.Deko = (function () {
     { id: "feuer", n: "Feuer", p: null, r: "l", bg: "linear-gradient(0deg,#ff3d00,#ff9100,#ffd600,#ff9100,#ff3d00,#ff9100)", anim: "feuer" },
     { id: "diamant", n: "Diamant", p: null, r: "l", bg: "linear-gradient(120deg,#e0f7ff,#9be7ff,#ffffff,#c7b8ff,#e0f7ff,#9be7ff,#ffffff)", anim: "glanz" }
   ];
+  // Elektronen-Gewinne je Seltenheit und Nieten (Pech)
+  const GELD = { g: 30, s: 80, e: 200, l: 600 };
+  const PECH = [
+    { id: "kohle", n: "Ein Stück Kohle", t: "Leider nichts.", e: 0 },
+    { id: "klau", n: "Herr Mertz kassiert ab", t: "−25 e⁻ für die Kaffeekasse.", e: -25 },
+    { id: "ethanal", n: "Stinkendes Ethanal", t: "Riecht stechend. Sonst nichts.", e: 0 },
+    { id: "ha", n: "Extra-Hausaufgabe", t: "Zwei Seiten über Ketone. Bringt nichts.", e: 0 },
+    { id: "loch", n: "Loch im Geldbeutel", t: "−10 e⁻ sind rausgefallen.", e: -10 }
+  ];
   const SKIN_R = { kupfer: "g", kittel: "s", xmas: "s", kuerbis: "e", drip: "e", zombie: "l" };
-  const R = { g: { n: "Gewöhnlich", c: "#9aa8bb", wert: 10 }, s: { n: "Selten", c: "#3d8bff", wert: 20 }, e: { n: "Episch", c: "#a259ff", wert: 45 }, l: { n: "Legendär", c: "#ffb800", wert: 100 } };
+  const R = { p: { n: "Pech", c: "#5b1a1a", wert: 0 }, g: { n: "Gewöhnlich", c: "#9aa8bb", wert: 10 }, s: { n: "Selten", c: "#3d8bff", wert: 20 }, e: { n: "Episch", c: "#a259ff", wert: 45 }, l: { n: "Legendär", c: "#ffb800", wert: 100 } };
   const BOXEN = [
-    { id: "mystery", n: "Mystery-Box", p: 50, q: { g: 55, s: 30, e: 12, l: 3 } },
-    { id: "goldbox", n: "Gold-Box", p: 150, q: { s: 45, e: 40, l: 15 } }
+    { id: "mystery", n: "Mystery-Box", p: 50, q: { p: 20, g: 42, s: 24, e: 11, l: 3 } },
+    { id: "goldbox", n: "Gold-Box", p: 150, q: { p: 10, s: 40, e: 35, l: 15 } }
   ];
   const load = () => { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!d || !Array.isArray(d.hab)) d = { hab: [], wand: "std", rahmen: "std" }; return d; };
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} dispatchEvent(new CustomEvent("deko")); };
@@ -46,12 +55,15 @@ window.Deko = (function () {
     kaufen(typ, id) { const x = D.item(typ, id); if (x.p == null || D.hat(typ, id) || !Wallet.sub(x.p, "Mertz-Store: " + x.n)) return false; D.geben(typ, id); return true; },
     // alles, was in Boxen stecken kann (Skins, Hintergründe, Hüllen), nach Seltenheit
     pool(r) {
-      const a = [];
+      if (r === "p") return PECH.map((x) => ({ typ: "pech", id: x.id, n: x.n, t: x.t, e: x.e, r }));
+      const a = [{ typ: "geld", id: "geld-" + r, n: `${GELD[r]} Elektronen`, e: GELD[r], r }];
       Skins.SKINS.forEach((s) => SKIN_R[s.id] === r && a.push({ typ: "skin", id: s.id, n: s.n, r }));
       WAENDE.forEach((x) => x.id !== "std" && x.r === r && a.push({ typ: "wand", id: x.id, n: x.n, r }));
       RAHMEN.forEach((x) => x.id !== "std" && x.r === r && a.push({ typ: "rahmen", id: x.id, n: x.n, r }));
       return a;
     },
+    // irgendein Gegenstand nach den Chancen der Box (für die Walze beim Öffnen)
+    zufall(b) { let z = Math.random() * 100, r = "g"; for (const [kk, v] of Object.entries(b.q)) { r = kk; if ((z -= v) < 0) break; } const P = D.pool(r); return P[Math.floor(Math.random() * P.length)]; },
     // Box öffnen: gibt {item, neu, rueck} zurück oder null, wenn zu wenig Elektronen
     oeffnen(boxId, test) {
       const b = BOXEN.find((x) => x.id === boxId);
@@ -59,7 +71,9 @@ window.Deko = (function () {
       let z = Math.random() * 100, r = "g";
       for (const [kk, v] of Object.entries(b.q)) { if ((z -= v) < 0) { r = kk; break; } r = kk; }
       if (test && test.r) r = test.r;
-      const P = D.pool(r), it = P[Math.floor(Math.random() * P.length)];
+      const P = D.pool(r), it = (test && test.typ && P.find((x) => x.typ === test.typ)) || P[Math.floor(Math.random() * P.length)];
+      if (it.typ === "geld") { Wallet.add(it.e, "Mystery-Box: Elektronen"); return { item: it, neu: true, rueck: 0 }; }
+      if (it.typ === "pech") { const weg = Math.min(-it.e, Wallet.e()); if (weg > 0) Wallet.sub(weg, "Mystery-Box: " + it.n); return { item: it, neu: false, rueck: 0, weg }; }
       const neu = it.typ === "skin" ? Skins.geben(it.id) : D.geben(it.typ, it.id);
       const rueck = neu ? 0 : R[r].wert;
       if (rueck) Wallet.add(rueck, "Mystery-Box: doppelt");
@@ -75,6 +89,14 @@ window.MertzStore = (function () {
   // Vorschau-Bildchen für alles, was der Store anbietet
   function bild(typ, id) {
     if (typ === "skin") return `<span class="teacher-fig t-idle">${Teacher.svg(id)}</span>`;
+    if (typ === "geld") return `<svg class="ms-icon" viewBox="0 0 60 60">${[0, 1, 2].map((i) => `<ellipse cx="30" cy="${46 - i * 9}" rx="20" ry="7" fill="#ffd54a" stroke="#111827" stroke-width="3"/><path d="M10 ${46 - i * 9} v5 a20 7 0 0 0 40 0 v-5" fill="#e9a23b" stroke="#111827" stroke-width="3"/>`).reverse().join("")}<ellipse cx="30" cy="28" rx="20" ry="7" fill="#ffd54a" stroke="#111827" stroke-width="3"/><text x="30" y="32" font-size="10" font-weight="900" text-anchor="middle" font-family="sans-serif">e⁻</text></svg>`;
+    if (typ === "pech") return {
+      kohle: `<svg class="ms-icon" viewBox="0 0 60 60"><path d="M12 40 l6 -16 l12 -8 l14 4 l6 14 l-6 12 l-18 4z" fill="#2a2a2e" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><path d="M22 26 l6 4 M36 22 l2 8 M28 40 l8 2" stroke="#55555c" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      klau: `<span class="ms-klau">${Teacher.svg(null, { kopf: 1 })}<b>−25</b></span>`,
+      ethanal: `<svg class="ms-icon" viewBox="0 0 60 60"><path d="M24 10 h12 v14 l12 22 q2 6 -4 6 h-28 q-6 0 -4 -6 l12 -22z" fill="#c9f2b0" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><path d="M16 40 h28" stroke="#7bc96f" stroke-width="8"/><path d="M14 8 q-4 -4 0 -8 M46 10 q4 -4 0 -8 M52 22 q4 -4 0 -8" stroke="#6b8e23" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+      ha: `<svg class="ms-icon" viewBox="0 0 60 60"><rect x="14" y="6" width="32" height="46" rx="3" fill="#fff" stroke="#111827" stroke-width="3"/><path d="M20 18 h20 M20 26 h20 M20 34 h14" stroke="#9aa8bb" stroke-width="2.6" stroke-linecap="round"/><text x="38" y="50" font-size="14" font-weight="900" fill="#c0392b" font-family="sans-serif">HA</text></svg>`,
+      loch: `<svg class="ms-icon" viewBox="0 0 60 60"><rect x="8" y="16" width="44" height="30" rx="6" fill="#8b5a2b" stroke="#111827" stroke-width="3"/><ellipse cx="34" cy="42" rx="7" ry="4" fill="#111827"/><circle cx="34" cy="54" r="4" fill="#ffd54a" stroke="#111827" stroke-width="2"/></svg>`
+    }[id];
     if (typ === "wand") return `<span class="ms-wand" style="background:${Deko.item("wand", id).bg}"><b>10:24</b><i></i><i></i><i></i><i></i></span>`;
     const x = Deko.item("rahmen", id);
     return `<span class="ms-huelle ${x.anim ? "anim-" + x.anim : ""}" style="background:${x.bg}"><span></span></span>`;
@@ -108,11 +130,11 @@ window.MertzStore = (function () {
         inhalt = `<p class="ms-info">${tab === "wand" ? "Hintergründe für den Startbildschirm deines Handys." : "Hüllen sind der Rand um dein Handy."}</p>
           <ul class="ms-grid">${L.map((x) => karte(tab, x, Deko.hat(tab, x.id), x.id === an, x.id === "std" ? null : x.r, x.p == null ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>`;
       } else {
-        inhalt = `<p class="ms-info">In jeder Box steckt ein Skin, ein Hintergrund oder eine Hülle. Manche Sachen gibt es nur hier. Hast du etwas schon, bekommst du Elektronen zurück.</p>
+        inhalt = `<p class="ms-info">In jeder Box steckt ein Skin, ein Hintergrund, eine Hülle, ein Haufen Elektronen – oder eine Niete. Manche Sachen gibt es nur hier.</p>
           <ul class="ms-boxen">${Deko.BOXEN.map((b) => `<li class="${b.id}"><div class="ms-boxbild">${BOX_SVG(b.id)}</div><b>${b.n}</b>
             <ul class="ms-quote">${Object.entries(b.q).map(([r, v]) => `<li style="--rc:${Deko.R[r].c}"><span>${Deko.R[r].n}</span><b>${v} %</b></li>`).join("")}</ul>
             <button class="ms-k kauf" data-box="${b.id}" ${e < b.p ? "disabled" : ""}>${e < b.p ? `${b.p} e⁻ · fehlen ${b.p - e}` : `Öffnen · ${b.p} e⁻`}</button></li>`).join("")}</ul>
-          <p class="ms-fuss">Doppelt? Du bekommst ${Object.entries(Deko.R).map(([, x]) => `${x.n} ${x.wert} e⁻`).join(", ")} zurück.</p>`;
+          <p class="ms-fuss">Pech = Niete, manchmal kostet sie sogar Elektronen. Doppelt? Du bekommst ${Object.entries(Deko.R).filter(([r]) => r !== "p").map(([, x]) => `${x.n} ${x.wert} e⁻`).join(", ")} zurück.</p>`;
       }
       root.innerHTML = `<div class="ms"><header><b>MERTZ<i>STORE</i></b><span>${e} e⁻</span></header>
         <nav class="ms-tabs" role="tablist">${TABS.map(([t, n]) => `<button role="tab" data-tab="${t}" aria-selected="${tab === t}" class="${tab === t ? "an" : ""}">${n}</button>`).join("")}</nav>
@@ -131,39 +153,84 @@ window.MertzStore = (function () {
       const sl = root.querySelector("[data-slot]"); if (sl) sl.onclick = () => o.zumSlot && o.zumSlot();
     }
 
-    // Mystery-Box öffnen: Wackeln mit steigendem Leuchten, Deckel fliegt weg, Gegenstand erscheint
+    // Mystery-Box öffnen in drei Akten:
+    // 1. Box fällt rein, wackelt immer wilder und explodiert.
+    // 2. Gewinn-Walze rast vorbei, wird langsamer und bleibt auf dem Gewinn stehen (überspringbar).
+    // 3. Großer Auftritt des Gewinns – je seltener, desto krasser. Pech gibt es auch.
     function oeffnen(boxId, test) {
-      const erg = Deko.oeffnen(boxId, test);
+      const b = Deko.BOXEN.find((x) => x.id === boxId), erg = Deko.oeffnen(boxId, test);
       if (!erg) return;
-      const { item, neu, rueck } = erg, R = Deko.R[item.r], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, T = AtomSlot && AtomSlot.Ton;
-      const stufen = ["g", "s", "e", "l"].slice(0, ["g", "s", "e", "l"].indexOf(item.r) + 1);
+      const { item, neu, rueck, weg } = erg, R = Deko.R[item.r], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, T = window.AtomSlot && AtomSlot.Ton;
+      const N = 46, WIN = 40, karte = (x) => `<div class="mr-k" style="--rc:${Deko.R[x.r].c}"><div class="mr-b">${bild(x.typ, x.id)}</div><span>${x.n}</span></div>`;
+      const reihe = Array.from({ length: N }, () => Deko.zufall(b));
+      reihe[WIN] = item;
+      if (item.r !== "l") { const L = Deko.pool("l"); reihe[WIN + 1] = L[Math.floor(Math.random() * L.length)]; } // knapp daneben ist auch vorbei
+      const TITEL = { p: "PECH!", g: "GEWÖHNLICH", s: "SELTEN!", e: "EPISCH!!", l: "LEGENDÄR!!!" }[item.r];
+      const buch = (s) => [...s].map((c, i) => `<span style="--i:${i}">${c}</span>`).join("");
+      const text = item.typ === "geld" ? `+${item.e} e⁻ auf dein Konto!` : neu ? "Neu in deiner Sammlung!" : `Hast du schon – dafür +${rueck} e⁻`;
+      const art = { skin: "Skin für Herr Mertz", wand: "Handy-Hintergrund", rahmen: "Handy-Hülle", geld: "Elektronen", pech: item.t }[item.typ];
       const ov = document.createElement("div");
-      ov.className = "mb-show r-" + item.r; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Mystery-Box");
-      ov.innerHTML = `<div class="mb-rays"></div><canvas aria-hidden="true"></canvas><div class="mb-box">${BOX_SVG(boxId)}</div>
-        <div class="mb-preis" hidden><small style="--rc:${R.c}">${R.n}</small><div class="mb-bild">${bild(item.typ, item.id)}</div><b>${item.n}</b>
-        <span>${{ skin: "Skin für Herr Mertz", wand: "Handy-Hintergrund", rahmen: "Handy-Hülle" }[item.typ]}</span>
-        <p>${neu ? "Neu in deiner Sammlung!" : `Hast du schon – dafür +${rueck} e⁻`}</p>
-        <div class="mb-k">${neu ? `<button class="hy-cta mb-an">${item.typ === "skin" ? "Anziehen" : "Benutzen"}</button>` : ""}<button class="mb-nochmal">Nochmal öffnen</button><button class="mb-zu">Fertig</button></div></div>`;
+      ov.className = "mb-show r-" + item.r; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", b.n + " öffnen");
+      ov.innerHTML = `<div class="mb-rays"></div><div class="mb-blitz"></div><canvas aria-hidden="true"></canvas>
+        <div class="mb-box">${BOX_SVG(boxId)}</div>
+        <div class="mb-walze" hidden><div class="mr-fenster"><div class="mr-band">${reihe.map(karte).join("")}</div></div><i class="mr-zeiger"></i><button class="mr-skip">Überspringen</button></div>
+        <div class="mb-preis" hidden><div class="mb-titel">${buch(TITEL)}</div><div class="mb-bild">${bild(item.typ, item.id)}</div><b>${item.n}</b>
+        <span>${art}</span><p>${item.typ === "pech" ? (weg ? `−${weg} e⁻` : "Nichts gewonnen.") : text}</p>
+        <div class="mb-k">${neu && item.typ !== "geld" ? `<button class="hy-cta mb-an">${item.typ === "skin" ? "Anziehen" : "Benutzen"}</button>` : ""}<button class="mb-nochmal">Nochmal öffnen · ${b.p} e⁻</button><button class="mb-zu">Fertig</button></div></div>`;
       root.querySelector(".ms").appendChild(ov);
-      const box = ov.querySelector(".mb-box"), preis = ov.querySelector(".mb-preis");
-      // Spannung: das Leuchten wechselt durch die Seltenheiten bis zur echten
-      const dauer = ruhig ? 0 : 900 + stufen.length * 550;
-      if (!ruhig) {
-        stufen.forEach((r, i) => setTimeout(() => { ov.style.setProperty("--glow", Deko.R[r].c); box.className = "mb-box wackel" + (i + 1); if (T) T.spannung(i * 4); }, 300 + i * 550));
-        let tk = 0; const tic = setInterval(() => { if (T) T.tick(); if (++tk * 90 > dauer) clearInterval(tic); }, 90);
-      } else ov.style.setProperty("--glow", R.c);
-      setTimeout(() => {
-        box.classList.add("auf"); ov.classList.add("offen"); preis.hidden = false;
-        const lvl = { g: 0, s: 1, e: 2, l: 4 }[item.r];
-        if (T) { if (item.r === "l") T.boom(); T.gewinn(Math.max(1, lvl)); }
-        if (!ruhig && lvl && AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), lvl, lvl === 4 ? 4000 : 1800);
-        if (!ruhig && item.r === "l") ov.animate([{ transform: "translate(0,0)" }, { transform: "translate(-6px,4px)" }, { transform: "translate(6px,-4px)" }, { transform: "none" }], { duration: 300, iterations: 3 });
-        try { navigator.vibrate && navigator.vibrate(item.r === "l" ? [80, 50, 200] : [40]); } catch (x) {}
-        (ov.querySelector(".mb-an") || ov.querySelector(".mb-zu")).focus({ preventScroll: true });
-      }, dauer);
+      const box = ov.querySelector(".mb-box"), walze = ov.querySelector(".mb-walze"), band = ov.querySelector(".mr-band"), preis = ov.querySelector(".mb-preis");
+      let fertig = false, anim = null;
+
+      // Akt 3: Auftritt
+      function auftritt() {
+        if (fertig) return; fertig = true;
+        const lvl = { p: 0, g: 0, s: 1, e: 2, l: 4 }[item.r];
+        ov.style.setProperty("--glow", R.c);
+        const gew = band.children[WIN]; if (gew) gew.classList.add("gewinner");
+        setTimeout(() => {
+          walze.hidden = true; preis.hidden = false; ov.classList.add("offen");
+          if (T) { if (item.r === "p") T.verlust(); else { if (lvl >= 2) T.boom(); T.gewinn(Math.max(1, lvl)); } }
+          if (!ruhig) {
+            if (lvl && window.AtomSlot && AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), lvl, [0, 1600, 3000, 0, 6500][lvl]);
+            if (item.typ === "geld" && AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), Math.max(1, lvl), 2500);
+            if (lvl >= 2 || item.r === "p") ov.animate([{ transform: "none" }, { transform: "translate(-8px,5px) rotate(-1deg)" }, { transform: "translate(8px,-5px) rotate(1deg)" }, { transform: "none" }], { duration: 280, iterations: lvl === 4 ? 4 : 2 });
+          }
+          try { navigator.vibrate && navigator.vibrate(item.r === "l" ? [100, 60, 100, 60, 300] : item.r === "p" ? [200] : [50]); } catch (x) {}
+          (ov.querySelector(".mb-an") || ov.querySelector(".mb-zu")).focus({ preventScroll: true });
+        }, ruhig ? 0 : 650);
+      }
+
+      // Akt 2: Walze
+      function walzeLos() {
+        walze.hidden = false; box.remove();
+        const k = band.children[0], w = k.offsetWidth + 8, mitte = walze.querySelector(".mr-fenster").clientWidth / 2;
+        const ziel = WIN * w + w / 2 - mitte + (Math.random() - 0.5) * w * 0.7;
+        if (ruhig) { band.style.transform = `translateX(${-ziel}px)`; return auftritt(); }
+        anim = band.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-ziel}px)` }], { duration: 5600, easing: "cubic-bezier(.08,.62,.12,1)", fill: "forwards" });
+        let alt = -1;
+        (function tick() {
+          if (fertig || !ov.isConnected) return;
+          const x = -new DOMMatrix(getComputedStyle(band).transform).m41, n = Math.floor((x + mitte) / w);
+          if (n !== alt) { alt = n; if (T) T.tick(); const c = band.children[n]; if (c) c.classList.add("vorbei"); }
+          requestAnimationFrame(tick);
+        })();
+        anim.onfinish = auftritt;
+        walze.querySelector(".mr-skip").onclick = () => { if (anim) anim.finish(); };
+      }
+
+      // Akt 1: Box
+      if (ruhig) walzeLos();
+      else {
+        ov.style.setProperty("--glow", "#a259ff");
+        box.classList.add("rein");
+        setTimeout(() => { box.classList.add("wackel"); let k = 0; const sp = setInterval(() => { if (T) T.spannung(k); if (++k > 8) clearInterval(sp); }, 100); }, 450);
+        setTimeout(() => { box.classList.add("boom"); ov.classList.add("blitz"); if (T) T.boom(); if (AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), 1, 400); }, 1350);
+        setTimeout(walzeLos, 1700);
+      }
       const zu = () => { ov.remove(); zeichnen(); };
       ov.querySelector(".mb-zu").onclick = zu;
-      ov.querySelector(".mb-nochmal").onclick = () => { const b = Deko.BOXEN.find((x) => x.id === boxId); zu(); if (Wallet.e() >= b.p) oeffnen(boxId); };
+      ov.querySelector(".mb-nochmal").onclick = () => { zu(); if (Wallet.e() >= b.p) oeffnen(boxId); };
+      if (Wallet.e() < b.p) ov.querySelector(".mb-nochmal").disabled = true;
       const an = ov.querySelector(".mb-an");
       if (an) an.onclick = () => { if (item.typ === "skin") { Skins.anziehen(item.id); vor = item.id; } else Deko.anlegen(item.typ, item.id); an.textContent = "Aktiv ✓"; an.disabled = true; };
       return erg;
