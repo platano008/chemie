@@ -35,11 +35,13 @@ window.Ninja = (function () {
 
     // ---------- Objekte ----------
     function werfen() {
-      const n = Math.min(5, 1 + Math.floor(Math.random() * (2 + g.welle / 3)));
-      for (let i = 0; i < n; i++) setTimeout(() => g.phase === "spiel" && eins(), i * 160);
+      // höchstens 3 auf einmal, jedes Molekül bekommt eine eigene Spur (links, Mitte, rechts), damit sie sich nicht überlappen
+      const frei = Math.max(0, 3 - g.objs.filter((o) => !o.weg).length), n = Math.min(frei, 3, 1 + Math.floor(Math.random() * (1.6 + g.welle / 4)));
+      const spuren = [0, 1, 2].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < n; i++) setTimeout(() => g.phase === "spiel" && eins(spuren[i], n), i * 380);
       g.welle++;
     }
-    function eins() {
+    function eins(spur, anzahl) {
       let typ = "mol", name, klasse;
       const r = Math.random();
       if (g.welle > 2 && r < 0.09) typ = "mertz";
@@ -49,10 +51,13 @@ window.Ninja = (function () {
       el.className = "nj-o" + (typ === "mertz" ? " mertz" : "") + (gold ? " gold" : "");
       el.innerHTML = typ === "mertz" ? `<div class="teacher-fig t-idle">${Teacher.svg(null, { kopf: 1 })}</div>` : STRUKTUR.svg(name, { still: 1 });
       welt.appendChild(el);
+      // Größe nach Länge des Moleküls: kurze klein, lange breiter – Schrift bleibt gleich groß
+      if (typ === "mol") { const vb = el.querySelector("svg").viewBox.baseVal; el.style.width = Math.min(W * 0.5, vb.width * 0.55) + "px"; }
       const tempo = 1 + Math.min(0.6, g.welle * 0.025), hoehe = H * (0.45 + Math.random() * 0.35), gr = H * 2.2 * tempo * tempo;
-      const x = W * (0.15 + Math.random() * 0.7), ziel = W * (0.25 + Math.random() * 0.5);
+      const breite = anzahl > 1 ? 1 / 3 : 0.7, mitte = anzahl > 1 ? (spur + 0.5) / 3 : 0.5;
+      const x = W * (mitte + (Math.random() - 0.5) * breite * 0.5), ziel = x + W * (Math.random() - 0.5) * 0.12;
       const vy = -Math.sqrt(2 * gr * hoehe), flug = (2 * -vy) / gr;
-      g.objs.push({ el, typ, name, klasse, gold, x, y: H + 50, vx: (ziel - x) / flug, vy, gr, rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 1.6, r: Math.min(W, H) * (typ === "mertz" ? 0.13 : 0.2), weg: false });
+      g.objs.push({ el, typ, name, klasse, gold, x, y: H + 50, vx: (ziel - x) / flug, vy, gr, rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 1.6, r: el.offsetWidth * (typ === "mertz" ? 0.42 : 0.46), weg: false });
     }
 
     // ---------- Schneiden ----------
@@ -135,13 +140,21 @@ window.Ninja = (function () {
         g.naechste -= dt;
         if (g.naechste <= 0) { werfen(); g.naechste = Math.max(0.85, 2 - g.welle * 0.05); }
       }
+      // Moleküle schieben sich sanft auseinander, wenn sie sich zu nahe kommen
+      const L = g.objs.filter((o) => !o.weg);
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, min = (a.r + b.r) * 1.25;
+        if (d < min) { const ux = dx / d, uy = dy / d, schub = (min - d) / 2; a.x -= ux * schub; b.x += ux * schub; a.y -= uy * schub * 0.5; b.y += uy * schub * 0.5; a.vx -= ux * 60 * dt * 10; b.vx += ux * 60 * dt * 10; }
+      }
       for (const o of g.objs) {
         if (o.weg) continue;
+        const hw = o.el.offsetWidth / 2; // ganz im Bild bleiben
+        if (o.x < hw) { o.x = hw; if (o.vx < 0) o.vx *= -0.5; } if (o.x > W - hw) { o.x = W - hw; if (o.vx > 0) o.vx *= -0.5; }
         o.vy += o.gr * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt;
         o.el.style.transform = `translate(${o.x - o.el.offsetWidth / 2}px, ${o.y - o.el.offsetHeight / 2}px) rotate(${o.rot}rad)`;
         if (o.y > H + 80 && o.vy > 0) {
           o.weg = true; o.el.remove();
-          if (g.phase === "spiel" && o.typ === "mol" && o.klasse === g.ziel) { g.leben--; leben(); text(o.x, H - 40, `${o.name} verpasst!`, "#ff6b6b"); blitz("#e5383b"); const T = ton(); if (T) T.verlust(); if (g.leben <= 0) ende(); }
+          if (g.phase === "spiel" && o.typ === "mol" && o.klasse === g.ziel) { g.leben--; leben(); text(Math.min(W - 100, Math.max(100, o.x)), H - 40, `${o.name} verpasst!`, "#ff6b6b"); blitz("#e5383b"); const T = ton(); if (T) T.verlust(); if (g.leben <= 0) ende(); }
         }
       }
       g.objs = g.objs.filter((o) => !o.weg);
