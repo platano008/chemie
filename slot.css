@@ -107,3 +107,14 @@
 .sl-erg.nix .sl-mol{display:none}.sl-erg.nix .sl-name{font:700 .85em/1.2 var(--sans,inherit);text-decoration:none!important}.sl-erg.nix .sl-msg{margin:0;font-size:.8em;font-weight:600;opacity:.8;min-height:0}
 @keyframes slnix{0%{opacity:0;transform:translateX(-50%) translateY(6px)}10%{opacity:1;transform:translateX(-50%)}70%{opacity:1}100%{opacity:.35}}
 .sl-mz .t-joy,.sl-mz .t-open,.sl-mz .t-wavy,.sl-mz .t-hearteyes,.sl-mz .t-fx>*{opacity:0}
+/* bewegter Hintergrund im Slot */
+.sl{isolation:isolate;overflow:hidden}
+.sl::before{content:"";position:absolute;left:50%;top:40%;width:260%;aspect-ratio:1;translate:-50% -50%;z-index:-1;background:repeating-conic-gradient(rgba(255,213,74,.13) 0 9deg,transparent 9deg 24deg);animation:swdreh 26s linear infinite;pointer-events:none}
+.sl::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.7;background:
+ radial-gradient(circle,rgba(255,230,140,.9) 0 2px,transparent 3px) 0 0/90px 110px,
+ radial-gradient(circle,rgba(255,120,120,.7) 0 1.5px,transparent 2.5px) 40px 60px/130px 150px,
+ radial-gradient(circle,rgba(255,255,255,.6) 0 1.5px,transparent 2.5px) 70px 20px/70px 90px;animation:slfunkel 9s linear infinite}
+@keyframes slfunkel{to{background-position:0 110px,40px 210px,70px 110px}}
+.sl.gewinn::before{animation-duration:3s;background:repeating-conic-gradient(rgba(255,213,74,.3) 0 9deg,transparent 9deg 24deg)}
+.sl.dreht::before{animation-duration:6s}
+@media (prefers-reduced-motion:reduce){.sl::before,.sl::after{animation:none}}

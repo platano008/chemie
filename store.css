@@ -184,3 +184,12 @@
 .ms .ms-tabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
 .ms .ms-tabs button{flex-direction:column;justify-content:center;gap:.15em;padding:.35em .2em;min-height:50px;font-size:.74em;border-radius:14px}.ms .ms-tabs button span{font-size:1.45em;line-height:1}
 .ms .ms-quote{grid-template-columns:1fr;font-size:.76em}.ms .ms-quote li{white-space:nowrap}
+/* bewegter Hintergrund bei den Boxen */
+.ms.tab-boxen{isolation:isolate;overflow:hidden}
+.ms.tab-boxen::before{content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(35% 30% at 30% 35%,rgba(162,89,255,.55),transparent 70%),radial-gradient(30% 28% at 72% 60%,rgba(255,213,74,.4),transparent 70%),radial-gradient(28% 25% at 40% 80%,rgba(37,244,238,.3),transparent 70%);animation:msaurora 12s ease-in-out infinite alternate;filter:blur(10px)}
+@keyframes msaurora{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(6%,-5%) rotate(12deg)}100%{transform:translate(-6%,4%) rotate(-10deg)}}
+.ms.tab-boxen::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,#fff 0 1.2px,transparent 2px) 0 0/60px 70px,radial-gradient(circle,rgba(255,213,74,.9) 0 1.5px,transparent 2.5px) 25px 35px/110px 90px;opacity:.55;animation:msfunkel 14s linear infinite}@keyframes msfunkel{to{background-position:0 70px,25px 125px}}
+.ms.tab-boxen>header,.ms.tab-boxen .ms-tabs{background:transparent}
+.ms.tab-boxen{background:#0d111c}
+.mb-show .mb-rays{animation-duration:5s}
+@media (prefers-reduced-motion:reduce){.ms.tab-boxen::before,.ms.tab-boxen::after{animation:none}}

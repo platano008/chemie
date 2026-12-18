@@ -42,33 +42,51 @@ window.AtomSlot = (function () {
     };
   })();
 
-  // Partikel (e⁻-Münzen, Konfetti, Funken) auf einem Canvas
-  function regen(cv, stufe, dauer) {
-    const g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
-    const W = cv.clientWidth, Hh = cv.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; g.scale(dpr, dpr);
-    const FAR = ["#ffd54a", "#e5383b", "#25f4ee", "#fe2c55", "#00d632", "#ffffff", "#6b3fc4"], P = [];
-    const neu = (x, y, vx, vy) => { const r = Math.random(), typ = r < 0.45 ? "m" : r < 0.85 ? "k" : "f"; P.push({ x, y, vx, vy, typ, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, s: typ === "m" ? 9 + Math.random() * 6 : 4 + Math.random() * 5, c: FAR[(Math.random() * FAR.length) | 0], t: 0 }); };
-    const knall = (n) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 6 + Math.random() * (8 + stufe * 2); neu(W / 2, Hh * 0.45, Math.cos(a) * v, Math.sin(a) * v); } };
-    knall([0, 50, 90, 140, 220][stufe]);
-    const t0 = performance.now(); let alt = t0, nach = [0, 0, 600, 1200, 1800][stufe];
-    (function f(jetzt) {
-      if (!cv.isConnected) return;
-      const dt = Math.min(2, (jetzt - alt) / 16.7); alt = jetzt;
-      const lauf = jetzt - t0;
-      if (lauf < dauer) { if (stufe >= 2 && Math.random() < 0.35 * stufe) neu(Math.random() * W, -20, (Math.random() - 0.5) * 2, 2 + Math.random() * 3); if (nach && lauf > nach) { knall(40 + stufe * 15); nach = nach * 2.2 < dauer ? nach * 2.2 : 0; } }
-      g.clearRect(0, 0, W, Hh);
-      for (let i = P.length - 1; i >= 0; i--) {
-        const p = P[i]; p.t += dt; p.vy += 0.28 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
-        if (p.y > Hh + 30) { P.splice(i, 1); continue; }
-        g.save(); g.translate(p.x, p.y);
-        if (p.typ === "m") { const sx = Math.abs(Math.cos(p.rot)); g.scale(Math.max(0.15, sx), 1); g.fillStyle = "#ffd54a"; g.strokeStyle = "#111827"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, p.s, 0, 7); g.fill(); g.stroke(); if (sx > 0.5) { g.fillStyle = "#111827"; g.font = `900 ${p.s}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("e⁻", 0, 1); } }
-        else if (p.typ === "k") { g.rotate(p.rot); g.scale(1, Math.cos(p.rot * 2)); g.fillStyle = p.c; g.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); }
-        else { g.rotate(p.rot); g.fillStyle = "#fff6c9"; g.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? p.s * 0.35 : p.s * 1.4, a = (k * Math.PI) / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); }
-        g.restore();
-      }
-      if (P.length || lauf < dauer) requestAnimationFrame(f);
-    })(t0);
-  }
+  // Partikel (e⁻-Münzen, Konfetti, Funken) auf einer Leinwand über dem ganzen Bildschirm,
+  // damit die Effekte über den Rand des Handys hinausfliegen. regen(el, stufe, dauer): el gibt die Stelle vor.
+  const Welt = (function () {
+    let cv = null, g = null, W = 0, Hh = 0, laeuft = false;
+    const P = [], Q = [], FAR = ["#ffd54a", "#e5383b", "#25f4ee", "#fe2c55", "#00d632", "#ffffff", "#6b3fc4"];
+    function groesse() { const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function da() {
+      if (cv && cv.isConnected) return;
+      cv = document.createElement("canvas"); cv.className = "fx-welt"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+      g = cv.getContext("2d"); groesse(); addEventListener("resize", groesse);
+    }
+    const teil = (x, y, vx, vy) => { const r = Math.random(), typ = r < 0.45 ? "m" : r < 0.85 ? "k" : "f"; P.push({ x, y, vx, vy, typ, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, s: typ === "m" ? 9 + Math.random() * 6 : 4 + Math.random() * 5, c: FAR[(Math.random() * FAR.length) | 0] }); };
+    function schleife() {
+      let alt = performance.now();
+      (function f(jetzt) {
+        const dt = Math.min(2, (jetzt - alt) / 16.7); alt = jetzt;
+        for (let i = Q.length - 1; i >= 0; i--) { // Quellen: Regen von oben und weitere Knalle
+          const q = Q[i], lauf = jetzt - q.t0, r = q.el.isConnected ? q.el.getBoundingClientRect() : q.r; q.r = r;
+          if (lauf > q.dauer) { Q.splice(i, 1); continue; }
+          if (q.stufe >= 2 && Math.random() < 0.35 * q.stufe) teil(r.left - 80 + Math.random() * (r.width + 160), r.top - 20, (Math.random() - 0.5) * 2, 2 + Math.random() * 3);
+          if (q.nach && lauf > q.nach) { q.knall(40 + q.stufe * 15); q.nach = q.nach * 2.2 < q.dauer ? q.nach * 2.2 : 0; }
+        }
+        g.clearRect(0, 0, W, Hh);
+        for (let i = P.length - 1; i >= 0; i--) {
+          const p = P[i]; p.vy += 0.28 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+          if (p.y > Hh + 30) { P.splice(i, 1); continue; }
+          g.save(); g.translate(p.x, p.y);
+          if (p.typ === "m") { const sx = Math.abs(Math.cos(p.rot)); g.scale(Math.max(0.15, sx), 1); g.fillStyle = "#ffd54a"; g.strokeStyle = "#111827"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, p.s, 0, 7); g.fill(); g.stroke(); if (sx > 0.5) { g.fillStyle = "#111827"; g.font = `900 ${p.s}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("e⁻", 0, 1); } }
+          else if (p.typ === "k") { g.rotate(p.rot); g.scale(1, Math.cos(p.rot * 2)); g.fillStyle = p.c; g.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); }
+          else { g.rotate(p.rot); g.fillStyle = "#fff6c9"; g.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? p.s * 0.35 : p.s * 1.4, a = (k * Math.PI) / 4; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.fill(); }
+          g.restore();
+        }
+        if (P.length || Q.length) requestAnimationFrame(f); else { laeuft = false; g.clearRect(0, 0, W, Hh); }
+      })(alt);
+    }
+    return function regen(el, stufe, dauer) {
+      da();
+      const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.45;
+      const knall = (n) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.8, v = 7 + Math.random() * (9 + stufe * 2.5); teil(cx, cy, Math.cos(a) * v, Math.sin(a) * v); } };
+      knall([0, 60, 110, 160, 260][stufe] || 60);
+      Q.push({ el, r, stufe, dauer, t0: performance.now(), nach: [0, 0, 600, 1200, 1800][stufe] || 0, knall });
+      if (!laeuft) { laeuft = true; schleife(); }
+    };
+  })();
+  const regen = Welt;
 
   function start(root, S, save) {
     const B = S.slot || (S.slot = {}); B.einsatz = B.einsatz || 1; Ton.stumm = B.stumm;
@@ -212,6 +230,7 @@ window.AtomSlot = (function () {
       const zahl = show.querySelector(".sw-zahl b"), dauer = ruhig ? 0 : [0, 900, 1800, 0, 2600][stufe];
       if (!ruhig) {
         regen(show.querySelector("canvas"), stufe, [0, 1400, 3200, 0, 6000][stufe]);
+        if (window.HandyFX) HandyFX.aura(stufe >= 4 ? "#ffd54a" : stufe >= 2 ? "#ff8a1f" : "#2fbf6b", [0, 1800, 3500, 0, 7000][stufe], stufe >= 2);
         if (stufe >= 2) { Ton.boom(); (root.closest(".hy-screen") || box).animate([{ transform: "translate(0,0)" }, { transform: "translate(-6px,4px)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-4px,-2px)" }, { transform: "translate(0,0)" }], { duration: 320, iterations: stufe === 4 ? 3 : 2 }); }
         try { navigator.vibrate && navigator.vibrate(stufe >= 2 ? [80, 50, 80, 50, 200] : [50, 30, 50]); } catch (e) {}
       }

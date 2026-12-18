@@ -100,7 +100,7 @@
   document.body.appendChild(btn);
   const box = document.createElement("div");
   box.className = "hy"; box.hidden = true;
-  box.innerHTML = `<div class="hy-case"><div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><em class="hy-geld" aria-label="Elektronen"></em><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div></div>`;
+  box.innerHTML = `<div class="hy-case"><div class="hy-aura" aria-hidden="true"></div><div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><em class="hy-geld" aria-label="Elektronen"></em><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div></div>`;
   document.body.appendChild(box);
   const scr = box.querySelector(".hy-screen"), phone = box.querySelector(".hy-phone"), $ = (s) => scr.querySelector(s), $$ = (s) => [...scr.querySelectorAll(s)];
   let visit = 0; // jede neue Ansicht zählt hoch, alte Zeitgeber laufen dann ins Leere
@@ -117,6 +117,15 @@
     c.className = "hy-case" + (r.id === "std" ? "" : " mit-huelle huelle-" + r.id + (r.anim ? " anim-" + r.anim : "")); c.style.background = r.id === "std" ? "" : r.bg;
   };
   addEventListener("deko", deko); deko();
+  // Leuchten hinter dem Handy bei großen Gewinnen (Slot, Boxen): HandyFX.aura(farbe, ms, stark)
+  let auraT = 0;
+  window.HandyFX = {
+    aura(farbe, ms, stark) {
+      const a = box.querySelector(".hy-aura"); a.style.setProperty("--aura", farbe);
+      a.classList.remove("an", "stark"); void a.offsetWidth; a.classList.add("an"); if (stark) a.classList.add("stark");
+      clearTimeout(auraT); auraT = setTimeout(() => a.classList.remove("an", "stark"), ms || 2500);
+    }
+  };
   function open() { clock(); geld(); box.hidden = false; document.body.classList.add("hy-on"); home(); phone.querySelector(".hy-x").focus({ preventScroll: true }); }
   function close() { visit++; box.hidden = true; document.body.classList.remove("hy-on"); btn.focus({ preventScroll: true }); }
   btn.onclick = open;

@@ -135,3 +135,12 @@ body:has(.leiten:not([hidden])) .hy-btn{display:none}
 /* eigener Hintergrund auf dem Startbildschirm */
 .hy.eigene-wand .v-home{background:var(--wand)}.hy.eigene-wand .v-home .hy-clock{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}.hy.eigene-wand .v-home .hy-apps button{text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .hy.eigene-wand .v-home .hy-home,.hy.eigene-wand .v-home .hy-status{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+/* Effekte über den Rand hinaus */
+.fx-welt{position:fixed;inset:0;width:100vw;height:100vh;z-index:90;pointer-events:none}
+.hy-case{position:relative}
+.hy-aura{position:absolute;inset:-45% -60%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;--aura:#ffd54a}
+.hy-aura::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 85%,transparent),color-mix(in srgb,var(--aura) 30%,transparent) 45%,transparent 72%)}
+.hy-aura::after{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--aura) 55%,transparent) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 72%);mask:radial-gradient(closest-side,#000 30%,transparent 72%);opacity:0;animation:swdreh 6s linear infinite}
+.hy-aura.an{opacity:1;animation:hyaura 1.2s ease-in-out infinite alternate}.hy-aura.stark::after{opacity:1}.hy-aura.stark{animation-duration:.35s}
+@keyframes hyaura{from{transform:scale(.92)}to{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.hy-aura,.hy-aura::after{animation:none!important}}

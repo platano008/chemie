@@ -139,7 +139,7 @@ window.MertzStore = (function () {
             <button class="ms-k kauf" data-box="${b.id}" ${e < b.p ? "disabled" : ""}>${e < b.p ? `${b.p} e⁻ · fehlen ${b.p - e}` : `Öffnen · ${b.p} e⁻`}</button></li>`).join("")}</ul>
           <p class="ms-fuss">Pech = Niete, manchmal kostet sie sogar Elektronen. Doppelt? Du bekommst ${Object.entries(Deko.R).filter(([r]) => r !== "p").map(([, x]) => `${x.n} ${x.wert} e⁻`).join(", ")} zurück.</p>`;
       }
-      root.innerHTML = `<div class="ms"><header><b><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 22 h34 l-3 30 h-28z" fill="#ff5a1f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M22 24 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>MERTZ<i>STORE</i></b><span>${COIN}${e}</span></header>
+      root.innerHTML = `<div class="ms tab-${tab}"><header><b><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 22 h34 l-3 30 h-28z" fill="#ff5a1f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M22 24 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>MERTZ<i>STORE</i></b><span>${COIN}${e}</span></header>
         <nav class="ms-tabs" role="tablist">${TABS.map(([t, n, ic]) => `<button role="tab" data-tab="${t}" aria-selected="${tab === t}" class="${tab === t ? "an" : ""}"><span aria-hidden="true">${ic}</span>${n}</button>`).join("")}</nav>
         <div class="ms-body">${inhalt}</div></div>`;
       root.querySelector(".ms-body").scrollTop = sc;
@@ -196,6 +196,7 @@ window.MertzStore = (function () {
           welle(lvl >= 4 ? 3 : lvl >= 2 ? 2 : 1);
           if (item.r === "p") ov.insertAdjacentHTML("beforeend", `<svg class="mb-riss" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M52 40 L40 18 L44 6 M52 40 L70 26 L84 30 L96 18 M52 40 L78 52 L100 50 M52 40 L60 70 L54 86 L60 100 M52 40 L30 58 L12 54 L0 64 M52 40 L24 34 L6 30 M44 18 L30 12 M70 26 L72 10 M60 70 L76 80 M30 58 L34 80"/></svg>`);
           if (lvl === 4 && !ruhig) { const c = root.closest(".hy-case") || root; c.animate([{ transform: "none" }, { transform: "translate(-10px,6px) rotate(-1.5deg)" }, { transform: "translate(10px,-6px) rotate(1.5deg)" }, { transform: "none" }], { duration: 220, iterations: 6 }); [700, 1500, 2400].forEach((ms) => setTimeout(() => { if (ov.isConnected) { welle(2); if (T) T.boom(); } }, ms)); }
+          if (window.HandyFX && item.r !== "g") HandyFX.aura(item.r === "p" ? "#e5383b" : R.c, lvl === 4 ? 7000 : 3000, lvl >= 2);
           if (T) { if (item.r === "p") T.verlust(); else { if (lvl >= 2) T.boom(); T.gewinn(Math.max(1, lvl)); } }
           if (!ruhig) {
             if (lvl && window.AtomSlot && AtomSlot.regen) AtomSlot.regen(ov.querySelector("canvas"), lvl, [0, 1600, 3000, 0, 6500][lvl]);
@@ -242,7 +243,7 @@ window.MertzStore = (function () {
         box.classList.add("rein");
         const FARBEN = Object.values(Deko.R).map((x) => x.c);
         setTimeout(() => {
-          box.classList.add("wackel"); ov.classList.add("lade");
+          box.classList.add("wackel"); ov.classList.add("lade"); if (window.HandyFX) HandyFX.aura("#a259ff", 1200, false);
           let k = 0; const sp = setInterval(() => { if (T) T.spannung(k * 2); ov.style.setProperty("--glow", FARBEN[k % FARBEN.length]); if (++k > 14) clearInterval(sp); }, 70);
           saugen();
         }, 450);
