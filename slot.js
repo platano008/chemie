@@ -35,7 +35,7 @@ window.AtomSlot = (function () {
   };
   const EINSATZ = [1, 5, 10, 50], P_MZ = 0.15, P_CO = 0.32, P_STERN = 0.08, FREI = 10;
   const zahl = (x) => String(x).replace(".", ",");
-  const H = 76; // Höhe einer Zelle in px
+  // Höhe einer Walzen-Zelle in px: passt sich an, damit auf jedem Handy alles Platz hat (siehe passen())
   const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Sounds mit WebAudio (keine Dateien). Stumm schaltbar, Einstellung in S.slot.stumm.
@@ -123,22 +123,42 @@ window.AtomSlot = (function () {
     const streifen = (L) => { let h = ""; for (let i = 0; i < 12; i++) h += L.map(zelle).join(""); return h; };
     root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-demo-k" aria-label="Alle Animationen ansehen">🎬</button><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
       <div class="sl-lvl"><b></b><span class="sl-bar"><i></i></span><small></small><button class="sl-design" aria-label="Automaten-Design wechseln" hidden>🎨</button></div>
-      <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><span class="sl-fs" aria-live="polite" hidden></span>
-        <div class="sl-mod" aria-live="polite"><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : ""}</div><p class="sl-sag" hidden></p></div><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
+      <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><span class="sl-fs" aria-live="polite" hidden></span><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
       <div class="sl-unten"><div class="sl-plan"></div>
         <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻${n === 50 ? "<small>Risiko</small>" : ""}</button>`).join("")}</div>
-        <button class="hy-cta sl-dreh">Drehen</button></div>
+        <div class="sl-zeile"><div class="sl-mod" aria-live="polite"><p class="sl-sag" hidden></p><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg() : ""}</div></div><button class="hy-cta sl-dreh">Drehen</button></div></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".sl"), dreh = $(".sl-dreh"), erg = $(".sl-erg");
     const s = [0, 1, 2].map((i) => $(`[data-w="${i}"]`)), pos = [0, 0, 0];
-    let laeuft = false, wurf = null, show = null, serie = 0, anzeige = null, demo = null, fs = null, warPleite = false;
+    let laeuft = false, wurf = null, show = null, serie = 0, anzeige = null, demo = null, fs = null, warPleite = false, ZH = 76;
+    const da = () => box.isConnected; // App noch offen? Sonst laufen keine Zeitgeber mehr weiter
+    // Platz: Zellenhöhe so wählen, dass Knöpfe und Drehen-Knopf immer sichtbar bleiben
+    function passen() {
+      if (!da()) return;
+      const setze = (h) => { ZH = h; box.style.setProperty("--zh", h + "px"); };
+      setze(76);
+      // gebraucht = Oberkante bis Unterkante des Drehen-Knopfs (absolut liegende Effekte zählen nicht mit)
+      const h = (q) => $(q).getBoundingClientRect().height, frei = box.clientHeight - (h(".sl-kopf") + h(".sl-lvl") + h(".sl-auto") + h(".sl-unten") + 44);
+      if (frei < 0) setze(Math.max(44, 76 - Math.ceil(-frei / 3)));
+      [0, 1, 2].forEach((i) => { s[i].style.transition = "none"; s[i].style.transform = `translateY(${-(((i === 1 ? MITTE : REST).length * 9 + pos[i]) * ZH - ZH)}px)`; });
+    }
+    const ro = window.ResizeObserver ? new ResizeObserver(() => { if (!da()) return ro.disconnect(); if (!laeuft) passen(); }) : null;
+    // Skin von Herr Mertz: Moderator und Köpfe auf den Walzen ziehen ihn mit an
+    const skinNeu = () => {
+      if (!da()) return removeEventListener("skin", skinNeu);
+      if (!window.Teacher) return;
+      $(".sl-mod .teacher-fig").innerHTML = Teacher.svg();
+      root.querySelectorAll(".sl-mz").forEach((k) => (k.innerHTML = Teacher.svg(null, { kopf: 1 })));
+    };
+    addEventListener("skin", skinNeu);
     // ---------- Herr Mertz kommentiert ----------
     let sagT = 0;
     const zufall = (a) => a[Math.floor(Math.random() * a.length)];
     function mertz(art, pose, ms) {
+      if (!da()) return;
       const fig = $(".sl-mod .teacher-fig"), p = $(".sl-sag");
       p.textContent = Array.isArray(art) ? zufall(art) : SPRUCH[art] ? zufall(SPRUCH[art]) : art; p.hidden = false;
       fig.className = "teacher-fig t-idle"; void fig.offsetWidth; fig.className = "teacher-fig t-" + (pose || "nod");
@@ -194,9 +214,9 @@ window.AtomSlot = (function () {
     }
     // nach jeder Runde: im Bonus automatisch weiterdrehen
     function naechste() {
-      if (!fs || demo) return;
+      if (!fs || demo || !da()) return;
       if (fs.rest <= 0) return setTimeout(bonusEnde, 700);
-      setTimeout(() => { if (fs && !laeuft && !show) drehen(); }, 1000);
+      setTimeout(() => { if (fs && !laeuft && !show && da()) drehen(); }, 1000);
     }
     const Tb = () => TABELLE[B.einsatz] || TABELLE[1];
     const plan = () => { const x = Tb(); $(".sl-plan").innerHTML = `<span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${zahl(x.Aldehyd)}</span><span data-k="keton">Keton ×${zahl(x.Keton)}</span><span data-k="aceton">Aceton ×${x.Aceton}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${x.MZ2}</span><span data-k="mz3">3× ${kopf()} ×${x.MZ3} + Skin</span>`; $(".sl-plan").dataset.einsatz = B.einsatz; };
@@ -217,7 +237,7 @@ window.AtomSlot = (function () {
     root.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { B.einsatz = +b.dataset.n; save(); zeig(); }));
     $(".sl-ton").onclick = () => { Ton.stumm = B.stumm = !Ton.stumm; save(); zeig(); };
     function setz(i, idx, dauer) { // Walze i bleibt auf Feld idx stehen (Mitte des Fensters)
-      const L = i === 1 ? MITTE : REST, n = L.length, ziel = (n * 9 + idx) * H - H;
+      const L = i === 1 ? MITTE : REST, n = L.length, ziel = (n * 9 + idx) * ZH - ZH;
       s[i].style.transition = dauer ? `transform ${dauer}ms cubic-bezier(.2,.75,.25,1.04)` : "none";
       s[i].style.transform = `translateY(${-ziel}px)`; pos[i] = idx;
     }
@@ -248,12 +268,12 @@ window.AtomSlot = (function () {
     // r (nur für Tests): feste Walzen-Indizes
     // d (Demo): kostet nichts, bringt nichts – nur zum Anschauen der Animationen
     function drehen(r, d) {
-      if (laeuft || show) return;
+      if (laeuft || show || !da()) return;
       demo = d ? { serie } : null;
       if (d && d.serie != null) serie = d.serie;
       if (!demo && !fs && !Wallet.sub(B.einsatz, "Atom-Slot")) return;
       if (fs && !demo) { fs.rest--; fsZeigen(); }
-      else if (!demo && Math.random() < 0.35) mertz("los", "tip", 1600);
+      else if (!demo) { if (Math.random() < 0.35) mertz("los", "kurbel", 1600); else { const fig = $(".sl-mod .teacher-fig"); fig.className = "teacher-fig t-kurbel"; setTimeout(() => da() && fig.className === "teacher-fig t-kurbel" && (fig.className = "teacher-fig t-idle"), 900); } }
       box.classList.toggle("ist-demo", !!demo); box.removeAttribute("data-hit");
       Ton.start();
       laeuft = true; erg.hidden = true; zeig();
@@ -262,7 +282,7 @@ window.AtomSlot = (function () {
       const h = $(".sl-hebel"); h.classList.remove("zug"); void h.offsetWidth; h.classList.add("zug");
       box.classList.add("dreht");
       r = Array.isArray(r) ? r : [ziehe(REST), ziehe(MITTE), ziehe(REST)];
-      s.forEach((x, i) => { const L = i === 1 ? MITTE : REST; x.style.transition = "none"; x.style.transform = `translateY(${-(L.length * 2 + pos[i]) * H + H}px)`; });
+      s.forEach((x, i) => { const L = i === 1 ? MITTE : REST; x.style.transition = "none"; x.style.transform = `translateY(${-(L.length * 2 + pos[i]) * ZH + ZH}px)`; });
       void s[0].offsetWidth;
       const spannung = r[0] === 3 && r[1] === 2; // zwei Mertz liegen schon: die letzte Walze lässt sich Zeit
       const T = CALM() ? [0, 0, 0] : [1300, 1800, spannung ? 4600 : 2400];
@@ -272,8 +292,8 @@ window.AtomSlot = (function () {
       if (!CALM()) setTimeout(() => box.classList.add("zoom"), T[1] - 150);
       let tk = 0; const tic = setInterval(() => { Ton.tick(); if (++tk * 70 > T[2]) clearInterval(tic); }, 70);
       [0, 1].forEach((i) => setTimeout(() => { Ton.stop(); s[i].parentNode.classList.add("steht"); funken(i); }, T[i]));
-      if (spannung && !CALM()) setTimeout(() => { box.classList.add("spannung"); mertz("spannung", "tip", 2600); let k = 0; const sp = setInterval(() => { Ton.spannung(k++); if (k > 22) clearInterval(sp); }, 110); }, T[1]);
-      setTimeout(() => { clearInterval(tic); Ton.stop(); funken(2); s.forEach((x) => x.parentNode.classList.remove("steht")); fertig(r); }, T[2] + 120);
+      if (spannung && !CALM()) setTimeout(() => { box.classList.add("spannung"); mertz("spannung", "zittern", 2800); let k = 0; const sp = setInterval(() => { Ton.spannung(k++); if (k > 22) clearInterval(sp); }, 110); }, T[1]);
+      setTimeout(() => { clearInterval(tic); if (!da()) return; Ton.stop(); funken(2); s.forEach((x) => x.parentNode.classList.remove("steht")); fertig(r); }, T[2] + 120);
     }
     function fertig(r) {
       const warSpannung = box.classList.contains("spannung");
@@ -309,7 +329,7 @@ window.AtomSlot = (function () {
       if (fs && !demo) fs.gesamt += gewinn;
       if (gewinn && !demo) Wallet.add(gewinn, nMZ === 3 ? "Atom-Slot: 3× Herr Mertz" : "Atom-Slot: " + (wurf.aceton ? "Aceton" : nMZ === 2 ? "Doppel-Mertz" : wurf.k));
       $(".sl-mol").innerHTML = mol; $(".sl-name").textContent = titel; $(".sl-msg").textContent = text;
-      erg.className = "sl-erg " + (wurf.aceton || nMZ === 3 ? "jack" : f > 1 ? "gut" : f >= 1 ? "" : "nix"); erg.hidden = nMZ === 3 || !!wurf.bonus;
+      erg.className = "sl-erg " + (wurf.aceton || nMZ === 3 ? "jack" : f > 1 ? "gut" : f >= 1 ? "" : "nix"); erg.hidden = nMZ === 3 || !!wurf.bonus || !(f > 1); // nur Gewinne zeigen eine Karte
       // Gewinnlinie: getroffene Felder leuchten, bei Mertz nur seine Köpfe
       // Gleiche Farbe für alles, was zusammengehört: Felder auf der Linie, Eintrag in der Gewinntabelle, Ergebnis
       const art = wurf.bonus || wurf.fast ? "stern" : nMZ ? "mz" + nMZ : wurf.aceton ? "aceton" : wurf.k.toLowerCase(), mzAn = [r[0] === 3, r[1] === 2, r[2] === 3], sAn = [r[0] === 4, false, r[2] === 4];
@@ -317,8 +337,8 @@ window.AtomSlot = (function () {
       trefferZellen().forEach((z, i) => { if (art === "stern" ? sAn[i] : !nMZ || mzAn[i]) z.classList.add("hit"); if (art !== "stern" && nMZ === 1 && mzAn[i]) z.classList.add("klau"); });
       xpPlus();
       // Herr Mertz sagt was dazu
-      if (wurf.bonus) {} else if (nMZ === 3) mertz("mz3", "dance", 3500); else if (nMZ === 2 && f > 0) mertz("mz2", "love"); else if (wurf.fast) mertz("fast", "shake");
-      else if (nMZ === 1) mertz("klau", "love"); else if (wurf.aceton) mertz("aceton", "dance"); else if (wurf.k === "Keton") mertz("keton", "nod"); else if (f > 1) mertz("klein", "nod"); else if (!f) { if (Math.random() < 0.6) mertz("alkohol", "shake"); }
+      if (wurf.bonus) {} else if (nMZ === 3) mertz("mz3", "dance", 3500); else if (nMZ === 2 && f > 0) mertz("mz2", "staunen"); else if (wurf.fast) mertz("fast", "shake");
+      else if (nMZ === 1) mertz("klau", "love"); else if (wurf.aceton) mertz("aceton", "jubel", 3000); else if (wurf.k === "Keton") mertz("keton", Math.random() < 0.5 ? "dreh" : "nod"); else if (f > 1) mertz("klein", zufall(["nod", "jubel", "dreh"])); else if (!f) { if (Math.random() < 0.6) mertz("alkohol", zufall(["shake", "sad"])); }
       box.classList.add(f ? "treffer" : "verloren");
       serie = f > 1 ? serie + 1 : 0; serieZeigen();
       zeig();
@@ -389,7 +409,7 @@ window.AtomSlot = (function () {
     };
     dreh.onclick = () => !fs && drehen(); $(".sl-hebel").onclick = () => !fs && drehen();
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
-    levelZeigen(); zeig();
+    levelZeigen(); zeig(); passen(); if (ro) ro.observe(box);
     setTimeout(() => box.isConnected && mertz(B.lvl > 1 ? `Willkommen zurück! Level ${B.lvl}.` : "Na, ein Dreh?", "tip", 2200), 600);
     return { drehen, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, B };
   }

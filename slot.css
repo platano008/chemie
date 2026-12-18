@@ -188,3 +188,35 @@
 .sl.design-weltraum .sl-auto{background:linear-gradient(160deg,#dfe7f5,#8fa3c7 50%,#5a6b8f);box-shadow:inset 0 0 0 4px #1d2440,0 0 24px rgba(143,163,199,.5),0 7px 0 #000}
 .sl.design-regenbogen .sl-auto{background:linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#2fd56b,#25c6f4,#5b6bff,#c45bff,#ff3b3b);background-size:300% 100%;animation:slrb 4s linear infinite}
 @media (prefers-reduced-motion:reduce){.sl-auto{transition:none}.sl.design-regenbogen .sl-auto{animation:none}}
+/* ===== Platz für alles: Zellenhöhe aus --zh (slot.js passen()) ===== */
+.sl{--zh:76px;grid-template-rows:auto auto minmax(0,1fr) auto;padding-bottom:.6em}
+.sl-walzen{height:calc(var(--zh) * 3 + 12px)!important}
+.sl-z{height:var(--zh)!important;font-size:calc(var(--zh) * .3)!important}
+.sl-z .sl-mz{width:calc(var(--zh) * .82)!important;height:calc(var(--zh) * .82)!important}
+.sl-linie{height:calc(var(--zh) + 4px);margin-top:calc(var(--zh) / -2 - 2px)}
+.sl-z.stern b{font-size:calc(var(--zh) * .42)}
+.sl-auto{padding:.8em .7em .7em}.sl-lampen{padding-bottom:.5em}
+.sl-unten{gap:.45em}
+/* Verlust: keine Info-Zeile mehr */
+.sl-erg.nix{display:none!important}
+/* Herr Mertz (mit Skin) links neben dem Drehen-Knopf */
+.sl-zeile{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:.5em}
+.sl-mod{position:relative;right:auto;top:auto;width:3.3em;height:4.7em;flex-direction:column;align-items:flex-start;z-index:6}
+.sl-mod .teacher-fig{width:3.3em;height:4.7em;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.sl-sag{position:absolute;left:.2em;bottom:calc(100% - .3em);margin:0;width:max-content;max-width:14em;border-radius:14px 14px 14px 4px;transform-origin:0 100%;z-index:7}
+.sl-mod .t-fx>*{opacity:0}.sl-mod .t-joy,.sl-mod .t-open,.sl-mod .t-wavy{opacity:0}
+/* neue Posen */
+.sl-mod .t-jubel .t-all{transform-origin:70px 192px;animation:mzJubel .45s cubic-bezier(.3,.6,.4,1) 5}
+.sl-mod .t-jubel .t-armR{animation:mzCheerR .3s ease-in-out 8}.sl-mod .t-jubel .t-armL{animation:mzCheerL .3s ease-in-out 8}
+.sl-mod .t-jubel .t-eyes,.sl-mod .t-dreh .t-eyes,.sl-mod .t-staunen .t-smile,.sl-mod .t-jubel .t-smile{opacity:0}
+.sl-mod .t-jubel .t-joy,.sl-mod .t-jubel .t-open,.sl-mod .t-dreh .t-joy,.sl-mod .t-staunen .t-open{opacity:1}
+@keyframes mzJubel{0%,100%{transform:none}45%{transform:translateY(-34px) scale(1.04,.98)}}
+.sl-mod .t-dreh .t-all{transform-origin:70px 120px;animation:mzDreh .7s ease-in-out 2}@keyframes mzDreh{50%{transform:scaleX(-1)}}
+.sl-mod .t-staunen .t-head{transform-origin:70px 94px;animation:mzStaun 1.4s cubic-bezier(.2,1.6,.4,1)}@keyframes mzStaun{20%{transform:scale(1.25) translateY(-6px)}60%{transform:scale(1.18) translateY(-4px)}100%{transform:none}}
+.sl-mod .t-staunen .t-brows{transform:translateY(-6px)}
+.sl-mod .t-zittern .t-all{animation:mzZitter .09s linear infinite}@keyframes mzZitter{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.sl-mod .t-zittern .fx-sweat{opacity:1;animation:mzSweat .8s ease-in infinite}.sl-mod .t-zittern .t-smile{opacity:0}.sl-mod .t-zittern .t-wavy{opacity:1}
+.sl-mod .t-kurbel .t-armR{transform-origin:124px 112px;animation:mzKurbel .42s ease-in-out 2}@keyframes mzKurbel{50%{transform:rotate(-55deg)}}
+.sl-mod .t-kurbel .t-all{animation:mzHop .42s ease-in-out 2}
+.sl-mod .t-sad .t-all{transform-origin:70px 192px;animation:mzSlump 1.6s ease-in-out}
+@media (prefers-reduced-motion:reduce){.sl-mod *{animation:none!important}}
