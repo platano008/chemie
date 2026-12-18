@@ -15,3 +15,7 @@
 .kp-ziel.zieht{opacity:.75}.kp-ziel.zieht .kp-hand{animation:none}
 @media (prefers-reduced-motion:reduce){.kp-hand{animation:none}}
 .kp-menu{top:50%;transform:translateY(-50%);text-align:center;display:grid;gap:.8em;padding:1.2em}.kp-menu h2{font-size:1.9em}.kp-menu p{font-weight:700;line-height:1.4}.kp-menu p:empty,.kp-menu p[hidden]{display:none}.kp-menu .kp-erg b{font:400 2.4em/1.1 var(--display);color:var(--c7)}
+.kp-hud{gap:.5em}.kp-combo{margin-left:auto;margin-right:.6em;font:800 .95em/1 var(--mono);background:#e5383b;color:#fff;border-radius:1em;padding:.35em .6em;box-shadow:0 0 14px rgba(255,120,40,.85)}
+.kp-ruf.super{color:#ffd54a;font-size:1.9em;text-shadow:0 0 20px rgba(255,213,74,.9)}
+.kp-menu .kp-erg small{font-size:.8em;color:var(--muted)}
+.kp-ruf{white-space:pre-line}.kp-ruf.super{font-size:1.7em}
