@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mertzlab</title>
-<link rel="stylesheet" href="style.css?v=1797547832">
-<link rel="stylesheet" href="struktur.css?v=1797547832">
-<link rel="stylesheet" href="finish.css?v=1797547832">
-<link rel="stylesheet" href="feier.css?v=1797547832">
-<link rel="stylesheet" href="lernzettel.css?v=1797547832">
-<link rel="stylesheet" href="labor.css?v=1797547832">
-<link rel="stylesheet" href="handy.css?v=1797547832">
-<link rel="stylesheet" href="tikstoff.css?v=1797547832">
-<link rel="stylesheet" href="cbahn.css?v=1797547832">
+<link rel="stylesheet" href="style.css?v=1797579731">
+<link rel="stylesheet" href="struktur.css?v=1797579731">
+<link rel="stylesheet" href="finish.css?v=1797579731">
+<link rel="stylesheet" href="feier.css?v=1797579731">
+<link rel="stylesheet" href="lernzettel.css?v=1797579731">
+<link rel="stylesheet" href="labor.css?v=1797579731">
+<link rel="stylesheet" href="handy.css?v=1797579731">
+<link rel="stylesheet" href="tikstoff.css?v=1797579731">
+<link rel="stylesheet" href="cbahn.css?v=1797579731">
 <style>
   html,body{height:100%}
   html{font-size:clamp(15px,calc(.5vw + .9vh + 5px),22px)}
@@ -63,7 +63,9 @@
   .pfadknoepfe{position:fixed;left:max(1rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));z-index:30;display:flex;gap:.6rem;flex-wrap:wrap}
   .pfadknoepfe .btn{min-height:48px;padding:.75rem 1.1rem;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
   .pfadknoepfe .ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink),0 4px 0 var(--ink)}
-  .pfadknoepfe b{min-width:1.6em;height:1.6em;border-radius:1em;background:var(--bad);color:#fff;display:grid;place-items:center;font-size:.85em;padding:0 .35em}
+  .pfadknoepfe .rund{position:relative;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;justify-content:center}
+  .pfadknoepfe svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .pfadknoepfe b{position:absolute;top:-6px;right:-6px;min-width:1.6em;height:1.6em;border-radius:1em;background:var(--bad);color:#fff;display:grid;place-items:center;font-size:.8rem;padding:0 .35em;box-shadow:0 0 0 2px #fff}
   .village{padding-bottom:6rem}
   .fehlerbox{position:fixed;inset:0;z-index:70;background:rgba(17,24,39,.55);display:grid;justify-items:center;overflow:auto;padding:1.2rem .8rem}
   .fehlerbox section{width:min(40rem,100%);align-self:start;background:var(--c7);border-radius:1.8rem;box-shadow:inset 0 0 0 3px var(--ink),0 7px 0 var(--ink);padding:1.1rem 0 1.4rem}
@@ -71,7 +73,6 @@
   .fehlerbox header .btn{background:#fff;color:var(--ink);min-height:44px}
   .fehlerbox h3{margin:.4rem 0 .8rem;color:#fff;text-align:center;font-size:1.15rem}.fehlerbox .fin-fails{padding:.6rem 1rem 1rem}.fehlerbox .fin-fails>.btn{display:block;margin:1.1rem auto 0;background:#e9c46a;color:var(--ink)}
   .fehlerbox .leer{color:#fff;font-weight:700;text-align:center;padding:1.5rem 1.6rem .5rem;line-height:1.4}
-  @media (max-width:560px){.pfadknoepfe{right:5.2rem}.pfadknoepfe .btn{padding:.65rem .85rem;font-size:.88rem}}
   .qtop{display:flex;align-items:center;gap:1rem;position:sticky;top:-.6rem;z-index:2;background:var(--bg);margin:-.6rem 0 -.5rem;padding:.6rem 0 .5rem}.qtop .qnum{flex:none}
   .uhr{flex:1;display:flex;align-items:center;gap:.6rem;min-width:0}.uhr span{flex:1;height:1rem;border-radius:1rem;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
   .uhr i{display:block;height:100%;border-radius:1rem;background:var(--c7);box-shadow:inset 0 0 0 2px var(--ink);transform-origin:0 50%;transition:transform .25s linear}
@@ -233,22 +234,22 @@
 <div id="app"></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if (typeof Peer === "undefined") document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
-<script src="net.js?v=1797547832"></script>
-<script src="lernzettel.js?v=1797547832"></script>
-<script src="teacher.js?v=1797547832"></script>
-<script src="snow.js?v=1797547832" defer></script>
-<script src="avatar.js?v=1797547832"></script>
-<script src="struktur.js?v=1797547832"></script>
-<script src="builder.js?v=1797547832"></script>
-<script src="games.js?v=1797547832"></script>
-<script src="uebungen.js?v=1797547832"></script>
-<script src="dev.js?v=1797547832"></script>
-<script src="finish.js?v=1797547832"></script>
-<script src="feier.js?v=1797547832"></script>
-<script src="labor.js?v=1797547832"></script>
-<script src="tikstoff.js?v=1797547832"></script>
-<script src="cbahn.js?v=1797547832"></script>
-<script src="handy.js?v=1797547832"></script>
+<script src="net.js?v=1797579731"></script>
+<script src="lernzettel.js?v=1797579731"></script>
+<script src="teacher.js?v=1797579731"></script>
+<script src="snow.js?v=1797579731" defer></script>
+<script src="avatar.js?v=1797579731"></script>
+<script src="struktur.js?v=1797579731"></script>
+<script src="builder.js?v=1797579731"></script>
+<script src="games.js?v=1797579731"></script>
+<script src="uebungen.js?v=1797579731"></script>
+<script src="dev.js?v=1797579731"></script>
+<script src="finish.js?v=1797579731"></script>
+<script src="feier.js?v=1797579731"></script>
+<script src="labor.js?v=1797579731"></script>
+<script src="tikstoff.js?v=1797579731"></script>
+<script src="cbahn.js?v=1797579731"></script>
+<script src="handy.js?v=1797579731"></script>
 <script>
 const app = document.getElementById("app");
 const RAUM = "quiz"; // es gibt genau ein Quiz
@@ -332,7 +333,7 @@ function renderPath() {
       <div class="right"><div class="me">${avatarHTML(P.profile, "2.2rem")}<span class="nm">${esc(P.profile.name)}</span></div></div></div>
     <div class="teile">${["Carbonylgruppe", "Aldehyde", "Ketone", "Vergleich"].map((t, i) => `<section class="${i % 3 ? "" : "ganz"}"><h2>${t}</h2><ol class="steps">${nodes.filter((n) => UEBUNGEN[n.k] && UEBUNGEN[n.k].thema === t).map(step).join("")}</ol></section>`).join("")}
       <ol class="steps ende">${step(nodes[nodes.length - 1])}</ol></div>
-    <div class="pfadknoepfe">${(() => { const n = Object.values(fehler()).reduce((s, l) => s + l.length, 0); return `<button class="btn" id="pfehler"><span aria-hidden="true">✗</span> Meine Fehler${n ? `<b>${n}</b>` : ""}</button>`; })()}<button class="btn ghost" id="plz"><span aria-hidden="true">↓</span> Lernzettel</button></div></div>`;
+    <div class="pfadknoepfe">${(() => { const n = Object.values(fehler()).reduce((s, l) => s + l.length, 0); return `<button class="btn rund" id="pfehler" aria-label="Meine Fehler${n ? `: ${n}` : ""}" title="Meine Fehler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5z"/><path d="M15 3.5v4h4"/><path d="M9.2 11.2l5.6 5.6M14.8 11.2l-5.6 5.6"/></svg>${n ? `<b>${n}</b>` : ""}</button>`; })()}<button class="btn ghost rund" id="plz" aria-label="Lernzettel herunterladen" title="Lernzettel herunterladen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5"/><path d="M7 10.5l5 5 5-5"/><path d="M4.5 19.5h15"/></svg></button></div></div>`;
   document.getElementById("pfehler").onclick = zeigFehler;
   document.getElementById("plz").onclick = lernzettelLaden;
   document.getElementById("phome").onclick = goHome;
