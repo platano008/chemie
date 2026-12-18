@@ -99,7 +99,8 @@
   const btn = document.createElement("button");
   btn.className = "hy-btn"; btn.type = "button"; btn.setAttribute("aria-label", "Handy öffnen");
   btn.innerHTML = `<svg viewBox="0 0 40 60" aria-hidden="true"><rect x="3" y="3" width="34" height="54" rx="8" fill="#111827"/><rect x="7" y="9" width="26" height="39" rx="3" fill="#c9d9f0"/><rect x="10" y="13" width="8.5" height="8.5" rx="2.4" fill="#c0392b"/><rect x="21.5" y="13" width="8.5" height="8.5" rx="2.4" fill="#2f5d9e"/><rect x="10" y="25" width="8.5" height="8.5" rx="2.4" fill="#e9c46a"/><rect x="15" y="51" width="10" height="2.6" rx="1.3" fill="#fff"/></svg>`;
-  document.body.appendChild(btn);
+  const SOLO = !!window.NUR_HANDY; // handy.html: das Handy ist das ganze Spiel
+  if (!SOLO) document.body.appendChild(btn);
   const box = document.createElement("div");
   box.className = "hy"; box.hidden = true;
   box.innerHTML = `<div class="hy-case"><div class="hy-aura" aria-hidden="true"></div><div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><em class="hy-geld" aria-label="Elektronen"></em><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div></div>`;
@@ -129,7 +130,7 @@
     }
   };
   function open() { clock(); geld(); box.hidden = false; document.body.classList.add("hy-on"); home(); phone.querySelector(".hy-x").focus({ preventScroll: true }); }
-  function close() { visit++; box.hidden = true; document.body.classList.remove("hy-on"); btn.focus({ preventScroll: true }); }
+  function close() { if (SOLO) return home(); visit++; box.hidden = true; document.body.classList.remove("hy-on"); btn.focus({ preventScroll: true }); }
   btn.onclick = open;
   box.onclick = (e) => { if (e.target === box) close(); };
   box.querySelector(".hy-x").onclick = close;
@@ -287,5 +288,6 @@
   }
   // eine App direkt öffnen (z. B. der kleine Atom-Slot oben links)
   function app(n) { open(); const b = scr.querySelector(`[data-app="${n}"]`); if (b) b.click(); }
-  window.Handy = { open, close, app };
+  window.Handy = { open, close, app, solo: SOLO };
+  if (SOLO) open();
 })();
