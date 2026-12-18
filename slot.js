@@ -252,5 +252,5 @@ window.AtomSlot = (function () {
     zeig();
     return { drehen, get wurf() { return wurf; }, get show() { return show; } };
   }
-  return { start, Ton };
+  return { start, Ton, regen };
 })();

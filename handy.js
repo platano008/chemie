@@ -100,7 +100,7 @@
   document.body.appendChild(btn);
   const box = document.createElement("div");
   box.className = "hy"; box.hidden = true;
-  box.innerHTML = `<div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><em class="hy-geld" aria-label="Elektronen"></em><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div>`;
+  box.innerHTML = `<div class="hy-case"><div class="hy-phone" role="dialog" aria-modal="true" aria-label="Handy"><div class="hy-status"><span></span><em class="hy-geld" aria-label="Elektronen"></em><button type="button" class="hy-x">Weglegen</button></div><div class="hy-screen"></div><button type="button" class="hy-home" aria-label="Zum Startbildschirm"><i></i></button></div></div>`;
   document.body.appendChild(box);
   const scr = box.querySelector(".hy-screen"), phone = box.querySelector(".hy-phone"), $ = (s) => scr.querySelector(s), $$ = (s) => [...scr.querySelectorAll(s)];
   let visit = 0; // jede neue Ansicht zählt hoch, alte Zeitgeber laufen dann ins Leere
@@ -109,6 +109,14 @@
   const clock = () => (box.querySelector(".hy-status span").textContent = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
   const geld = () => (box.querySelector(".hy-geld").textContent = (window.Wallet ? Wallet.e() : 0) + " e⁻");
   addEventListener("elektronen", geld);
+  // Hintergrund und Hülle aus dem Mertz-Store (store.js / Deko)
+  const deko = () => {
+    if (!window.Deko) return;
+    const w = Deko.an("wand"), r = Deko.item("rahmen", Deko.an("rahmen")), c = box.querySelector(".hy-case");
+    box.style.setProperty("--wand", Deko.item("wand", w).bg); box.classList.toggle("eigene-wand", w !== "std");
+    c.className = "hy-case" + (r.id === "std" ? "" : " mit-huelle huelle-" + r.id + (r.anim ? " anim-" + r.anim : "")); c.style.background = r.id === "std" ? "" : r.bg;
+  };
+  addEventListener("deko", deko); deko();
   function open() { clock(); geld(); box.hidden = false; document.body.classList.add("hy-on"); home(); phone.querySelector(".hy-x").focus({ preventScroll: true }); }
   function close() { visit++; box.hidden = true; document.body.classList.remove("hy-on"); btn.focus({ preventScroll: true }); }
   btn.onclick = open;

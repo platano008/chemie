@@ -12,6 +12,7 @@
     { id: "xmas", n: "Weihnachts-Mertz", p: 45, t: "Ho ho ho – Oxidation!", c: { PULLI: "#c0392b", PULLI_D: "#922b21", SH: "#8e2219", JEANS: "#2f3b4f", JEANS_D: "#202a3a" }, x: ["muetze", "flocken"], tag: "Saison" },
     { id: "kuerbis", n: "Kürbis-König", p: 60, t: "Für alle, die die Grundschule getroffen haben.", c: { PULLI: "#e8781e", PULLI_D: "#b85a10", SH: "#a14d0c", JEANS: "#2c3a28", JEANS_D: "#1f2a1c" }, x: ["kuerbis"] },
     { id: "drip", n: "Aceton-Drip", p: 120, t: "Sonnenbrille, Goldkette, lila Hoodie.", c: { PULLI: "#6b3fc4", PULLI_D: "#4e2a96", SH: "#3f2080", JEANS: "#1d2430", JEANS_D: "#11161e", SHOE: "#f4f4f4" }, x: ["sonne", "kette"], tag: "Neu" },
+    { id: "zombie", n: "Zombie-Mertz", p: null, box: 1, t: "Nur aus der Mystery-Box. Riecht leicht nach Ethanal.", c: { SKIN: "#a3c784", SKIN_D: "#78a058", PULLI: "#4b4f3a", PULLI_D: "#363a29", SH: "#2a2d20", JEANS: "#5a4a3a", JEANS_D: "#3f3326", BEARD: "#5d6b3a", HAIR: "#5d6b3a" }, x: ["flicken"] },
     { id: "gold", n: "Goldener Mertz", p: null, t: "Nur im Atom-Slot: 3× Herr Mertz.", c: { SKIN: "#f4cd55", SKIN_D: "#c8961f", PULLI: "#e9b52f", PULLI_D: "#b8860b", SH: "#a8740a", JEANS: "#d9a521", JEANS_D: "#a67a0c", SHOE: "#8a6206", BEARD: "#b5800f", HAIR: "#b5800f" }, x: ["krone", "kette"], gold: 1 }
   ];
   const SKEY = "mertzlab-skins";
@@ -69,6 +70,7 @@
       <path d="M70 118 v18" stroke="${SH}" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
       ${X.includes("kittel") ? `<path d="M58 93 L70 120 L82 93 q-12 6 -24 0z" fill="#3d5f93" ${S}/><path d="M70 120 v31" stroke="${L}" stroke-width="1.6"/><circle cx="66" cy="130" r="1.6" fill="${L}"/><circle cx="66" cy="142" r="1.6" fill="${L}"/><path d="M38 126 h14 v10 h-14z" fill="none" stroke="${SH}" stroke-width="1.4"/><path d="M44 120 v8" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>` : ""}
       ${X.includes("flocken") ? [[44, 128], [96, 124], [70, 140], [58, 112], [86, 110]].map(([x, y]) => `<path d="M${x - 4} ${y} h8 M${x} ${y - 4} v8 M${x - 3} ${y - 3} l6 6 M${x + 3} ${y - 3} l-6 6" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`).join("") : ""}
+      ${X.includes("flicken") ? `<path d="M40 128 h12 v10 h-12z" fill="#8a7a5a" ${S}/><path d="M42 128 v10 M46 128 v10 M50 128 v10" stroke="${L}" stroke-width=".8"/><path d="M84 112 l10 4 l-3 8 l-10 -4z" fill="#6b5a3a" ${S}/>` : ""}
       ${X.includes("kette") ? `<path d="M52 94 q18 26 36 0" fill="none" stroke="#f7d154" stroke-width="3.4" stroke-dasharray="2.2 1.4"/><circle cx="70" cy="117" r="8" fill="#f7d154" ${S}/><text x="70" y="120.6" text-anchor="middle" font-size="9" font-weight="900" fill="${L}" font-family="sans-serif">e⁻</text>` : ""}      <!-- kurze Ärmel, eng um die Oberarme (bewegen sich mit den Armen) -->
       <g class="t-armR" style="transform-origin:124px 112px"><path d="M138 118 q0 -13 -14 -13 q-12 0 -15 9 l1 12 q14 4 28 0z" fill="${PULLI}" ${S}/></g>
       <g class="t-armL" style="transform-origin:16px 112px">
