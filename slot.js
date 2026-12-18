@@ -116,7 +116,10 @@ window.AtomSlot = (function () {
   })();
   const regen = Welt;
 
+  // Mini-Slot: läuft Auto-Dreh (oder Freispiele) und man verlässt die App, dreht der Automat oben links klein weiter
+  let MINI = null;
   function start(root, S, save) {
+    if (MINI) { const m = MINI; MINI = null; return m.zurueck(root); } // App wieder geöffnet: denselben Automaten zurückholen
     const B = S.slot || (S.slot = {}); B.einsatz = B.einsatz || 1; Ton.stumm = B.stumm;
     const kopf = () => `<span class="sl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>`;
     // Atome in Elementfarben: C dunkel, H blau, O rot; Indizes nehmen die Farbe des Atoms davor
@@ -134,13 +137,14 @@ window.AtomSlot = (function () {
         <div class="sl-zeile"><div class="sl-mod" aria-live="polite"><p class="sl-sag" hidden></p><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg() : ""}</div></div><button class="hy-cta sl-dreh">Drehen</button><button class="sl-autok" aria-pressed="false" aria-label="Automatisch drehen">AUTO<small>▶</small></button></div></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
-    const $ = (s) => root.querySelector(s), box = $(".sl"), dreh = $(".sl-dreh"), erg = $(".sl-erg");
+    let mini = null; // { wrap, … } solange der Automat oben links klein läuft
+    const box = root.querySelector(".sl"), $ = (s) => box.querySelector(s), dreh = $(".sl-dreh"), erg = $(".sl-erg");
     const s = [0, 1, 2].map((i) => $(`[data-w="${i}"]`)), pos = [0, 0, 0];
     let laeuft = false, wurf = null, show = null, serie = 0, anzeige = null, demo = null, fs = null, warPleite = false, ZH = 76;
     const da = () => box.isConnected; // App noch offen? Sonst laufen keine Zeitgeber mehr weiter
     // Platz: Zellenhöhe so wählen, dass Knöpfe und Drehen-Knopf immer sichtbar bleiben
     function passen() {
-      if (!da()) return;
+      if (!da() || mini) return;
       const setze = (h) => { ZH = h; box.style.setProperty("--zh", h + "px"); };
       setze(108);
       // gebraucht = Oberkante bis Unterkante des Drehen-Knopfs (absolut liegende Effekte zählen nicht mit)
@@ -148,22 +152,23 @@ window.AtomSlot = (function () {
       if (frei < 0) setze(Math.max(44, 108 - Math.ceil(-frei / 3)));
       [0, 1, 2].forEach((i) => { s[i].style.transition = "none"; s[i].style.transform = `translateY(${-(((i === 1 ? MITTE : REST).length * 9 + pos[i]) * ZH - ZH)}px)`; });
     }
-    const ro = window.ResizeObserver ? new ResizeObserver(() => { if (!da()) return ro.disconnect(); if (!laeuft) passen(); }) : null;
+    const ro = window.ResizeObserver ? new ResizeObserver(() => { if (!da()) return ro.disconnect(); if (!laeuft && !mini) passen(); }) : null;
     // Skin von Herr Mertz: Moderator und Köpfe auf den Walzen ziehen ihn mit an
     const skinNeu = () => {
       if (!da()) return removeEventListener("skin", skinNeu);
       if (!window.Teacher) return;
       $(".sl-mod .teacher-fig").innerHTML = Teacher.svg();
-      root.querySelectorAll(".sl-mz").forEach((k) => (k.innerHTML = Teacher.svg(null, { kopf: 1 })));
+      box.querySelectorAll(".sl-mz").forEach((k) => (k.innerHTML = Teacher.svg(null, { kopf: 1 })));
     };
     addEventListener("skin", skinNeu);
     // ---------- Herr Mertz kommentiert ----------
     let sagT = 0;
+    const fokus = (el) => { if (!mini && el) el.focus({ preventScroll: true }); };
     const zufall = (a) => a[Math.floor(Math.random() * a.length)];
     // Effekte rund um Herr Mertz: Herzen, Sterne, Münzen, Regenwolke, Blitze, Schweiß, Noten, Fragezeichen
     const FX = { herzen: ["💖", "💗", "💕"], sterne: ["✨", "⭐", "🌟"], geld: ["e⁻"], blitz: ["⚡"], schweiss: ["💦"], noten: ["🎵", "🎶"], frage: ["❓", "❔"], feuer: ["🔥"], party: ["🎉", "🎊", "✨"] };
     function mertzFx(typ, n) {
-      if (!da() || CALM()) return;
+      if (!da() || CALM() || mini) return;
       const m = $(".sl-mod"), r0 = m.getBoundingClientRect(), b0 = box.getBoundingClientRect(), cx = r0.left - b0.left + r0.width / 2, cy = r0.top - b0.top + r0.height * 0.25;
       if (typ === "wolke") { // Regenwolke über dem Kopf
         const w = fx("sl-wolke", cx, cy - 22, "☁️"); w.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.15 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2200, fill: "forwards" }).onfinish = () => w.remove();
@@ -207,7 +212,7 @@ window.AtomSlot = (function () {
       if (neu) { B.design = neu[0]; save(); levelZeigen(); }
       banner(`LEVEL ${B.lvl}!`, `+${bonus} e⁻${neu ? ` · Neues Design: ${neu[1]}` : ""}`, "lvl", 2400);
       setTimeout(() => { mertz(`Level ${B.lvl}! Stark.`, "jubel"); mertzFx("ring"); }, 300);
-      if (!CALM()) { regen($(".sl-lvl"), 1, 600); $(".sl-lvl").animate([{ transform: "scale(1.15)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,1.8,.4,1)" }); }
+      if (!CALM() && !mini) { regen($(".sl-lvl"), 1, 600); $(".sl-lvl").animate([{ transform: "scale(1.15)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,1.8,.4,1)" }); }
     }
     $(".sl-design").onclick = () => { const L = designs().map(([d]) => d); B.design = L[(L.indexOf(B.design) + 1) % L.length]; save(); levelZeigen(); };
     // Banner mitten über dem Automaten (Level-Up, Freispiele)
@@ -224,8 +229,8 @@ window.AtomSlot = (function () {
       if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); mertz("Noch mehr Freispiele!", "jubel", 2200); fsZeigen(); setTimeout(naechste, 2100); return; }
       fs = { rest: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
       banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); mertzFx("party", 14); mertzFx("ring");
-      Ton.gewinn(3); if (!CALM()) regen(box, 2, 1500);
-      if (window.HandyFX) HandyFX.aura("#a259ff", 2400, true);
+      Ton.gewinn(3); if (!CALM() && !mini) regen(box, 2, 1500);
+      if (window.HandyFX && !mini) HandyFX.aura("#a259ff", 2400, true);
       setTimeout(() => { if (!da()) return; box.classList.remove("regen"); naechste(); }, 2500);
     }
     function bonusEnde() {
@@ -233,7 +238,7 @@ window.AtomSlot = (function () {
       const g = fs.gesamt; fs = null; fsZeigen();
       banner("BONUS VORBEI", `+${g} e⁻ aus den Freispielen`, "bonus", 2800);
       mertz(g > 0 ? `${g} e⁻ im Bonus – stark!` : "Kein Glück im Bonus …", g > 0 ? "love" : "sad", 3000);
-      if (g > 0 && !CALM()) regen(box, 1, 800);
+      if (g > 0 && !CALM() && !mini) regen(box, 1, 800);
       zeig(); setTimeout(naechste, 3000);
     }
     // nach jeder Runde: im Bonus automatisch weiterdrehen
@@ -266,15 +271,15 @@ window.AtomSlot = (function () {
       if ($(".sl-plan").dataset.einsatz != B.einsatz) plan();
       if (anzeige == null) $(".sl-e").textContent = Wallet.e() + " e⁻";
       $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
-      root.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
+      box.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
       dreh.textContent = fs ? `Freispiel läuft …` : auto ? `Auto läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || !!fs || auto || Wallet.e() < B.einsatz;
-      if (fs) root.querySelectorAll("[data-n]").forEach((b) => (b.disabled = true));
+      if (fs) box.querySelectorAll("[data-n]").forEach((b) => (b.disabled = true));
       const pleite = !laeuft && !show && !fs && Wallet.e() < EINSATZ[0];
       $(".sl-pleite").hidden = !pleite;
       if (pleite && !warPleite) mertz("pleite", "sad", 3500); warPleite = pleite;
     };
     addEventListener("elektronen", zeig);
-    root.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { B.einsatz = +b.dataset.n; save(); zeig(); }));
+    box.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { B.einsatz = +b.dataset.n; save(); zeig(); }));
     $(".sl-ton").onclick = () => { Ton.stumm = B.stumm = !Ton.stumm; save(); zeig(); };
     function setz(i, idx, dauer) { // Walze i bleibt auf Feld idx stehen (Mitte des Fensters)
       const L = i === 1 ? MITTE : REST, n = L.length, ziel = (n * 9 + idx) * ZH - ZH;
@@ -317,7 +322,7 @@ window.AtomSlot = (function () {
       box.classList.toggle("ist-demo", !!demo); box.removeAttribute("data-hit");
       Ton.start();
       laeuft = true; erg.hidden = true; zeig();
-      box.classList.remove("treffer", "verloren"); root.querySelectorAll(".sl-z.hit").forEach((z) => z.classList.remove("hit"));
+      box.classList.remove("treffer", "verloren"); box.querySelectorAll(".sl-z.hit").forEach((z) => z.classList.remove("hit"));
       if (!CALM()) $(".sl-auto").animate([{ transform: "none" }, { transform: "translateY(6px) rotate(-1deg)" }, { transform: "translateY(-3px) rotate(.6deg)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
       const h = $(".sl-hebel"); h.classList.remove("zug"); void h.offsetWidth; h.classList.add("zug");
       box.classList.add("dreht");
@@ -382,9 +387,9 @@ window.AtomSlot = (function () {
       box.classList.add(f ? "treffer" : "verloren");
       serie = f > 1 ? serie + 1 : 0; serieZeigen();
       zeig();
-      if (wurf.bonus) { muenzenFliegen(gewinn, Wallet.e()); demoEnde(); if (!demo) setTimeout(bonusStart, 500); else { banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); } return; }
+      if (wurf.bonus) { muenzenFliegen(gewinn, Wallet.e()); demoEnde(); if (mini) miniPlus(0, 3); if (!demo) setTimeout(bonusStart, 500); else { banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); } return; }
       if (f > 1) { muenzenFliegen(gewinn, Wallet.e()); feiern(f * mult, gewinn, titel + (mult > 1 ? " · Freispiel ×2" : ""), warSpannung && nMZ === 2); }
-      else { if (!f) Ton.verlust(); else muenzenFliegen(gewinn, Wallet.e()); dreh.focus({ preventScroll: true }); demoEnde(); naechste(); }
+      else { if (!f) Ton.verlust(); else muenzenFliegen(gewinn, Wallet.e()); if (mini && gewinn) miniPlus(gewinn, 0); fokus(dreh); demoEnde(); naechste(); }
     }
 
     function serieZeigen() {
@@ -408,7 +413,8 @@ window.AtomSlot = (function () {
       // Regenbogen im Hintergrund bei besonderen Gewinnen: Aceton, Mertz, Serie
       if (wurf.aceton || wurf.mz >= 2 || serie >= 3) box.classList.add("regen");
       const zEl = show.querySelector(".sw-zahl b"), dauer = ruhig ? 0 : [0, 900, 1800, 0, 2600][stufe];
-      if (!ruhig) {
+      if (mini) miniPlus(gewinn, stufe);
+      if (!ruhig && !mini) {
         regen(show.querySelector("canvas"), stufe, [0, 1400, 3200, 0, 6000][stufe]);
         if (window.HandyFX) HandyFX.aura(stufe >= 4 ? "#ffd54a" : stufe >= 2 ? "#ff8a1f" : "#2fbf6b", [0, 1800, 3500, 0, 7000][stufe], stufe >= 2);
         if (stufe >= 2) { Ton.boom(); (root.closest(".hy-screen") || box).animate([{ transform: "translate(0,0)" }, { transform: "translate(-6px,4px)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-4px,-2px)" }, { transform: "translate(0,0)" }], { duration: 320, iterations: stufe === 4 ? 3 : 2 }); }
@@ -423,13 +429,13 @@ window.AtomSlot = (function () {
         if (k < 1) return requestAnimationFrame(z);
         show.classList.add("fertig"); Ton.punch();
         if (stufe === 1) setTimeout(() => zu(), 1800);
-        else if (fs || auto) setTimeout(() => zu(), 3200); // im Bonus und bei Auto-Dreh geht es von allein weiter
+        else if (fs || auto || mini) setTimeout(() => zu(), 3200); // im Bonus und bei Auto-Dreh geht es von allein weiter
       })(t0);
-      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn", "regen"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); dreh.focus({ preventScroll: true }); naechste(); };
+      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn", "regen"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); fokus(dreh); naechste(); };
       show.querySelector(".sw-weiter").onclick = zu;
       if (stufe === 1) show.onclick = zu;
       const an = show.querySelector(".sw-an"); if (an) an.onclick = (e) => { e.stopPropagation(); Skins.anziehen("gold"); an.textContent = "Angezogen ✓"; an.disabled = true; };
-      show.querySelector(stufe === 4 && an ? ".sw-an" : ".sw-weiter").focus({ preventScroll: true });
+      fokus(show.querySelector(stufe === 4 && an ? ".sw-an" : ".sw-weiter"));
     }
     // Demo: alle Animationen ansehen, ohne Elektronen
     function demoEnde() { if (!demo) return; serie = demo.serie; demo = null; box.classList.remove("ist-demo"); serieZeigen(); }
@@ -451,9 +457,86 @@ window.AtomSlot = (function () {
     dreh.onclick = () => !fs && !auto && drehen(); $(".sl-hebel").onclick = () => !fs && !auto && drehen();
     $(".sl-autok").onclick = () => autoSetzen(!auto);
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
+    // ---------- Mini-Slot oben links ----------
+    const WICHTIG = "button,a[href],input,textarea,select,[contenteditable],[role=dialog],[role=alertdialog],[aria-modal=true],.qa,.ans,.qtop,.fehlerbox,.leiten,.toast,h1,h2,h3";
+    const laeuftNoch = () => auto || !!fs || laeuft || !!show;
+    function zuMini() {
+      if (mini || MINI) return;
+      const wrap = document.createElement("div"); wrap.className = "sl-mini";
+      wrap.innerHTML = `<div class="slm-kopf"><button class="slm-auf" aria-label="Atom-Slot öffnen"><b>Atom-Slot</b><span class="slm-e"></span></button><button class="slm-stop" aria-label="Auto-Dreh stoppen">■</button></div><div class="slm-fenster" aria-hidden="true"></div><span class="slm-plus" aria-live="polite"></span>`;
+      document.body.appendChild(wrap);
+      const fenster = wrap.querySelector(".slm-fenster");
+      if (box.parentNode) box.remove();
+      box.classList.add("mini"); box.classList.remove("zoom"); fenster.appendChild(box);
+      mini = { wrap, fenster, unter: false };
+      MINI = { zurueck };
+      groesseMini(); miniGeld();
+      const auf = () => { if (window.Handy && Handy.app) Handy.app("slot"); };
+      wrap.querySelector(".slm-auf").onclick = auf; fenster.onclick = auf;
+      wrap.querySelector(".slm-stop").onclick = () => { if (auto) autoSetzen(false); wrap.classList.add("stoppt"); };
+      if (!CALM()) wrap.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.2,1.4,.4,1)" });
+    }
+    function groesseMini() { // Automat auf feste Breite bringen und verkleinern; das Fenster bekommt die verkleinerte Größe
+      if (!mini) return;
+      const k = Math.min((innerWidth < 600 ? 112 : 150) / Math.max(1, box.offsetWidth), (innerWidth < 600 ? 110 : 140) / Math.max(1, box.offsetHeight));
+      box.style.setProperty("--mk", k);
+      mini.fenster.style.width = Math.round(box.offsetWidth * k) + "px"; mini.fenster.style.height = Math.round(box.offsetHeight * k) + "px";
+    }
+    const miniGeld = () => { if (mini) mini.wrap.querySelector(".slm-e").textContent = Wallet.e() + " e⁻"; };
+    addEventListener("elektronen", miniGeld);
+    function miniPlus(n, stufe) {
+      if (!mini) return;
+      const p = mini.wrap.querySelector(".slm-plus");
+      p.textContent = stufe === 3 ? "⭐ FREISPIELE!" : stufe === 4 ? `MERTZ! +${n} e⁻` : `+${n} e⁻`;
+      p.className = "slm-plus st" + stufe; void p.offsetWidth; p.classList.add("zeig");
+      mini.wrap.classList.remove("blink"); void mini.wrap.offsetWidth; mini.wrap.classList.add("blink");
+    }
+    function miniWeg() { // Auto aus und Runde fertig: Mini verschwindet, der Automat ist dann zu
+      if (!mini) return;
+      const w = mini.wrap; mini = null; if (MINI && MINI.zurueck === zurueck) MINI = null;
+      removeEventListener("elektronen", miniGeld);
+      if (CALM()) return w.remove();
+      w.animate([{ opacity: 1 }, { transform: "scale(.5)", opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = () => w.remove();
+    }
+    function zurueck(r2) { // zurück in die App
+      const w = mini && mini.wrap; mini = null;
+      box.classList.remove("mini"); box.style.removeProperty("--mk");
+      r2.innerHTML = ""; r2.appendChild(box); if (w) w.remove();
+      root = r2; beobachten();
+      if (!laeuft) passen(); zeig(); fokus(dreh);
+      if (ro) ro.observe(box);
+      return api;
+    }
+    // Liegt der Mini über etwas Wichtigem (Frage, Knopf, Dialog), rutscht er darunter: fast durchsichtig und nicht klickbar
+    function unterCheck() {
+      if (!mini) return;
+      const w = mini.wrap, r = w.getBoundingClientRect();
+      const L = r.left + 10, R = r.right - 10, O = r.top + 10, U = r.bottom - 10, X = (L + R) / 2, Y = (O + U) / 2;
+      const P = [[L, O], [X, O], [R, O], [L, Y], [X, Y], [R, Y], [L, U], [X, U], [R, U]];
+      const treffer = P.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !w.contains(el) && el !== document.body && el !== document.documentElement && el.closest(WICHTIG)));
+      if (treffer !== mini.unter) { mini.unter = treffer; w.classList.toggle("unter", treffer); }
+    }
+    let mo = null;
+    function beobachten() {
+      if (mo) mo.disconnect();
+      if (!window.MutationObserver) return;
+      // App verlassen (Handy zeigt etwas anderes): bei Auto-Dreh in den Mini, sonst ist der Automat zu
+      mo = new MutationObserver(() => { if (box.parentNode === root) return; mo.disconnect(); if (laeuftNoch() && (auto || fs)) zuMini(); });
+      mo.observe(root, { childList: true });
+    }
+    beobachten();
+    const takt = setInterval(() => {
+      if (!box.isConnected) { if (!mini) clearInterval(takt); return; }
+      if (!mini) { if ((auto || fs) && !box.offsetParent && box.parentNode === root) zuMini(); return; } // Handy weggelegt
+      if (!auto && !fs && !laeuft && !show) return miniWeg();
+      unterCheck();
+    }, 300);
+    addEventListener("resize", () => groesseMini());
+
     levelZeigen(); zeig(); passen(); if (ro) ro.observe(box);
     setTimeout(() => box.isConnected && mertz(B.lvl > 1 ? `Willkommen zurück! Level ${B.lvl}.` : "Na, ein Dreh?", "tip", 2200), 600);
-    return { drehen, demo: demoMenue, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, B };
+    const api = { drehen, demo: demoMenue, auto: autoSetzen, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, get mini() { return !!mini; }, B };
+    return api;
   }
   return { start, Ton, regen };
 })();

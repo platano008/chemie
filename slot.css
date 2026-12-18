@@ -281,3 +281,20 @@
 @keyframes slautop{to{box-shadow:inset 0 0 0 2px #fff,0 0 26px rgba(229,56,59,1)}}
 .sl-autok:active{transform:translateY(2px)}
 @media (prefers-reduced-motion:reduce){.sl-autok.an{animation:none}}
+/* ===== Mini-Slot oben links (Auto-Dreh läuft weiter, wenn man die App verlässt) ===== */
+.sl-mini{position:fixed;left:max(.6rem,env(safe-area-inset-left));top:max(.6rem,env(safe-area-inset-top));z-index:60;display:grid;gap:4px;padding:6px;border-radius:16px;background:#5a0b17;box-shadow:inset 0 0 0 2px #111827,0 4px 0 #111827,0 8px 18px rgba(17,24,39,.3);color:#fff;font-size:16px;transition:opacity .25s,filter .25s}
+.sl-mini.unter{opacity:.18;pointer-events:none;filter:saturate(.4)}
+.sl-mini.blink{animation:slmblink .6s ease-out}@keyframes slmblink{30%{box-shadow:inset 0 0 0 2px #111827,0 4px 0 #111827,0 0 26px 6px #ffd54a}}
+.slm-kopf{display:flex;align-items:center;gap:4px}
+.slm-auf{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;padding:0 6px;border:0;border-radius:9px;background:none;color:#fff;cursor:pointer;text-align:left}
+.slm-auf b{font:400 .72rem/1 var(--display);color:#ffd54a}.slm-e{font:700 .7rem/1 var(--mono);color:#ffd54a;background:#111827;border-radius:1em;padding:.25em .5em;white-space:nowrap}
+.slm-stop{width:28px;height:28px;flex:none;border:0;border-radius:50%;background:#e5383b;color:#fff;font-size:.7rem;cursor:pointer;box-shadow:inset 0 0 0 2px #111827}
+.sl-mini.stoppt .slm-stop{opacity:.4}
+.slm-fenster{position:relative;display:block;padding:0;border:0;background:none;overflow:hidden;border-radius:10px;cursor:pointer}
+.sl.mini{position:absolute;left:0;top:0;inset:auto;width:330px;height:auto;display:block;padding:0;background:none;transform:scale(var(--mk,.45));transform-origin:0 0;pointer-events:none}
+.sl.mini > :not(.sl-auto){display:none!important}
+.sl.mini .sl-auto{margin:0!important;transform:none!important;animation:none!important}.sl.mini .sl-hebel{display:none}
+.slm-plus{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font:400 1rem/1 var(--display);color:#ffd54a;-webkit-text-stroke:1px #111827;text-shadow:0 2px 0 #111827;white-space:nowrap;pointer-events:none;opacity:0}
+.slm-plus.zeig{animation:slmplus 1.6s ease-out}.slm-plus.st2,.slm-plus.st4{font-size:1.25rem}
+@keyframes slmplus{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}70%{opacity:1;transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-110%)}}
+@media (prefers-reduced-motion:reduce){.sl-mini,.slm-plus.zeig{animation:none}.slm-plus.zeig{opacity:1}}

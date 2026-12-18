@@ -285,5 +285,7 @@
     };
     $("[data-n]").onclick = () => safe(i + 1);
   }
-  window.Handy = { open, close };
+  // eine App direkt öffnen (z. B. der kleine Atom-Slot oben links)
+  function app(n) { open(); const b = scr.querySelector(`[data-app="${n}"]`); if (b) b.click(); }
+  window.Handy = { open, close, app };
 })();
