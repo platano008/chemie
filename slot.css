@@ -118,3 +118,13 @@
 .sl.gewinn::before{animation-duration:3s;background:repeating-conic-gradient(rgba(255,213,74,.3) 0 9deg,transparent 9deg 24deg)}
 .sl.dreht::before{animation-duration:6s}
 @media (prefers-reduced-motion:reduce){.sl::before,.sl::after{animation:none}}
+/* Ruhe im Leerlauf: Effekte nur beim Drehen und Gewinnen */
+.sl::before,.sl::after{opacity:0;transition:opacity .5s}
+.sl.dreht::before,.sl.gewinn::before{opacity:1}.sl.gewinn::after{opacity:.7}
+.sl:not(.dreht):not(.gewinn) .sl-lampen i{animation:none}
+.sl:not(.dreht):not(.gewinn) .sl-dreh:not(:disabled){animation:none}
+.sl.treffer:not(.gewinn) .sl-linie{animation:sllinie .3s steps(1) 6}
+.sl[data-hit] .sl-z.hit{animation:slhit .5s cubic-bezier(.2,1.8,.4,1),slhitglow2 .45s ease-in-out .5s 6 alternate}
+.sl[data-hit] .sl-z.hit.klau{animation:slklau .6s ease-in-out 2}
+.sl[data-hit=alkohol] [data-k=alkohol],.sl[data-hit=aldehyd] [data-k=aldehyd],.sl[data-hit=keton] [data-k=keton],.sl[data-hit=aceton] [data-k=aceton],.sl[data-hit=mz1] [data-k=mz1],.sl[data-hit=mz2] [data-k=mz2],.sl[data-hit=mz3] [data-k=mz3]{animation:slchip .5s ease-in-out 6 alternate}
+.sl.heiss .sl-auto{animation:slfeuer .5s ease-in-out 6 alternate}

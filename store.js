@@ -38,6 +38,7 @@ window.Deko = (function () {
   const SKIN_R = { kupfer: "g", kittel: "s", xmas: "s", kuerbis: "e", drip: "e", zombie: "l" };
   const R = { p: { n: "Pech", c: "#5b1a1a", wert: 0 }, g: { n: "Gewöhnlich", c: "#9aa8bb", wert: 10 }, s: { n: "Selten", c: "#3d8bff", wert: 20 }, e: { n: "Episch", c: "#a259ff", wert: 45 }, l: { n: "Legendär", c: "#ffb800", wert: 100 } };
   const BOXEN = [
+    { id: "billig", n: "Schrott-Box", p: 10, q: { p: 55, g: 33, s: 9, e: 2.5, l: 0.5 } },
     { id: "mystery", n: "Mystery-Box", p: 50, q: { p: 20, g: 42, s: 24, e: 11, l: 3 } },
     { id: "goldbox", n: "Gold-Box", p: 150, q: { p: 10, s: 40, e: 35, l: 15 } }
   ];
@@ -269,7 +270,7 @@ window.MertzStore = (function () {
     return { oeffnen, tab: (t) => { tab = t; zeichnen(); } };
   }
   function BOX_SVG(id) {
-    const g = id === "goldbox", a = g ? "#ffd54a" : "#a259ff", b = g ? "#b8860b" : "#6b2fd6", band = g ? "#e5383b" : "#ffd54a";
+    const g = id === "goldbox", s = id === "billig", a = g ? "#ffd54a" : s ? "#c99a62" : "#a259ff", b = g ? "#b8860b" : s ? "#9b6f3e" : "#6b2fd6", band = g ? "#e5383b" : s ? "#d8c3a0" : "#ffd54a";
     return `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="mb-deckel"><rect x="14" y="30" width="92" height="22" rx="5" fill="${a}" stroke="#111827" stroke-width="4"/><rect x="52" y="30" width="16" height="22" fill="${band}" stroke="#111827" stroke-width="3"/><path d="M60 30 c-10 -18 -30 -14 -22 -2 z M60 30 c10 -18 30 -14 22 -2 z" fill="${band}" stroke="#111827" stroke-width="3.5" stroke-linejoin="round"/></g>
       <rect x="20" y="52" width="80" height="56" rx="5" fill="${b}" stroke="#111827" stroke-width="4"/><rect x="52" y="52" width="16" height="56" fill="${band}" stroke="#111827" stroke-width="3"/><text x="36" y="90" font-family="Archivo Black,sans-serif" font-size="26" fill="#fff" text-anchor="middle">?</text><text x="84" y="90" font-family="Archivo Black,sans-serif" font-size="26" fill="#fff" text-anchor="middle">?</text></svg>`;
   }
