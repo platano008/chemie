@@ -23,6 +23,19 @@ window.Deko = (function () {
     { id: "gold", n: "Gold", p: 45, r: "s", bg: "linear-gradient(135deg,#fff3c4,#e9b52f 30%,#b8860b 55%,#ffd54a 75%,#fff3c4)" },
     { id: "neon", n: "Neon", p: 80, r: "e", bg: "linear-gradient(90deg,#25f4ee,#fe2c55,#25f4ee,#fe2c55,#25f4ee)", anim: "lauf" },
     { id: "regenbogen", n: "Regenbogen", p: 80, r: "e", bg: "linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#2fd56b,#25c6f4,#5b6bff,#c45bff,#ff3b3b)", anim: "lauf" },
+    { id: "mint", n: "Mint", p: 20, r: "g", bg: "linear-gradient(135deg,#b8f2e0,#7fdcc0 50%,#b8f2e0)" },
+    { id: "holz", n: "Holz", p: 25, r: "g", bg: "repeating-linear-gradient(100deg,#8a5a34 0 6px,#a26d42 6px 9px,#7a4d2a 9px 14px,#9b6538 14px 18px)" },
+    { id: "tarn", n: "Tarnmuster", p: 30, r: "g", bg: "radial-gradient(circle at 20% 30%,#3f5a2c 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#6b5a35 0 20%,transparent 21%),radial-gradient(circle at 40% 80%,#2a3a1e 0 15%,transparent 16%),radial-gradient(circle at 85% 15%,#2a3a1e 0 12%,transparent 13%),#56703a" },
+    { id: "karbon", n: "Karbon", p: 45, r: "s", bg: "repeating-linear-gradient(45deg,#1b1f27 0 4px,#2c323d 4px 8px),#1b1f27" },
+    { id: "pse", n: "Periodensystem", p: 50, r: "s", bg: "repeating-linear-gradient(90deg,transparent 0 13px,rgba(17,24,39,.5) 13px 15px),repeating-linear-gradient(0deg,transparent 0 13px,rgba(17,24,39,.5) 13px 15px),linear-gradient(135deg,#ff8a8a,#ffd54a 25%,#7fdc9a 50%,#7fc4ff 75%,#c39bff)" },
+    { id: "kuerbis", n: "Kürbis", p: 50, r: "s", bg: `${svg("<ellipse cx='12' cy='12' rx='7' ry='5.5' fill='%23f28c28' stroke='%23111827' stroke-width='1.5'/><path d='M12 6.5 l1 -3' stroke='%232e7d4f' stroke-width='2'/>", 24, 24).replace(/%2523/g, "%23")},#3a1d5c` },
+    { id: "galaxie", n: "Galaxie", p: 55, r: "s", bg: `${svg("<circle cx='5' cy='6' r='1' fill='white'/><circle cx='22' cy='18' r='.8' fill='white'/><circle cx='14' cy='27' r='1.2' fill='white' fill-opacity='.7'/>", 30, 32)},radial-gradient(circle at 30% 30%,#a259ff,transparent 60%),radial-gradient(circle at 75% 75%,#25c6f4,transparent 55%),#140a2e` },
+    { id: "lava", n: "Lava", p: 85, r: "e", bg: "linear-gradient(135deg,#3a0a0a,#e5383b 20%,#ff9100 35%,#3a0a0a 50%,#e5383b 70%,#ffd600 85%,#3a0a0a)", anim: "lava" },
+    { id: "aurora", n: "Polarlicht", p: 85, r: "e", bg: "linear-gradient(120deg,#0b1026,#2fd56b 25%,#25c6f4 45%,#a259ff 65%,#2fd56b 85%,#0b1026)", anim: "lava" },
+    { id: "glitch", n: "Glitch", p: 90, r: "e", bg: "repeating-linear-gradient(0deg,#25f4ee 0 3px,#111827 3px 7px,#fe2c55 7px 10px,#111827 10px 15px)", anim: "glitch" },
+    { id: "hologramm", n: "Hologramm", p: null, r: "l", bg: "linear-gradient(90deg,#ff9ad5,#9ad5ff,#b5ffcf,#fff59a,#ff9ad5,#9ad5ff,#b5ffcf)", anim: "lauf" },
+    { id: "blitz", n: "Blitz", p: null, r: "l", bg: `${svg("<path d='M14 2 L6 18 H13 L9 32 L22 12 H15 L19 2z' fill='%23ffe14d' stroke='%23111827' stroke-width='1.5' stroke-linejoin='round'/>", 30, 34).replace(/%2523/g, "%23")},linear-gradient(135deg,#1a1f4a,#3b2a8a)`, anim: "blitz" },
+    { id: "mertz", n: "Mertz-Muster", p: null, r: "l", bg: `${svg("<circle cx='14' cy='15' r='9' fill='%23f0c8ab' stroke='%23111827' stroke-width='1.5'/><path d='M6 15 q1 8 8 9 q7 -1 8 -9 q-2 3 -8 3 q-6 0 -8 -3z' fill='%239b6a48'/><circle cx='11' cy='13' r='1.2' fill='%23111827'/><circle cx='17' cy='13' r='1.2' fill='%23111827'/>", 28, 30).replace(/%2523/g, "%23")},#ffd54a` },
     { id: "feuer", n: "Feuer", p: null, r: "l", bg: "linear-gradient(0deg,#ff3d00,#ff9100,#ffd600,#ff9100,#ff3d00,#ff9100)", anim: "feuer" },
     { id: "diamant", n: "Diamant", p: null, r: "l", bg: "linear-gradient(120deg,#e0f7ff,#9be7ff,#ffffff,#c7b8ff,#e0f7ff,#9be7ff,#ffffff)", anim: "glanz" }
   ];
@@ -129,7 +142,7 @@ window.MertzStore = (function () {
           <ul class="ms-grid">${Skins.SKINS.map((s) => karte("skin", s, Skins.hat(s.id), s.id === an, Deko.SKIN_R[s.id], s.gold ? `<button class="ms-k slot" data-slot>🔒 Atom-Slot</button>` : s.box ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>
           <p class="ms-fuss">Tippe auf einen Skin zum Anprobieren.</p>`;
       } else if (tab === "wand" || tab === "rahmen") {
-        const L = tab === "wand" ? Deko.WAENDE : Deko.RAHMEN, an = Deko.an(tab);
+        const RF = { g: 1, s: 2, e: 3, l: 4 }, L = (tab === "wand" ? Deko.WAENDE : Deko.RAHMEN).slice().sort((x, y) => (x.id === "std" ? -1 : y.id === "std" ? 1 : RF[x.r] - RF[y.r] || (x.p || 999) - (y.p || 999))), an = Deko.an(tab);
         inhalt = `<p class="ms-info">${tab === "wand" ? "Hintergründe für den Startbildschirm deines Handys." : "Hüllen sind der Rand um dein Handy."}</p>
           <ul class="ms-grid">${L.map((x) => karte(tab, x, Deko.hat(tab, x.id), x.id === an, x.id === "std" ? null : x.r, x.p == null ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>`;
       } else {
