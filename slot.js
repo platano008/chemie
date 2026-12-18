@@ -131,7 +131,7 @@ window.AtomSlot = (function () {
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
       <div class="sl-unten"><div class="sl-plan"></div>
         <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻${n === 50 ? "<small>Risiko</small>" : ""}</button>`).join("")}</div>
-        <div class="sl-zeile"><div class="sl-mod" aria-live="polite"><p class="sl-sag" hidden></p><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg() : ""}</div></div><button class="hy-cta sl-dreh">Drehen</button></div></div>
+        <div class="sl-zeile"><div class="sl-mod" aria-live="polite"><p class="sl-sag" hidden></p><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg() : ""}</div></div><button class="hy-cta sl-dreh">Drehen</button><button class="sl-autok" aria-pressed="false" aria-label="Automatisch drehen">AUTO<small>▶</small></button></div></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".sl"), dreh = $(".sl-dreh"), erg = $(".sl-erg");
@@ -234,13 +234,29 @@ window.AtomSlot = (function () {
       banner("BONUS VORBEI", `+${g} e⁻ aus den Freispielen`, "bonus", 2800);
       mertz(g > 0 ? `${g} e⁻ im Bonus – stark!` : "Kein Glück im Bonus …", g > 0 ? "love" : "sad", 3000);
       if (g > 0 && !CALM()) regen(box, 1, 800);
-      zeig();
+      zeig(); setTimeout(naechste, 3000);
     }
     // nach jeder Runde: im Bonus automatisch weiterdrehen
+    // Auto-Dreh: dreht nach jeder Runde von selbst weiter, bis man STOP drückt oder die Elektronen nicht reichen
+    let auto = false;
+    function autoSetzen(an) {
+      auto = an; const k = $(".sl-autok");
+      k.classList.toggle("an", auto); k.setAttribute("aria-pressed", auto); k.innerHTML = auto ? "STOP<small>■</small>" : "AUTO<small>▶</small>";
+      box.classList.toggle("auto", auto); zeig();
+      if (auto) { mertz("Auto-Dreh an!", "kurbel", 1500); if (!laeuft && !show && !fs) setTimeout(() => auto && !laeuft && !show && da() && drehen(), 300); }
+    }
     function naechste() {
-      if (!fs || demo || !da()) return;
-      if (fs.rest <= 0) return setTimeout(bonusEnde, 700);
-      setTimeout(() => { if (fs && !laeuft && !show && da()) drehen(); }, 1000);
+      if (demo || !da()) return;
+      if (fs) {
+        if (fs.rest <= 0) return setTimeout(bonusEnde, 700);
+        return setTimeout(() => { if (fs && !laeuft && !show && da()) drehen(); }, 1000);
+      }
+      if (!auto) return;
+      setTimeout(() => {
+        if (!auto || laeuft || show || fs || !da()) return;
+        if (Wallet.e() < B.einsatz) { autoSetzen(false); mertz("Auto-Dreh gestoppt: zu wenig Elektronen.", "sad", 3000); return; }
+        drehen();
+      }, 900);
     }
     const Tb = () => TABELLE[B.einsatz] || TABELLE[1];
     const plan = () => { const x = Tb(); $(".sl-plan").innerHTML = `<span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${zahl(x.Aldehyd)}</span><span data-k="keton">Keton ×${zahl(x.Keton)}</span><span data-k="aceton">Aceton ×${x.Aceton}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${x.MZ2}</span><span data-k="mz3">3× ${kopf()} ×${x.MZ3} + Skin</span>`; $(".sl-plan").dataset.einsatz = B.einsatz; };
@@ -251,7 +267,7 @@ window.AtomSlot = (function () {
       if (anzeige == null) $(".sl-e").textContent = Wallet.e() + " e⁻";
       $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
       root.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
-      dreh.textContent = fs ? `Freispiel läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || !!fs || Wallet.e() < B.einsatz;
+      dreh.textContent = fs ? `Freispiel läuft …` : auto ? `Auto läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || !!fs || auto || Wallet.e() < B.einsatz;
       if (fs) root.querySelectorAll("[data-n]").forEach((b) => (b.disabled = true));
       const pleite = !laeuft && !show && !fs && Wallet.e() < EINSATZ[0];
       $(".sl-pleite").hidden = !pleite;
@@ -407,7 +423,7 @@ window.AtomSlot = (function () {
         if (k < 1) return requestAnimationFrame(z);
         show.classList.add("fertig"); Ton.punch();
         if (stufe === 1) setTimeout(() => zu(), 1800);
-        else if (fs) setTimeout(() => zu(), 3200); // im Bonus geht es von allein weiter
+        else if (fs || auto) setTimeout(() => zu(), 3200); // im Bonus und bei Auto-Dreh geht es von allein weiter
       })(t0);
       const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn", "regen"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); dreh.focus({ preventScroll: true }); naechste(); };
       show.querySelector(".sw-weiter").onclick = zu;
@@ -432,7 +448,8 @@ window.AtomSlot = (function () {
       m.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { const [, rr, se] = DEMOS[+b.dataset.d]; m.remove(); drehen(rr, { serie: se }); }));
       m.querySelector("[data-d]").focus({ preventScroll: true });
     };
-    dreh.onclick = () => !fs && drehen(); $(".sl-hebel").onclick = () => !fs && drehen();
+    dreh.onclick = () => !fs && !auto && drehen(); $(".sl-hebel").onclick = () => !fs && !auto && drehen();
+    $(".sl-autok").onclick = () => autoSetzen(!auto);
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
     levelZeigen(); zeig(); passen(); if (ro) ro.observe(box);
     setTimeout(() => box.isConnected && mertz(B.lvl > 1 ? `Willkommen zurück! Level ${B.lvl}.` : "Na, ein Dreh?", "tip", 2200), 600);

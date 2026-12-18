@@ -272,3 +272,12 @@
 /* Schrift passt immer in die Zelle (z. B. CH–OH bei großen Walzen) */
 .sl-w{container-type:inline-size}
 .sl-z{font-size:min(calc(var(--zh) * .32), 21cqw)!important}
+/* Auto-Dreh-Knopf */
+.sl-zeile{grid-template-columns:auto 1fr auto}
+.sl-autok{min-width:3.8em;min-height:54px;border:0;border-radius:16px;display:grid;place-content:center;line-height:1;gap:.15em;font:800 .78em/1 var(--mono);cursor:pointer;
+ background:var(--d-btn,#5a0b17);color:var(--d-btnf,#fff);box-shadow:inset 0 0 0 2px var(--d-akz,#ffd54a),0 4px 0 rgba(0,0,0,.35)}
+.sl-autok small{font-size:1.1em}
+.sl-autok.an{background:#e5383b;color:#fff;box-shadow:inset 0 0 0 2px #fff,0 0 16px rgba(229,56,59,.8);animation:slautop 1s ease-in-out infinite alternate}
+@keyframes slautop{to{box-shadow:inset 0 0 0 2px #fff,0 0 26px rgba(229,56,59,1)}}
+.sl-autok:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){.sl-autok.an{animation:none}}
