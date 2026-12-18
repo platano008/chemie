@@ -724,3 +724,14 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .teacher-fig.t-sad .t-thumb{animation:none;transform:rotate(30deg);transition:transform .4s}
 .teacher-fig.t-sad .fx-sweat{animation:mzSweat 1.8s ease-in .4s 2}
 @media (prefers-reduced-motion:reduce){.teacher-fig.t-dance,.teacher-fig.t-dance *,.teacher-fig.t-sad *{animation:none!important}}
+/* Premium-Profilrahmen (Mertz-Store) */
+.dk-flamme{transform-box:fill-box;transform-origin:50% 100%;animation:dkflamme .45s ease-in-out infinite alternate}@keyframes dkflamme{from{transform:scaleY(.75) scaleX(1.05)}to{transform:scaleY(1.18) scaleX(.92)}}
+.dk-zap{opacity:0;animation:dkzap 1.6s steps(1) infinite}@keyframes dkzap{0%{opacity:1}8%{opacity:0}14%{opacity:1}20%,100%{opacity:0}}
+.dk-puls{transform-box:fill-box;transform-origin:center;animation:dkpuls 1.4s ease-in-out infinite alternate}@keyframes dkpuls{from{opacity:.15;transform:scale(.92)}to{opacity:.55;transform:scale(1.06)}}
+.dk-twink{transform-box:fill-box;transform-origin:center;animation:dktwink 1.8s ease-in-out infinite}@keyframes dktwink{0%,100%{opacity:.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}
+.dk-flacker{animation:dkflacker 2.2s steps(1) infinite}@keyframes dkflacker{0%,100%{opacity:1}43%{opacity:.4}46%{opacity:1}48%{opacity:.5}50%{opacity:1}}
+.f-portal .in,.f-galaxie .in{background:#2a1a50}.f-orbit .in{background:#2f5d9e}.f-feuerring .in{background:#7a1d00}.f-blitzkranz .in{background:#1a1f4a}.f-mertzfan .in{background:#e07a2b}.f-krone .in{background:#a8741d}
+.fr{position:relative}.fr.zu .av{filter:grayscale(.75) brightness(.8)}.fr-lock{position:absolute;left:50%;top:1.2rem;transform:translateX(-50%);z-index:3;font:800 .62rem/1 var(--mono);font-style:normal;background:#111827;color:#ffd54a;border-radius:1em;padding:.3em .5em;white-space:nowrap}
+.fr.premium small{color:#a259ff;font-weight:800}
+.fr-hinweis{margin:.4rem 0 0;font-size:.85rem;color:var(--c7);font-weight:600}
+@media (prefers-reduced-motion:reduce){.dk-flamme,.dk-zap,.dk-puls,.dk-twink,.dk-flacker{animation:none!important}.dk-zap{opacity:1}}

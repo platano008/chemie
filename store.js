@@ -57,14 +57,24 @@ window.Deko = (function () {
   ];
   const load = () => { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!d || !Array.isArray(d.hab)) d = { hab: [], wand: "std", rahmen: "std" }; return d; };
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} dispatchEvent(new CustomEvent("deko")); };
-  const liste = (typ) => (typ === "wand" ? WAENDE : RAHMEN);
+  // Profilbild-Rahmen (avatar.js): nur im Store gegen Elektronen, nie in Boxen
+  const PROFIL = () => (typeof AV_FRAMES !== "undefined" ? AV_FRAMES.filter((f) => f.shop).map((f) => ({ id: f.id, n: f.label, p: f.shop, r: f.r })) : []);
+  const liste = (typ) => (typ === "wand" ? WAENDE : typ === "profil" ? PROFIL() : RAHMEN);
   const k = (typ, id) => typ + ":" + id;
   const D = {
     WAENDE, RAHMEN, R, BOXEN, SKIN_R,
-    hat: (typ, id) => id === "std" || load().hab.includes(k(typ, id)),
-    an: (typ) => { const d = load(), id = d[typ]; return liste(typ).some((x) => x.id === id) && D.hat(typ, id) ? id : "std"; },
+    PROFIL,
+    hat: (typ, id) => id === "std" || (typ === "profil" && !PROFIL().some((x) => x.id === id)) || load().hab.includes(k(typ, id)),
+    an: (typ) => {
+      if (typ === "profil") { const pr = typeof loadProfile === "function" && loadProfile(); return (pr && pr.frame) || load().profil || "schlicht"; }
+      const d = load(), id = d[typ]; return liste(typ).some((x) => x.id === id) && D.hat(typ, id) ? id : "std";
+    },
     item: (typ, id) => liste(typ).find((x) => x.id === id) || liste(typ)[0],
-    anlegen(typ, id) { if (!D.hat(typ, id)) return false; const d = load(); d[typ] = id; save(d); return true; },
+    anlegen(typ, id) {
+      if (!D.hat(typ, id)) return false; const d = load(); d[typ] = id; save(d);
+      if (typ === "profil" && typeof loadProfile === "function") { const pr = loadProfile(); if (pr) { pr.frame = id; saveProfile(cleanProfile(pr)); } dispatchEvent(new CustomEvent("profil")); }
+      return true;
+    },
     geben(typ, id) { const d = load(); if (D.hat(typ, id)) return false; d.hab.push(k(typ, id)); save(d); return true; },
     kaufen(typ, id) { const x = D.item(typ, id); if (x.p == null || D.hat(typ, id) || !Wallet.sub(x.p, "Mertz-Store: " + x.n)) return false; D.geben(typ, id); return true; },
     // alles, was in Boxen stecken kann (Skins, Hintergründe, Hüllen), nach Seltenheit
@@ -98,7 +108,7 @@ window.Deko = (function () {
 })();
 
 window.MertzStore = (function () {
-  const TABS = [["skins", "Skins", "👕"], ["wand", "Hintergründe", "🖼️"], ["rahmen", "Hüllen", "📱"], ["boxen", "Boxen", "🎁"]];
+  const TABS = [["skins", "Skins", "👕"], ["profil", "Profilbild", "👤"], ["wand", "Hintergrund", "🖼️"], ["rahmen", "Hüllen", "📱"], ["boxen", "Boxen", "🎁"]];
   const COIN = `<i class="ms-coin" aria-hidden="true">e⁻</i>`;
   const rLabel = (r) => `<em class="ms-r" style="--rc:${Deko.R[r].c}">${Deko.R[r].n}</em>`;
   // Vorschau-Bildchen für alles, was der Store anbietet
@@ -112,6 +122,7 @@ window.MertzStore = (function () {
       ha: `<svg class="ms-icon" viewBox="0 0 60 60"><rect x="14" y="6" width="32" height="46" rx="3" fill="#fff" stroke="#111827" stroke-width="3"/><path d="M20 18 h20 M20 26 h20 M20 34 h14" stroke="#9aa8bb" stroke-width="2.6" stroke-linecap="round"/><text x="38" y="50" font-size="14" font-weight="900" fill="#c0392b" font-family="sans-serif">HA</text></svg>`,
       loch: `<svg class="ms-icon" viewBox="0 0 60 60"><rect x="8" y="16" width="44" height="30" rx="6" fill="#8b5a2b" stroke="#111827" stroke-width="3"/><ellipse cx="34" cy="42" rx="7" ry="4" fill="#111827"/><circle cx="34" cy="54" r="4" fill="#ffd54a" stroke="#111827" stroke-width="2"/></svg>`
     }[id];
+    if (typ === "profil") { const pr = (typeof loadProfile === "function" && loadProfile()) || { name: "Du" }; return `<span class="ms-profil">${avatarHTML({ name: pr.name, photo: pr.photo, frame: id }, "4.4em")}</span>`; }
     if (typ === "wand") return `<span class="ms-wand" style="background:${Deko.item("wand", id).bg}"><b>10:24</b><i></i><i></i><i></i><i></i></span>`;
     const x = Deko.item("rahmen", id);
     return `<span class="ms-huelle ${x.anim ? "anim-" + x.anim : ""}" style="background:${x.bg}"><span></span></span>`;
@@ -141,6 +152,11 @@ window.MertzStore = (function () {
           <div><small>${v.id === an ? "Du trägst gerade" : vHab ? "In deinem Schrank" : "Anprobe"}</small><h2>${v.n}</h2><p>${v.t}</p></div></section>
           <ul class="ms-grid">${Skins.SKINS.map((s) => karte("skin", s, Skins.hat(s.id), s.id === an, Deko.SKIN_R[s.id], s.gold ? `<button class="ms-k slot" data-slot>🔒 Atom-Slot</button>` : s.box ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>
           <p class="ms-fuss">Tippe auf einen Skin zum Anprobieren.</p>`;
+      } else if (tab === "profil") {
+        const an = Deko.an("profil"), pr = (typeof loadProfile === "function" && loadProfile()) || null, v = Deko.PROFIL().find((x) => x.id === an) || Deko.PROFIL()[Deko.PROFIL().length - 1];
+        inhalt = `<section class="ms-hero ms-prof" style="--rc:${Deko.R[v.r].c}"><div class="ms-buehne">${avatarHTML({ name: pr ? pr.name : "Du", photo: pr && pr.photo, frame: an }, "6.2em")}</div>
+          <div><small>Profilbild-Rahmen</small><h2>Nur hier im Store</h2><p>Animierte Rahmen für dein Profilbild – im Live-Quiz sieht sie die ganze Klasse.${pr ? "" : " Leg zuerst einen Avatar an (Startseite → Avatar bearbeiten)."}</p></div></section>
+          <ul class="ms-grid">${Deko.PROFIL().sort((a, b) => a.p - b.p).map((x) => karte("profil", x, Deko.hat("profil", x.id), x.id === an, x.r, "")).join("")}</ul>`;
       } else if (tab === "wand" || tab === "rahmen") {
         const RF = { g: 1, s: 2, e: 3, l: 4 }, L = (tab === "wand" ? Deko.WAENDE : Deko.RAHMEN).slice().sort((x, y) => (x.id === "std" ? -1 : y.id === "std" ? 1 : RF[x.r] - RF[y.r] || (x.p || 999) - (y.p || 999))), an = Deko.an(tab);
         inhalt = `<p class="ms-info">${tab === "wand" ? "Hintergründe für den Startbildschirm deines Handys." : "Hüllen sind der Rand um dein Handy."}</p>

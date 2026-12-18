@@ -7,8 +7,18 @@ const AV_FRAMES = [
   { id: "karte", label: "Rote Karte", color: "#e05a4f" },
   { id: "engel", label: "Engel", color: "#f3dfa0" },
   { id: "kugel", label: "Schneekugel", color: "#bcd6ee" },
-  { id: "nerd", label: "Nerd", color: "#8d8bc2" }
+  { id: "nerd", label: "Nerd", color: "#8d8bc2" },
+  // Premium-Rahmen: nur im Mertz-Store gegen Elektronen (shop = Preis, r = Seltenheit)
+  { id: "portal", label: "Regenbogen-Portal", color: "#c45bff", shop: 80, r: "s" },
+  { id: "orbit", label: "Molekül-Orbit", color: "#2f5d9e", shop: 100, r: "s" },
+  { id: "feuerring", label: "Feuerring", color: "#e5383b", shop: 150, r: "e" },
+  { id: "blitzkranz", label: "Blitzkranz", color: "#3b5bff", shop: 150, r: "e" },
+  { id: "galaxie", label: "Galaxie", color: "#6b2fd6", shop: 200, r: "e" },
+  { id: "mertzfan", label: "Mertz-Fan", color: "#e07a2b", shop: 250, r: "l" },
+  { id: "krone", label: "Königskrone", color: "#e9b52f", shop: 400, r: "l" }
 ];
+// Premium-Rahmen gehören einem erst nach dem Kauf im Mertz-Store (store.js / Deko, Schlüssel "profil:<id>")
+const avHat = (id) => { const f = AV_FRAMES.find((x) => x.id === id); return !f || !f.shop || (window.Deko ? Deko.hat("profil", id) : false); };
 // Deko-Zeichnungen um das Profilbild (Koordinaten: Profilbild = 0..100)
 const AV_DECO = {
   banane: { front: `<g class="dk-wob">
@@ -67,6 +77,41 @@ const AV_DECO = {
       <ellipse cx="42" cy="55" rx="1.8" ry="2.6" fill="rgba(255,255,255,.6)" stroke="#2f2a3f" stroke-width="1"/><ellipse cx="58" cy="55" rx="1.8" ry="2.6" fill="rgba(255,255,255,.6)" stroke="#2f2a3f" stroke-width="1"/>
     </g>` }
 };
+// ---------- Premium-Deko (animiert) ----------
+(function () {
+  const pol = (r, deg) => { const a = (deg * Math.PI) / 180; return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r]; };
+  const um = (n, f) => Array.from({ length: n }, (_, i) => f((i * 360) / n, i)).join("");
+  const dreh = (s, rueck) => `<animateTransform attributeName="transform" type="rotate" from="${rueck ? 360 : 0} 50 50" to="${rueck ? 0 : 360} 50 50" dur="${s}s" repeatCount="indefinite"/>`;
+  const stern = (x, y, s, d) => `<path class="dk-twink" style="animation-delay:${d || 0}s" d="M${x} ${y - s} Q${x + s * 0.18} ${y - s * 0.18} ${x + s} ${y} Q${x + s * 0.18} ${y + s * 0.18} ${x} ${y + s} Q${x - s * 0.18} ${y + s * 0.18} ${x - s} ${y} Q${x - s * 0.18} ${y - s * 0.18} ${x} ${y - s}Z" fill="#fff"/>`;
+  AV_DECO.feuerring = {
+    back: `<circle cx="50" cy="50" r="60" fill="#ff6a00" opacity=".35" class="dk-puls"/>`,
+    front: um(16, (a, i) => { const [x, y] = pol(48, a); return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a + 90).toFixed(1)})"><g class="dk-flamme" style="animation-delay:${(-i * 0.13).toFixed(2)}s"><path d="M-6 2 Q-8 -9 0 -${18 + (i % 3) * 4} Q8 -9 6 2 Z" fill="#ff5a1f" stroke="#7a1d00" stroke-width="1.4" stroke-linejoin="round"/><path d="M-3 1 Q-4 -6 0 -${10 + (i % 3) * 2} Q4 -6 3 1 Z" fill="#ffd600"/></g></g>`; })
+  };
+  AV_DECO.blitzkranz = {
+    back: `<circle cx="50" cy="50" r="58" fill="#4f7bff" opacity=".3" class="dk-puls"/>`,
+    front: `<g><circle cx="50" cy="50" r="51" fill="none" stroke="#bfe0ff" stroke-width="1.6" stroke-dasharray="3 7">${dreh(3)}</circle></g>` +
+      um(7, (a, i) => { const [x, y] = pol(50, a); return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a + 90).toFixed(1)})"><path class="dk-zap" style="animation-delay:${(i * 0.23).toFixed(2)}s" d="M0 2 L-4 -8 L1 -9 L-3 -20 L6 -6 L1 -5 L4 2 Z" fill="#fff36b" stroke="#1a1f4a" stroke-width="1.4" stroke-linejoin="round"/></g>`; })
+  };
+  AV_DECO.galaxie = {
+    back: `<g transform="rotate(-22 50 50)"><ellipse cx="50" cy="50" rx="68" ry="20" fill="none" stroke="#c39bff" stroke-width="1.6" opacity=".7"/><circle r="6" fill="#ffb84d" stroke="#1f2937" stroke-width="1.6"><animateMotion dur="5s" repeatCount="indefinite" path="M-18 50 a68 20 0 1 0 136 0 a68 20 0 1 0 -136 0"/></circle><circle r="3.6" fill="#7fd3ff" stroke="#1f2937" stroke-width="1.4"><animateMotion dur="5s" begin="-2.5s" repeatCount="indefinite" path="M-18 50 a68 20 0 1 0 136 0 a68 20 0 1 0 -136 0"/></circle></g>`,
+    front: stern(-6, 8, 4, 0) + stern(104, 20, 3, 0.7) + stern(96, 96, 3.6, 1.3) + stern(2, 92, 2.6, 0.4) + stern(50, -14, 3.2, 1)
+  };
+  AV_DECO.orbit = {
+    front: [[-25, 0], [35, -2], [90, -4]].map(([w, b]) => `<g transform="rotate(${w} 50 50)"><ellipse cx="50" cy="50" rx="64" ry="18" fill="none" stroke="#9fb8de" stroke-width="1.2" stroke-dasharray="2 4"/><g><animateMotion dur="${6 + (w % 3)}s" begin="${b}s" repeatCount="indefinite" path="M-14 50 a64 18 0 1 1 128 0 a64 18 0 1 1 -128 0"/><g transform="rotate(${-w})"><rect x="-11" y="-6.5" width="22" height="13" rx="6.5" fill="#fff" stroke="#1f2937" stroke-width="1.5"/><text x="0" y="0.5" font-size="8" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" fill="#c0392b">C=O</text></g></g></g>`).join("")
+  };
+  AV_DECO.portal = {
+    back: `<circle cx="50" cy="50" r="58" fill="none" stroke="#c45bff" stroke-width="10" opacity=".25" class="dk-puls"/>`,
+    front: ""
+  };
+  AV_DECO.mertzfan = {
+    front: `<g class="dk-wob"><g transform="translate(50 -6)"><circle r="16" fill="#f0c8ab" stroke="#1f2937" stroke-width="2"/><path d="M-16 -2 q0 -16 16 -16 q16 0 16 16 q-4 -6 -16 -6 q-12 0 -16 6z" fill="#9a7a58" opacity=".6"/><path d="M-14 4 q2 14 14 14 q12 0 14 -14 q-4 5 -14 5 q-10 0 -14 -5z" fill="#9b6a48" opacity=".7"/><circle cx="-5.5" cy="-1" r="1.8" fill="#2c3e5c"/><circle cx="5.5" cy="-1" r="1.8" fill="#2c3e5c"/><path d="M-4 7 q4 3 8 0" stroke="#1f2937" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>
+      <g class="dk-card"><g transform="translate(96 74) rotate(-15)"><rect x="-6" y="-2" width="14" height="16" rx="5" fill="#f0c8ab" stroke="#1f2937" stroke-width="1.8"/><path d="M-4 -1 q-2 -10 2 -12 q4 -1 4 4 v8" fill="#f0c8ab" stroke="#1f2937" stroke-width="1.8" stroke-linejoin="round"/></g></g>`
+  };
+  AV_DECO.krone = {
+    back: `<circle cx="50" cy="50" r="64" fill="url(#kronGlow)" class="dk-puls"/><defs><radialGradient id="kronGlow"><stop offset=".55" stop-color="#ffd54a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient></defs>`,
+    front: `<g class="dk-wob"><path d="M22 4 l4 -26 l12 14 l12 -22 l12 22 l12 -14 l4 26 q-28 -6 -56 0z" fill="#ffd54a" stroke="#7a5512" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 -2 q26 -5 52 0" stroke="#fff3c4" stroke-width="1.6" fill="none"/><circle cx="50" cy="-3" r="4" fill="#e5383b" stroke="#7a5512" stroke-width="1.4"/><circle cx="34" cy="-1" r="2.6" fill="#3d8bff" stroke="#7a5512" stroke-width="1.2"/><circle cx="66" cy="-1" r="2.6" fill="#2fbf6b" stroke="#7a5512" stroke-width="1.2"/><circle cx="26" cy="-22" r="2.4" fill="#fff3c4"/><circle cx="50" cy="-30" r="2.4" fill="#fff3c4"/><circle cx="74" cy="-22" r="2.4" fill="#fff3c4"/></g>` + stern(-4, 30, 4.4, 0) + stern(104, 40, 3.6, 0.8) + stern(98, 98, 4, 1.4) + stern(4, 96, 3, 0.5)
+  };
+})();
 // ---------- Rahmen als saubere SVG-Ringe (Profilbild = Kreis 0..100, Rand zwischen r 41.5 und 50) ----------
 let AV_UID = 0;
 const AV_INK = "#1f2937";
@@ -83,6 +128,16 @@ function avRing(id) {
     ${band(`url(#${u})`)}<circle cx="50" cy="50" r="${R}" fill="none" stroke="url(#${u}b)" stroke-width="4" opacity=".5"/>
     <circle cx="50" cy="50" r="48.3" fill="none" stroke="${line}" stroke-width="1.1" opacity=".55"/><circle cx="50" cy="50" r="40.6" fill="none" stroke="#fff" stroke-width="1.1" opacity=".65"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${line}" stroke-width=".6" opacity=".35"/>`;
   switch (id) {
+    case "portal": {
+      const F = ["#ff3b3b", "#ff9f1c", "#ffe14d", "#2fd56b", "#25c6f4", "#5b6bff", "#c45bff", "#ff5ab4"];
+      return `<g>${F.map((c, i) => `<path d="${arc(R, i * 45, i * 45 + 46)}" stroke="${c}" stroke-width="${W}" fill="none"/>`).join("")}<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="3s" repeatCount="indefinite"/></g><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/>${edge()}${shine(0.8)}`;
+    }
+    case "orbit": return `${band("#2f5d9e")}<circle cx="50" cy="50" r="${R}" fill="none" stroke="#c9d9f0" stroke-width="1" stroke-dasharray="1.5 3"/>${edge()}${shine(0.6)}`;
+    case "feuerring": return metal(["#ffd600", "#ff9100", "#e5383b", "#7a1d00", "#ff5a1f", "#ffd600"], "#5a1400") + edge() + shine(0.6);
+    case "blitzkranz": return `${band("#1a1f4a")}<circle cx="50" cy="50" r="${R}" fill="none" stroke="#7fb3ff" stroke-width="4.4" class="neon-tube dk-flacker"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="1.3"/>${edge()}`;
+    case "galaxie": return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140a2e"/><stop offset=".5" stop-color="#6b2fd6"/><stop offset="1" stop-color="#25c6f4"/></linearGradient></defs>${band(`url(#${u})`)}${[20, 75, 130, 200, 250, 310].map((d, i) => { const [x, y] = pol(R + (i % 2 ? 2 : -2), d); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff" class="dk-twink" style="animation-delay:${i * 0.3}s"/>`; }).join("")}${edge()}${shine(0.7)}`;
+    case "mertzfan": return `${band("#111827")}<defs><path id="${u}t" d="M50 50 m-44.5 0 a44.5 44.5 0 1 1 89 0 a44.5 44.5 0 1 1 -89 0"/></defs><g><text font-size="7.4" font-weight="900" font-family="sans-serif" fill="#e07a2b" letter-spacing="1.2"><textPath href="#${u}t" dominant-baseline="central">MERTZ ★ FAN ★ MERTZ ★ FAN ★ MERTZ ★ FAN ★</textPath></text><animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="12s" repeatCount="indefinite"/></g>${edge()}`;
+    case "krone": return metal(["#fff4c9", "#f3d77a", "#c99a3a", "#a8741d", "#e8c15a", "#fff0b0", "#b8862b"], "#7a5512") + `${[0, 60, 120, 180, 240, 300].map((d) => { const [x, y] = pol(R, d); return `<path d="M${x} ${y - 3.4} l2.6 3.4 l-2.6 3.4 l-2.6 -3.4z" fill="#bfe9ff" stroke="#3a6a8a" stroke-width=".8"/>`; }).join("")}` + edge() + shine(0.95);
     case "gold": return metal(["#fff4c9", "#f3d77a", "#c99a3a", "#a8741d", "#e8c15a", "#fff0b0", "#b8862b"], "#7a5512") + edge() + shine(0.9) + star(82, 14, 5) + star(90, 24, 2.6);
     case "silber": return metal(["#ffffff", "#e3e7ee", "#a9afba", "#7f8693", "#d5dae2", "#ffffff", "#8e95a1"], "#5b616c") + edge() + shine(0.95) + star(82, 14, 5) + star(90, 24, 2.6);
     case "glow": return `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe4e4"/><stop offset=".5" stop-color="#c9d9f0"/><stop offset="1" stop-color="#e29a9d"/></linearGradient></defs>${band(`url(#${u})`)}<circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>${edge()}${shine()}`;
@@ -169,6 +224,7 @@ function photoToDataUrl(file) {
 // Editor: el = Container, opts = { title, button, error, onDone(profile), onBack, backLabel, kicker }
 function avatarEditor(el, opts) {
   let p = Object.assign({ name: "", frame: "schlicht", photo: null, pet: "hoppel" }, loadProfile() || {});
+  if (!avHat(p.frame)) p.frame = "schlicht";
   el.innerHTML = `
     <div class="aved">
       <div class="aved-top">
@@ -178,8 +234,9 @@ function avatarEditor(el, opts) {
       <label class="lbl" for="avName">Name</label>
       <input class="field" id="avName" maxlength="20" placeholder="z. B. Radikal Rudi" value="${esc(p.name)}" autocomplete="off">
       <label class="lbl">Rahmen</label>
-      <div class="frames">${AV_FRAMES.map((f) => `<button type="button" class="fr" data-f="${f.id}" aria-label="${esc(f.label)}">
-        ${avatarHTML({ name: p.name || "?", frame: f.id, photo: p.photo }, "2.3rem")}<small>${esc(f.label)}</small></button>`).join("")}</div>
+      <div class="frames">${AV_FRAMES.map((f) => `<button type="button" class="fr ${f.shop ? "premium" : ""} ${avHat(f.id) ? "" : "zu"}" data-f="${f.id}" aria-label="${esc(f.label)}${avHat(f.id) ? "" : ` – gesperrt, ${f.shop} Elektronen im Mertz-Store`}">
+        ${avatarHTML({ name: p.name || "?", frame: f.id, photo: p.photo }, "2.3rem")}<small>${esc(f.label)}</small>${avHat(f.id) ? "" : `<em class="fr-lock">🔒 ${f.shop} e⁻</em>`}</button>`).join("")}</div>
+      <p class="fr-hinweis" hidden>Diesen Rahmen gibt es im <b>Mertz-Store</b> auf dem Handy (unten rechts).</p>
       ${typeof PETS !== "undefined" ? `<label class="lbl">Dein Begleiter</label>
       <div class="pets">${PETS.map((x) => `<button type="button" class="pt" data-p="${x.id}">${petEl(x.id, "idle")}<small>${esc(x.label)}</small></button>`).join("")}</div>` : ""}
       <label class="lbl">Foto</label>
@@ -204,7 +261,7 @@ function avatarEditor(el, opts) {
     el.querySelectorAll(".pt").forEach((b) => b.classList.toggle("on", b.dataset.p === p.pet));
   };
   name.addEventListener("input", () => { p.name = name.value; paint(); });
-  el.querySelectorAll(".fr").forEach((b) => (b.onclick = () => { p.frame = b.dataset.f; paint(); }));
+  el.querySelectorAll(".fr").forEach((b) => (b.onclick = () => { if (!avHat(b.dataset.f)) { el.querySelector(".fr-hinweis").hidden = false; return; } p.frame = b.dataset.f; paint(); }));
   el.querySelector("#avFile").onchange = async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
