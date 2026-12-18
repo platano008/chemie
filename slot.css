@@ -269,3 +269,6 @@
 .sl-plan .sl-mz{width:1.4em!important;height:1.4em!important}
 .sl-auto{margin-left:-.3em}
 .sl-z{font-size:calc(var(--zh) * .32)!important}
+/* Schrift passt immer in die Zelle (z. B. CH–OH bei großen Walzen) */
+.sl-w{container-type:inline-size}
+.sl-z{font-size:min(calc(var(--zh) * .32), 21cqw)!important}
