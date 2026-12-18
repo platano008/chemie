@@ -1,15 +1,15 @@
 // Atom-Slot: Spielautomat auf dem Handy (handy.js öffnet ihn mit AtomSlot.start(...)).
 // Drei Walzen ergeben ein Molekül: Rest links, Mitte (C=O oder CH–OH), Rest rechts.
 // Dazu kann auf jeder Walze Herr Mertz kommen (Wahrscheinlichkeit P_MZ). Die Mitte zeigt öfter CH–OH als C=O (P_CO).
-// Gewinn: Alkohol ×0, Aldehyd ×1, Keton ×3, Aceton ×10, 1× Mertz ×0, 2× Mertz ×5,
-// 3× Mertz ×50 + exklusiver Skin „Goldener Mertz“ (teacher.js / Skins).
-// Seltener gewinnen, dafür richtig viel. Erwartungswert knapp unter 1 (siehe Test t35).
+// Gewinn: Alkohol ×0, Aldehyd ×2, Keton ×5, Aceton ×25, 1× Mertz ×0, 2× Mertz ×15,
+// 3× Mertz ×200 + exklusiver Skin „Goldener Mertz“ (teacher.js / Skins).
+// Gewollt: Der Slot ist die beste Elektronen-Quelle (im Schnitt etwa das 2,6-Fache des Einsatzes zurück).
 // Gespielt wird mit den Elektronen aus wallet.js, nicht mit Geld.
 window.AtomSlot = (function () {
   const MZ = "MZ", REST = ["H", "CH₃", "C₂H₅", MZ], MITTE = ["C=O", "CH–OH", MZ];
   const NAME = { "C=O": [["Methanal", "Ethanal", "Propanal"], [null, "Propanon", "Butanon"], [null, null, "Pentan-3-on"]], "CH–OH": [["Methanol", "Ethanol", "Propan-1-ol"], [null, "Propan-2-ol", "Butan-2-ol"], [null, null, "Pentan-3-ol"]] };
   const KLASSE = (m, a, b) => (m === "CH–OH" ? "Alkohol" : a && b ? "Keton" : "Aldehyd");
-  const FAKTOR = { Alkohol: 0, Aldehyd: 1, Keton: 3 }, ACETON = 10, MZ2 = 5, MZ3 = 50, EINSATZ = [1, 5, 10], P_MZ = 0.15, P_CO = 0.32;
+  const FAKTOR = { Alkohol: 0, Aldehyd: 2, Keton: 5 }, ACETON = 25, MZ2 = 15, MZ3 = 200, EINSATZ = [1, 5, 10], P_MZ = 0.15, P_CO = 0.32;
   const H = 76; // Höhe einer Zelle in px
   const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -79,7 +79,7 @@ window.AtomSlot = (function () {
       <div class="sl-auto"><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
-      <div class="sl-unten"><div class="sl-plan"><span>Alkohol ×0</span><span>Aldehyd ×1</span><span>Keton ×${FAKTOR.Keton}</span><span class="j">Aceton ×${ACETON}</span><span>1× ${kopf()} ×0</span><span class="j">2× ${kopf()} ×${MZ2}</span><span class="jj">3× ${kopf()} ×${MZ3} + Skin</span></div>
+      <div class="sl-unten"><div class="sl-plan"><span>Alkohol ×0</span><span>Aldehyd ×${FAKTOR.Aldehyd}</span><span>Keton ×${FAKTOR.Keton}</span><span class="j">Aceton ×${ACETON}</span><span>1× ${kopf()} ×0</span><span class="j">2× ${kopf()} ×${MZ2}</span><span class="jj">3× ${kopf()} ×${MZ3} + Skin</span></div>
         <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻</button>`).join("")}</div>
         <button class="hy-cta sl-dreh">Drehen</button></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
