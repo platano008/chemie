@@ -126,3 +126,61 @@
 .mb-riss{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}.mb-riss path{fill:none;stroke:#fff;stroke-width:.5;stroke-dasharray:300;stroke-dashoffset:300;animation:mbriss .35s ease-out .15s forwards;filter:drop-shadow(0 0 1px #000)}@keyframes mbriss{to{stroke-dashoffset:0}}
 .r-p.offen .mb-preis{animation:mbpreis .55s cubic-bezier(.2,1.7,.4,1) both,mbgrau 2s ease-out .4s forwards}@keyframes mbgrau{to{filter:grayscale(.6)}}
 @media (prefers-reduced-motion:reduce){.mb-show,.mb-show *{animation:none!important}.mb-show::before,.mb-show::after{display:none}}
+/* ===== Neues Store-Design (dunkler Item-Shop) ===== */
+.v-store .hy-home{background:#0d111c;color:#fff}.v-store{background:#0d111c}
+.ms{background:radial-gradient(120% 60% at 50% 0%,#1d2540,#0d111c 60%);color:#fff}
+.ms>header{background:none;padding:.2em 1em .5em}
+.ms>header b{display:flex;align-items:center;gap:.25em;font-size:1.35em}.ms>header b svg{width:1.3em;height:1.3em}
+.ms>header span{display:flex;align-items:center;gap:.35em;background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,213,74,.6);padding:.3em .7em .3em .3em;font-size:1em}
+.ms-coin{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd54a 45%,#e9a23b);color:#5a3d00;font:900 .62em/1 var(--mono);font-style:normal;box-shadow:inset 0 0 0 1.5px #b8860b;flex:0 0 auto}
+.ms>header .ms-coin{width:1.7em;height:1.7em;font-size:.72em}
+.ms .ms-tabs{background:none;padding:.1em .8em .6em;gap:.4em}
+.ms .ms-tabs button{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);min-height:40px;display:flex;align-items:center;gap:.35em;transition:background .15s,transform .15s}
+.ms .ms-tabs button.an{background:linear-gradient(135deg,#ff7a3d,#ff3d6e);box-shadow:0 4px 14px rgba(255,90,31,.45)}
+.ms .ms-body{padding-bottom:1.4em}
+.ms .ms-info{margin:.2em 1.1em .2em;color:#9aa8c7}
+.ms .ms-fuss{margin:1em 1.2em 0;color:#7d8bab}
+.ms h3{color:#fff}
+/* Bühne für Herr Mertz */
+.ms .ms-hero{position:relative;overflow:hidden;margin:.3em .8em .2em;background:radial-gradient(120% 90% at 22% 60%,color-mix(in srgb,var(--rc) 65%,transparent),transparent 70%),linear-gradient(135deg,#232c4a,#141a2e);border-radius:24px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.4);color:#fff;grid-template-columns:8.4em 1fr;padding:.4em 1em .4em .2em}
+.ms .ms-hero::before{content:"";position:absolute;left:-10%;top:-40%;width:60%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transform:rotate(18deg);animation:msglanz 4s ease-in-out infinite}@keyframes msglanz{0%,60%{transform:translateX(-120%) rotate(18deg)}100%{transform:translateX(260%) rotate(18deg)}}
+.ms-buehne{position:relative;height:11em;display:grid;place-items:end center}.ms-buehne::after{content:"";position:absolute;bottom:.2em;width:6.6em;height:1.3em;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 80%,#fff),transparent);opacity:.85}
+.ms-buehne .teacher-fig{position:relative;z-index:1;width:7.4em;height:10.4em;margin-bottom:.4em}
+.ms .ms-hero small{color:color-mix(in srgb,var(--rc) 60%,#fff)}.ms .ms-hero h2{font-size:1.45em}.ms .ms-hero p{color:#c9d3ea;font-weight:500}
+.ms .ms-hero.gold{background:radial-gradient(120% 90% at 22% 60%,rgba(255,213,74,.7),transparent 70%),linear-gradient(135deg,#3b2c08,#141a2e)}
+/* Karten */
+.ms .ms-grid{gap:.7em;grid-template-columns:repeat(auto-fill,minmax(9em,1fr))}
+.ms .ms-grid li{position:relative;border-top:0;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,#1a2238) 0%,#161d31 62%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 8px 18px rgba(0,0,0,.35);border-radius:18px;padding:.45em .45em .55em;color:#fff;transition:transform .15s}
+.ms .ms-grid li:hover{transform:translateY(-2px)}
+.ms .ms-grid li.vor{box-shadow:inset 0 0 0 2.5px #fff,0 0 0 3px var(--rc),0 8px 18px rgba(0,0,0,.35)}
+.ms .ms-grid li.aktiv{box-shadow:inset 0 0 0 2.5px #00d632,0 8px 18px rgba(0,0,0,.35)}
+.ms .ms-bild{background:radial-gradient(circle at 50% 65%,color-mix(in srgb,var(--rc) 55%,transparent),transparent 70%);height:8.2em;border-radius:12px}
+.ms .ms-grid li.gold{background:linear-gradient(180deg,#6b4f0c,#161d31 62%)}.ms .gold .ms-bild{background:radial-gradient(circle at 50% 65%,rgba(255,213,74,.7),transparent 70%)}
+.ms .ms-r{background:rgba(0,0,0,.45);color:color-mix(in srgb,var(--rc) 40%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 80%,transparent);text-shadow:none;left:.3em;top:.3em}
+.ms .ms-bild em:not(.ms-r){background:#ff5a1f}
+.ms-hab{position:absolute;right:.45em;top:.45em;z-index:2;width:1.5em;height:1.5em;border-radius:50%;background:#00d632;color:#0d111c;display:grid;place-items:center;font:900 .8em/1 sans-serif;font-style:normal;box-shadow:0 0 0 2px #0d111c}
+.ms .ms-grid b{font-size:.95em;margin-top:.35em}.ms .ms-grid small{color:color-mix(in srgb,var(--rc) 45%,#fff);font-size:.7em;text-transform:uppercase;letter-spacing:.05em}
+.ms .ms-k{border-radius:12px;min-height:42px;margin-top:.45em;box-shadow:none;font-size:.85em;display:flex;align-items:center;justify-content:center;gap:.35em}
+.ms .ms-k.kauf{background:linear-gradient(180deg,#ffe58a,#ffc531);color:#3a2a00;box-shadow:0 3px 0 #b8860b}.ms .ms-k.kauf b{font:800 1.15em/1 var(--mono);margin:0}
+.ms .ms-k.kauf:active{transform:translateY(2px);box-shadow:0 1px 0 #b8860b}
+.ms .ms-k.kauf:disabled{background:rgba(255,255,255,.08);color:#8b97b3;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);opacity:1;flex-wrap:wrap;gap:0 .35em}.ms .ms-k.kauf:disabled .ms-coin{filter:grayscale(1);opacity:.6}.ms .ms-k.kauf small{width:100%;font-size:.75em;color:#e57373;text-transform:none;letter-spacing:0}
+.ms .ms-k.zieh{background:#fff;color:#0d111c}.ms .ms-k.an{background:rgba(0,214,50,.15);color:#3dff7a;box-shadow:inset 0 0 0 1.5px #00d632}
+.ms .ms-k.box{background:linear-gradient(135deg,#a259ff,#6b2fd6);color:#fff}.ms .ms-k.slot{background:linear-gradient(135deg,#ffd54a,#e9a23b);color:#3a2a00}
+/* Boxen */
+.ms .ms-boxen>li{grid-template-columns:7.4em 1fr;grid-template-areas:"bild name" "bild balken" "bild quote" "k k";background:radial-gradient(90% 120% at 15% 40%,rgba(162,89,255,.45),transparent 60%),linear-gradient(135deg,#21163f,#141a2e);box-shadow:inset 0 0 0 1.5px rgba(162,89,255,.55),0 10px 26px rgba(0,0,0,.4);border-radius:22px;padding:.9em}
+.ms .ms-boxen>li.goldbox{background:radial-gradient(90% 120% at 15% 40%,rgba(255,213,74,.45),transparent 60%),linear-gradient(135deg,#33270a,#141a2e);box-shadow:inset 0 0 0 1.5px rgba(255,213,74,.6),0 10px 26px rgba(0,0,0,.4)}
+.ms .ms-boxbild{position:relative;animation:msschweb 2.6s ease-in-out infinite}.ms .ms-boxbild::after{content:"";position:absolute;left:15%;right:15%;bottom:-.3em;height:.8em;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(3px);z-index:-1}
+@keyframes msschweb{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.ms-balken{grid-area:balken;display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}.ms-balken i{background:var(--rc);min-width:3px}
+.ms .ms-quote{font-size:.78em;color:#c9d3ea;grid-template-columns:1fr 1fr;column-gap:.8em}
+.ms .ms-boxen .ms-k{font-size:1em;min-height:50px}
+/* e⁻Cash etwas schicker */
+.ec>header{background:linear-gradient(135deg,#00d632,#00b82b)}
+.ec-hero{background:linear-gradient(135deg,#00d632,#00a827);position:relative;overflow:hidden}
+.ec-hero::after{content:"";position:absolute;right:-2.4em;top:-2.4em;width:8em;height:8em;border-radius:50%;background:rgba(255,255,255,.14)}
+.ec-hero::before{content:"";position:absolute;left:-2em;bottom:-3em;width:7em;height:7em;border-radius:50%;background:rgba(0,0,0,.07)}
+.ec-log,.ec-akt,.ec-news{box-shadow:0 6px 18px rgba(17,24,39,.08),inset 0 0 0 1.5px #dfe5ee}
+.ec-sym{border-radius:10px;background:linear-gradient(135deg,#111827,#2b3550)}
+.ms .ms-tabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+.ms .ms-tabs button{flex-direction:column;justify-content:center;gap:.15em;padding:.35em .2em;min-height:50px;font-size:.74em;border-radius:14px}.ms .ms-tabs button span{font-size:1.45em;line-height:1}
+.ms .ms-quote{grid-template-columns:1fr;font-size:.76em}.ms .ms-quote li{white-space:nowrap}

@@ -84,7 +84,8 @@ window.Deko = (function () {
 })();
 
 window.MertzStore = (function () {
-  const TABS = [["skins", "Skins"], ["wand", "Hintergründe"], ["rahmen", "Hüllen"], ["boxen", "🎁 Boxen"]];
+  const TABS = [["skins", "Skins", "👕"], ["wand", "Hintergründe", "🖼️"], ["rahmen", "Hüllen", "📱"], ["boxen", "Boxen", "🎁"]];
+  const COIN = `<i class="ms-coin" aria-hidden="true">e⁻</i>`;
   const rLabel = (r) => `<em class="ms-r" style="--rc:${Deko.R[r].c}">${Deko.R[r].n}</em>`;
   // Vorschau-Bildchen für alles, was der Store anbietet
   function bild(typ, id) {
@@ -108,20 +109,21 @@ window.MertzStore = (function () {
     function karte(typ, x, hab, an, r, gesperrt) {
       const e = Wallet.e();
       let knopf;
-      if (an) knopf = `<button class="ms-k an" disabled>${typ === "skin" ? "Angezogen" : "Aktiv"} ✓</button>`;
+      if (an) knopf = `<button class="ms-k an" disabled>✓ ${typ === "skin" ? "Angezogen" : "Aktiv"}</button>`;
       else if (hab) knopf = `<button class="ms-k zieh" data-an="${typ}:${x.id}">${typ === "skin" ? "Anziehen" : "Benutzen"}</button>`;
       else if (gesperrt) knopf = gesperrt;
-      else knopf = `<button class="ms-k kauf" data-kauf="${typ}:${x.id}" ${e < x.p ? "disabled" : ""}>${e < x.p ? `${x.p} e⁻ · fehlen ${x.p - e}` : `Kaufen · ${x.p} e⁻`}</button>`;
-      return `<li class="${x.gold ? "gold" : ""} ${typ === "skin" && vor === x.id ? "vor" : ""} ${knall === typ + ":" + x.id ? "knall" : ""}" style="--rc:${r ? Deko.R[r].c : "transparent"}">
+      else knopf = `<button class="ms-k kauf" data-kauf="${typ}:${x.id}" ${e < x.p ? "disabled" : ""} aria-label="${x.n} für ${x.p} Elektronen kaufen">${COIN}<b>${x.p}</b>${e < x.p ? `<small>fehlen ${x.p - e}</small>` : ""}</button>`;
+      return `<li class="${x.gold ? "gold" : ""} ${hab ? "hat" : ""} ${an ? "aktiv" : ""} ${typ === "skin" && vor === x.id ? "vor" : ""} ${knall === typ + ":" + x.id ? "knall" : ""}" style="--rc:${r ? Deko.R[r].c : "#64748b"}">${hab ? `<i class="ms-hab" aria-label="gehört dir">✓</i>` : ""}
         <button class="ms-bild" ${typ === "skin" ? `data-vor="${x.id}" aria-label="${x.n} anprobieren"` : `tabindex="-1" aria-hidden="true"`}>${r ? rLabel(r) : x.tag ? `<em>${x.tag}</em>` : ""}${bild(typ, x.id)}</button>
-        <b>${x.n}</b><small>${hab ? (an ? "In Benutzung" : "Gehört dir") : x.gold ? "3× Herr Mertz im Slot" : x.p == null ? "Nur aus Boxen" : x.p + " e⁻"}</small>${knopf}</li>`;
+        <b>${x.n}</b><small>${r ? Deko.R[r].n : "Standard"}${x.gold ? " · Slot-Jackpot" : x.p == null ? " · nur Boxen" : ""}</small>${knopf}</li>`;
     }
     function zeichnen() {
       const e = Wallet.e(), sc = root.querySelector(".ms-body") ? root.querySelector(".ms-body").scrollTop : 0;
       let inhalt = "";
       if (tab === "skins") {
         const an = Skins.an(), v = Skins.SKINS.find((s) => s.id === vor) || Skins.SKINS[0], vHab = Skins.hat(v.id);
-        inhalt = `<section class="ms-hero ${v.gold ? "gold" : ""}"><div class="teacher-fig t-${v.id === an ? "idle" : "nod"}">${Teacher.svg(v.id)}</div>
+        const vr = Deko.SKIN_R[v.id] || (v.gold ? "l" : null);
+        inhalt = `<section class="ms-hero ${v.gold ? "gold" : ""}" style="--rc:${vr ? Deko.R[vr].c : "#ff5a1f"}"><div class="ms-buehne"><div class="teacher-fig t-${v.id === an ? "idle" : "nod"}">${Teacher.svg(v.id)}</div></div>
           <div><small>${v.id === an ? "Du trägst gerade" : vHab ? "In deinem Schrank" : "Anprobe"}</small><h2>${v.n}</h2><p>${v.t}</p></div></section>
           <ul class="ms-grid">${Skins.SKINS.map((s) => karte("skin", s, Skins.hat(s.id), s.id === an, Deko.SKIN_R[s.id], s.gold ? `<button class="ms-k slot" data-slot>🔒 Atom-Slot</button>` : s.box ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>
           <p class="ms-fuss">Tippe auf einen Skin zum Anprobieren.</p>`;
@@ -132,12 +134,13 @@ window.MertzStore = (function () {
       } else {
         inhalt = `<p class="ms-info">In jeder Box steckt ein Skin, ein Hintergrund, eine Hülle, ein Haufen Elektronen – oder eine Niete. Manche Sachen gibt es nur hier.</p>
           <ul class="ms-boxen">${Deko.BOXEN.map((b) => `<li class="${b.id}"><div class="ms-boxbild">${BOX_SVG(b.id)}</div><b>${b.n}</b>
+            <div class="ms-balken" aria-hidden="true">${Object.entries(b.q).map(([r, v]) => `<i style="--rc:${Deko.R[r].c};flex:${v}"></i>`).join("")}</div>
             <ul class="ms-quote">${Object.entries(b.q).map(([r, v]) => `<li style="--rc:${Deko.R[r].c}"><span>${Deko.R[r].n}</span><b>${v} %</b></li>`).join("")}</ul>
             <button class="ms-k kauf" data-box="${b.id}" ${e < b.p ? "disabled" : ""}>${e < b.p ? `${b.p} e⁻ · fehlen ${b.p - e}` : `Öffnen · ${b.p} e⁻`}</button></li>`).join("")}</ul>
           <p class="ms-fuss">Pech = Niete, manchmal kostet sie sogar Elektronen. Doppelt? Du bekommst ${Object.entries(Deko.R).filter(([r]) => r !== "p").map(([, x]) => `${x.n} ${x.wert} e⁻`).join(", ")} zurück.</p>`;
       }
-      root.innerHTML = `<div class="ms"><header><b>MERTZ<i>STORE</i></b><span>${e} e⁻</span></header>
-        <nav class="ms-tabs" role="tablist">${TABS.map(([t, n]) => `<button role="tab" data-tab="${t}" aria-selected="${tab === t}" class="${tab === t ? "an" : ""}">${n}</button>`).join("")}</nav>
+      root.innerHTML = `<div class="ms"><header><b><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 22 h34 l-3 30 h-28z" fill="#ff5a1f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M22 24 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>MERTZ<i>STORE</i></b><span>${COIN}${e}</span></header>
+        <nav class="ms-tabs" role="tablist">${TABS.map(([t, n, ic]) => `<button role="tab" data-tab="${t}" aria-selected="${tab === t}" class="${tab === t ? "an" : ""}"><span aria-hidden="true">${ic}</span>${n}</button>`).join("")}</nav>
         <div class="ms-body">${inhalt}</div></div>`;
       root.querySelector(".ms-body").scrollTop = sc;
       root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; zeichnen(); root.querySelector(".ms-body").scrollTop = 0; }));
