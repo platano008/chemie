@@ -9,7 +9,15 @@ window.AtomSlot = (function () {
   const MZ = "MZ", REST = ["H", "CH₃", "C₂H₅", MZ], MITTE = ["C=O", "CH–OH", MZ];
   const NAME = { "C=O": [["Methanal", "Ethanal", "Propanal"], [null, "Propanon", "Butanon"], [null, null, "Pentan-3-on"]], "CH–OH": [["Methanol", "Ethanol", "Propan-1-ol"], [null, "Propan-2-ol", "Butan-2-ol"], [null, null, "Pentan-3-ol"]] };
   const KLASSE = (m, a, b) => (m === "CH–OH" ? "Alkohol" : a && b ? "Keton" : "Aldehyd");
-  const FAKTOR = { Alkohol: 0, Aldehyd: 2, Keton: 5 }, ACETON = 25, MZ2 = 15, MZ3 = 200, EINSATZ = [1, 5, 10], P_MZ = 0.15, P_CO = 0.32;
+  // Gewinntabelle je Einsatz: kleine Einsätze zahlen viel (im Schnitt ×2,6 zurück), 10 e⁻ mittel (×1,4), 50 e⁻ wenig (×0,7 – man verliert eher).
+  const TABELLE = {
+    1: { Aldehyd: 2, Keton: 5, Aceton: 25, MZ2: 15, MZ3: 200 },
+    5: { Aldehyd: 2, Keton: 5, Aceton: 25, MZ2: 15, MZ3: 200 },
+    10: { Aldehyd: 1, Keton: 3, Aceton: 12, MZ2: 8, MZ3: 100 },
+    50: { Aldehyd: 0.5, Keton: 1.5, Aceton: 8, MZ2: 4, MZ3: 50 }
+  };
+  const EINSATZ = [1, 5, 10, 50], P_MZ = 0.15, P_CO = 0.32;
+  const zahl = (x) => String(x).replace(".", ",");
   const H = 76; // Höhe einer Zelle in px
   const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -97,15 +105,19 @@ window.AtomSlot = (function () {
       <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
-      <div class="sl-unten"><div class="sl-plan"><span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${FAKTOR.Aldehyd}</span><span data-k="keton">Keton ×${FAKTOR.Keton}</span><span data-k="aceton">Aceton ×${ACETON}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${MZ2}</span><span data-k="mz3">3× ${kopf()} ×${MZ3} + Skin</span></div>
-        <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻</button>`).join("")}</div>
+      <div class="sl-unten"><div class="sl-plan"></div>
+        <div class="sl-einsatz" role="group" aria-label="Einsatz">${EINSATZ.map((n) => `<button data-n="${n}">${n} e⁻${n === 50 ? "<small>Risiko</small>" : ""}</button>`).join("")}</div>
         <button class="hy-cta sl-dreh">Drehen</button></div>
       <div class="sl-erg" role="status" hidden><div class="sl-mol"></div><b class="sl-name"></b><p class="sl-msg"></p></div>
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".sl"), dreh = $(".sl-dreh"), erg = $(".sl-erg");
     const s = [0, 1, 2].map((i) => $(`[data-w="${i}"]`)), pos = [0, 0, 0];
     let laeuft = false, wurf = null, show = null, serie = 0, anzeige = null, demo = null;
+    const Tb = () => TABELLE[B.einsatz] || TABELLE[1];
+    const plan = () => { const x = Tb(); $(".sl-plan").innerHTML = `<span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${zahl(x.Aldehyd)}</span><span data-k="keton">Keton ×${zahl(x.Keton)}</span><span data-k="aceton">Aceton ×${x.Aceton}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${x.MZ2}</span><span data-k="mz3">3× ${kopf()} ×${x.MZ3} + Skin</span>`; $(".sl-plan").dataset.einsatz = B.einsatz; };
+    if (!TABELLE[B.einsatz]) B.einsatz = 1;
     const zeig = () => {
+      if ($(".sl-plan").dataset.einsatz != B.einsatz) plan();
       if (!box.isConnected) return removeEventListener("elektronen", zeig);
       if (anzeige == null) $(".sl-e").textContent = Wallet.e() + " e⁻";
       $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
@@ -177,26 +189,26 @@ window.AtomSlot = (function () {
       let f, titel, text, mol = "";
       wurf = { mz: nMZ, jackpot: false, skin: false };
       if (nMZ === 3) {
-        f = MZ3; wurf.jackpot = true; wurf.name = "3× Herr Mertz"; wurf.k = "Mertz";
+        f = Tb().MZ3; wurf.jackpot = true; wurf.name = "3× Herr Mertz"; wurf.k = "Mertz";
         wurf.skin = demo ? true : window.Skins ? Skins.geben("gold") : false;
-        titel = "3× HERR MERTZ!"; text = `×${f} → +${B.einsatz * f} e⁻`;
+        titel = "3× HERR MERTZ!"; text = `×${zahl(f)} → +${Math.round(B.einsatz * f)} e⁻`;
       } else if (nMZ) {
-        f = nMZ === 2 ? MZ2 : 0; wurf.name = nMZ + "× Herr Mertz"; wurf.k = "Mertz";
+        f = nMZ === 2 ? Tb().MZ2 : 0; wurf.name = nMZ + "× Herr Mertz"; wurf.k = "Mertz";
         titel = nMZ === 2 ? "Doppel-Mertz!" : "Herr Mertz";
-        text = nMZ === 2 ? `×${f} → +${B.einsatz * f} e⁻` : "hat deinen Einsatz eingesammelt.";
+        text = nMZ === 2 ? `×${zahl(f)} → +${Math.round(B.einsatz * f)} e⁻` : "hat deinen Einsatz eingesammelt.";
         mol = `<div class="teacher-fig t-${nMZ === 2 ? "nod" : "shake"} sl-fig">${Teacher.svg()}</div>`;
       } else {
         const m = MITTE[r[1]], lo = Math.min(r[0], r[2]), hi = Math.max(r[0], r[2]);
         wurf.name = NAME[m][lo][hi]; wurf.k = KLASSE(m, lo, hi); wurf.aceton = wurf.name === "Propanon";
-        f = wurf.aceton ? ACETON : FAKTOR[wurf.k];
+        f = wurf.aceton ? Tb().Aceton : wurf.k === "Alkohol" ? 0 : Tb()[wurf.k];
         titel = wurf.aceton ? "Aceton!" : `${wurf.name} · ${wurf.k}`;
-        text = f > 1 ? `×${f} → +${B.einsatz * f} e⁻` : f ? "Einsatz zurück" : "Alkohol – leider nichts";
+        text = f > 1 ? `×${zahl(f)} → +${Math.round(B.einsatz * f)} e⁻` : f === 1 ? "Einsatz zurück" : f ? `Nur ×${zahl(f)} – ${Math.round(B.einsatz * f)} e⁻ zurück` : "Alkohol – leider nichts";
         mol = STRUKTUR.svg(wurf.name, { still: 1 });
       }
-      const gewinn = B.einsatz * f; wurf.gewinn = gewinn; wurf.f = f;
+      const gewinn = Math.round(B.einsatz * f); wurf.gewinn = gewinn; wurf.f = f;
       if (gewinn && !demo) Wallet.add(gewinn, nMZ === 3 ? "Atom-Slot: 3× Herr Mertz" : "Atom-Slot: " + (wurf.aceton ? "Aceton" : nMZ === 2 ? "Doppel-Mertz" : wurf.k));
       $(".sl-mol").innerHTML = mol; $(".sl-name").textContent = titel; $(".sl-msg").textContent = text;
-      erg.className = "sl-erg " + (f >= ACETON ? "jack" : f > 1 ? "gut" : f ? "" : "nix"); erg.hidden = nMZ === 3;
+      erg.className = "sl-erg " + (wurf.aceton || nMZ === 3 ? "jack" : f > 1 ? "gut" : f >= 1 ? "" : "nix"); erg.hidden = nMZ === 3;
       // Gewinnlinie: getroffene Felder leuchten, bei Mertz nur seine Köpfe
       // Gleiche Farbe für alles, was zusammengehört: Felder auf der Linie, Eintrag in der Gewinntabelle, Ergebnis
       const art = nMZ ? "mz" + nMZ : wurf.aceton ? "aceton" : wurf.k.toLowerCase(), mzAn = [r[0] === 3, r[1] === 2, r[2] === 3];
@@ -215,19 +227,19 @@ window.AtomSlot = (function () {
     }
     // Die große Gewinn-Show. Stufe 1: ×2/×3, 2: Aceton ×6, 4: 3× Mertz
     function feiern(f, gewinn, was, knapp) {
-      const stufe = f >= MZ3 ? 4 : f >= ACETON ? 2 : 1, ruhig = CALM();
-      const TITEL = { 1: knapp ? "SO KNAPP!" : f === MZ2 ? "DOPPEL-MERTZ!" : serie >= 3 ? "ON FIRE!" : "WIN!", 2: "BIG WIN!", 4: "MERTZ JACKPOT" }[stufe];
+      const stufe = wurf.mz === 3 ? 4 : wurf.aceton ? 2 : 1, ruhig = CALM();
+      const TITEL = { 1: knapp ? "SO KNAPP!" : wurf.mz === 2 ? "DOPPEL-MERTZ!" : serie >= 3 ? "ON FIRE!" : "WIN!", 2: "BIG WIN!", 4: "MERTZ JACKPOT" }[stufe];
       const buch = (t) => [...t].map((c, i) => `<span style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
       show = document.createElement("div");
       show.className = `sl-win st${stufe} k-${wurf.art}`; show.setAttribute("role", "dialog"); show.setAttribute("aria-label", TITEL + " " + gewinn + " Elektronen");
       show.innerHTML = `${demo ? `<span class="sw-demo">Demo</span>` : ""}<div class="sw-blitz"></div><div class="sw-rays"></div><canvas aria-hidden="true"></canvas>
         <div class="sw-in">${stufe === 4 ? `<div class="sw-fig teacher-fig t-dance">${Teacher.svg("gold")}</div>` : ""}
           <div class="sw-titel">${buch(TITEL)}</div>
-          <div class="sw-zahl">+<b>0</b> e⁻</div><div class="sw-sub">×${f} · ${was.replace(/!$/, "")}</div>
+          <div class="sw-zahl">+<b>0</b> e⁻</div><div class="sw-sub">×${zahl(f)} · ${was.replace(/!$/, "")}</div>
           ${stufe === 4 ? (wurf.skin ? `<div class="sw-skin"><small>Exklusiver Skin freigeschaltet</small><b>Goldener Mertz</b></div>${demo ? "" : `<button class="sw-an hy-cta">Gleich anziehen</button>`}` : `<div class="sw-skin"><small>Den Goldenen Mertz hast du schon.</small><b>Dafür extra Elektronen!</b></div>`) : ""}
           <button class="sw-weiter">${stufe >= 2 ? "Weiter" : "Tippen zum Weiter"}</button></div>`;
       box.appendChild(show); box.classList.add("gewinn"); zeig();
-      const zahl = show.querySelector(".sw-zahl b"), dauer = ruhig ? 0 : [0, 900, 1800, 0, 2600][stufe];
+      const zEl = show.querySelector(".sw-zahl b"), dauer = ruhig ? 0 : [0, 900, 1800, 0, 2600][stufe];
       if (!ruhig) {
         regen(show.querySelector("canvas"), stufe, [0, 1400, 3200, 0, 6000][stufe]);
         if (window.HandyFX) HandyFX.aura(stufe >= 4 ? "#ffd54a" : stufe >= 2 ? "#ff8a1f" : "#2fbf6b", [0, 1800, 3500, 0, 7000][stufe], stufe >= 2);
@@ -239,7 +251,7 @@ window.AtomSlot = (function () {
       (function z(jetzt) {
         if (!show) return;
         const k = dauer ? Math.min(1, (jetzt - t0) / dauer) : 1, n = Math.round(gewinn * (1 - Math.pow(1 - k, 3)));
-        if (n !== alt) { zahl.textContent = n; if (n && n % Math.max(1, Math.round(gewinn / 25)) === 0) Ton.muenze(n % 12); alt = n; }
+        if (n !== alt) { zEl.textContent = n; if (n && n % Math.max(1, Math.round(gewinn / 25)) === 0) Ton.muenze(n % 12); alt = n; }
         if (k < 1) return requestAnimationFrame(z);
         show.classList.add("fertig"); Ton.punch();
         if (stufe === 1) setTimeout(() => zu(), 1800);
@@ -253,8 +265,8 @@ window.AtomSlot = (function () {
     // Demo: alle Animationen ansehen, ohne Elektronen
     function demoEnde() { if (!demo) return; serie = demo.serie; demo = null; box.classList.remove("ist-demo"); serieZeigen(); }
     const DEMOS = [
-      ["Alkohol – verloren", [0, 1, 1]], ["Aldehyd ×" + FAKTOR.Aldehyd, [0, 0, 1]], ["Keton ×" + FAKTOR.Keton, [1, 0, 2]],
-      ["Aceton ×" + ACETON + " – BIG WIN", [1, 0, 1]], ["1× Mertz – klaut den Einsatz", [3, 1, 1]], ["2× Mertz ×" + MZ2, [3, 0, 3]],
+      ["Alkohol – verloren", [0, 1, 1]], ["Aldehyd", [0, 0, 1]], ["Keton", [1, 0, 2]],
+      ["Aceton – BIG WIN", [1, 0, 1]], ["1× Mertz – klaut den Einsatz", [3, 1, 1]], ["2× Mertz", [3, 0, 3]],
       ["Spannung → So knapp!", [3, 2, 1]], ["Serie – ON FIRE", [2, 0, 2], 2], ["3× Mertz – JACKPOT", [3, 2, 3]]
     ];
     $(".sl-demo-k").onclick = () => {

@@ -128,3 +128,5 @@
 .sl[data-hit] .sl-z.hit.klau{animation:slklau .6s ease-in-out 2}
 .sl[data-hit=alkohol] [data-k=alkohol],.sl[data-hit=aldehyd] [data-k=aldehyd],.sl[data-hit=keton] [data-k=keton],.sl[data-hit=aceton] [data-k=aceton],.sl[data-hit=mz1] [data-k=mz1],.sl[data-hit=mz2] [data-k=mz2],.sl[data-hit=mz3] [data-k=mz3]{animation:slchip .5s ease-in-out 6 alternate}
 .sl.heiss .sl-auto{animation:slfeuer .5s ease-in-out 6 alternate}
+.sl-einsatz{grid-template-columns:repeat(4,1fr)}.sl-einsatz button{position:relative}.sl-einsatz button small{position:absolute;left:50%;top:-.7em;transform:translateX(-50%);font:800 .55em/1 var(--mono);background:#e5383b;color:#fff;border-radius:1em;padding:.25em .45em;text-transform:uppercase}
+.sl-plan{transition:opacity .2s}
