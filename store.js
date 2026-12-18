@@ -4,9 +4,8 @@ window.MertzStore = (function () {
   function start(root, o) {
     o = o || {};
     let vor = Skins.an(), knall = null;
+    const ich = String(Math.random()); root.dataset.store = ich; // nur die zuletzt geöffnete Store-Ansicht zeichnet neu
     function bild() {
-      if (!root.querySelector(".ms") && root.dataset.ms) return aus();
-      root.dataset.ms = "1";
       const e = Wallet.e(), an = Skins.an(), v = Skins.SKINS.find((s) => s.id === vor) || Skins.SKINS[0], vHab = Skins.hat(v.id);
       const sc = root.querySelector(".ms-body") ? root.querySelector(".ms-body").scrollTop : 0;
       root.innerHTML = `<div class="ms"><header><b>MERTZ<i>STORE</i></b><span>${e} e⁻</span></header><div class="ms-body">
@@ -28,7 +27,7 @@ window.MertzStore = (function () {
       root.querySelectorAll("[data-kauf]").forEach((b) => (b.onclick = () => { const id = b.dataset.kauf; if (Skins.kaufen(id)) { knall = vor = id; Skins.anziehen(id); bild(); if (window.AtomSlot && AtomSlot.Ton) AtomSlot.Ton.gewinn(1); setTimeout(() => { knall = null; }, 900); } }));
       const sl = root.querySelector("[data-slot]"); if (sl) sl.onclick = () => o.zumSlot && o.zumSlot();
     }
-    const neu = () => { if (!root.querySelector(".ms")) return aus(); bild(); };
+    const neu = () => { if (!root.querySelector(".ms") || root.dataset.store !== ich) return aus(); bild(); };
     function aus() { removeEventListener("elektronen", neu); removeEventListener("skin", neu); }
     addEventListener("elektronen", neu); addEventListener("skin", neu);
     bild();
