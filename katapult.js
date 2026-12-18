@@ -1,6 +1,7 @@
 // Kürbis-Katapult: Minispiel auf dem Handy (handy.js öffnet es mit Katapult.start(...)).
 // Vor jedem Schuss eine Frage: richtig = schießen, falsch = der Kürbis ist weg.
-// 5 Kürbisse pro Runde. Winkel und Kraft einstellen, die Grundschule treffen. Es ist Sonntag, die Schule ist leer.
+// 5 Kürbisse pro Runde. Zielen wie bei der Steinschleuder: zurückziehen, Flugbahn sehen, loslassen.
+// Tastatur: Pfeile = Winkel und Kraft, Leertaste oder Enter = Feuer. Es ist Sonntag, die Schule ist leer.
 window.Katapult = (function () {
   const INK = "#111827", GOLD = "#e9c46a", ROT = "#c0392b", GRUEN = "#2e7d4f", HELL = "#c9d9f0", ORANGE = "#e07a2b";
   const G = 30, MUNI = 5;
@@ -12,13 +13,11 @@ window.Katapult = (function () {
       <div class="kp-hud"><span class="kp-muni" aria-label="Kürbisse übrig"></span><b class="kp-pkt">0</b></div>
       <p class="kp-ruf" role="status"></p>
       <div class="kp-frage" hidden><strong></strong><div class="kp-mol"></div><div class="kp-a"></div></div>
-      <div class="kp-ziel" hidden>
-        <label>Winkel <b class="kp-wv"></b><input type="range" class="kp-w" min="15" max="80" value="45"></label>
-        <label>Kraft <b class="kp-kv"></b><input type="range" class="kp-k" min="10" max="100" value="55"></label>
-        <button class="hy-cta kp-feuer">Feuer! 🎃</button></div>
+      <div class="kp-ziel" hidden><span class="kp-hand" aria-hidden="true">👆</span><b>Zieh zurück und lass los!</b><small class="kp-wert"></small></div>
       <div class="kp-menu"><h2>Kürbis-Katapult</h2><p class="kp-info">Beantworte die Frage, dann darfst du schießen. Triff die Grundschule!</p><p class="kp-erg"></p><button class="hy-cta">Los</button></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".kp"), cv = $("canvas"), c = cv.getContext("2d");
-    const frage = $(".kp-frage"), ziel = $(".kp-ziel"), menu = $(".kp-menu"), ruf = $(".kp-ruf"), wIn = $(".kp-w"), kIn = $(".kp-k");
+    const frage = $(".kp-frage"), ziel = $(".kp-ziel"), menu = $(".kp-menu"), ruf = $(".kp-ruf");
+    let winkel = 45, kraft = 0, zug = null, jetzt = null; // kraft 0 … 100, zug = Startpunkt beim Ziehen
     let W = 0, H = 0, D = 1, M = 1, WW = 100, gy = 0, last = 0, ids = [];
     const g = { an: false, muni: MUNI, pkt: 0, treffer: 0, schule: 62, phase: "menu", arm: 0, k: null, spur: [], platsch: [], t: 0, wind: 0 };
     // Welt: x 0 … WW (hochkant schmaler, damit alles groß genug ist), y nach oben. M = Pixel pro Einheit
@@ -27,8 +26,8 @@ window.Katapult = (function () {
     const sag = (t, gut) => { ruf.textContent = t; ruf.className = "kp-ruf " + (gut ? "gut" : "schlecht"); if (ruf.animate) ruf.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1, offset: 0.2 }, { transform: "none", opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 1500, fill: "forwards" }); };
     const muni = () => ($(".kp-muni").innerHTML = Array.from({ length: MUNI }, (_, i) => `<i class="${i < g.muni ? "an" : ""}"></i>`).join(""));
     const pkt = () => ($(".kp-pkt").textContent = g.pkt);
-    const werte = () => { $(".kp-wv").textContent = wIn.value + "°"; $(".kp-kv").textContent = kIn.value; };
-    wIn.oninput = kIn.oninput = werte;
+    const werte = () => { $(".kp-wert").textContent = kraft ? `${Math.round(winkel)}° · Kraft ${Math.round(kraft)}` : ""; };
+    const start0 = () => { const w = (winkel * Math.PI) / 180, v = 12 + kraft * 0.42; return { x: 13, y: 9, vx: Math.cos(w) * v, vy: Math.sin(w) * v }; };
 
     function neueFrage() {
       if (g.muni <= 0) return ende();
@@ -47,15 +46,34 @@ window.Katapult = (function () {
       setTimeout(() => {
         frage.hidden = true;
         if (!ok) { g.muni--; muni(); sag("Falsch! Kürbis weg 🥲", 0); return setTimeout(neueFrage, 1300); }
-        g.phase = "zielen"; ziel.hidden = false; werte(); $(".kp-feuer").focus({ preventScroll: true });
+        g.phase = "zielen"; kraft = 0; ziel.hidden = false; werte(); box.focus({ preventScroll: true });
       }, ok ? 450 : 1100);
     }
-    $(".kp-feuer").onclick = () => {
-      if (g.phase !== "zielen") return;
+    function feuer() {
+      if (g.phase !== "zielen" || kraft < 12) { kraft = 0; werte(); return; }
       ziel.hidden = true; g.phase = "wurf"; g.arm = 0; g.muni--; muni();
-      const w = (wIn.value * Math.PI) / 180, v = 12 + kIn.value * 0.42;
-      g.k = { x: 13, y: 9, vx: Math.cos(w) * v, vy: Math.sin(w) * v, r: 0, los: 0.32 }; g.spur = [];
+      g.k = Object.assign(start0(), { r: 0, los: 0.2 }); g.spur = [];
+    }
+    // Ziehen: weg vom Ziel = Richtung, Länge = Kraft
+    const ziehen = (e) => {
+      jetzt = [e.clientX, e.clientY];
+      const dx = e.clientX - zug[0], dy = e.clientY - zug[1], len = Math.hypot(dx, dy);
+      if (len < 6) { kraft = 0; return werte(); }
+      winkel = Math.max(10, Math.min(85, (Math.atan2(dy, -dx) * 180) / Math.PI));
+      if (dx > 0 && dy < 0) winkel = dy < -dx ? 85 : 10; // nach vorn gezogen: nur am Rand
+      kraft = Math.min(100, (len / (Math.min(W, H) * 0.62)) * 100); werte();
     };
+    box.addEventListener("pointerdown", (e) => { if (g.phase !== "zielen" || e.target.closest("button")) return; zug = [e.clientX, e.clientY]; kraft = 0; box.setPointerCapture(e.pointerId); ziel.classList.add("zieht"); e.preventDefault(); });
+    box.addEventListener("pointermove", (e) => { if (zug) ziehen(e); });
+    box.addEventListener("pointerup", (e) => { if (!zug) return; ziehen(e); zug = jetzt = null; ziel.classList.remove("zieht"); feuer(); });
+    box.addEventListener("pointercancel", () => { zug = jetzt = null; kraft = 0; werte(); ziel.classList.remove("zieht"); });
+    box.tabIndex = -1;
+    box.addEventListener("keydown", (e) => {
+      if (g.phase !== "zielen") return;
+      const d = { ArrowUp: [3, 0], ArrowDown: [-3, 0], ArrowRight: [0, 4], ArrowLeft: [0, -4] }[e.key];
+      if (d) { e.preventDefault(); if (!kraft) kraft = 50; winkel = Math.max(10, Math.min(85, winkel + d[0])); kraft = Math.max(12, Math.min(100, kraft + d[1])); werte(); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); feuer(); }
+    });
     function landung(hit, x, y) {
       g.phase = "pause"; g.k = null;
       if (hit) { g.treffer++; const p = 100 + Math.round((g.schule / WW - 0.4) * 400); g.pkt += p; pkt(); sag(hit === "dach" ? `PLATSCH! Aufs Dach +${p}` : `Volltreffer! +${p}`, 1); g.platsch.push({ x, y, t: 0 }); g.wackel = 0.5; }
@@ -119,7 +137,8 @@ window.Katapult = (function () {
       // Katapult: Arm dreht beim Schuss nach vorn
       const l = Math.max(2.5, M * 0.55), ax = X(12), ay = Y(6.5), a = -0.25 + g.arm * 1.9;
       c.beginPath(); c.moveTo(X(6), gy); c.lineTo(ax, ay); c.lineTo(X(18), gy); c.lineWidth = l * 3.2; c.strokeStyle = INK; c.stroke(); c.lineWidth = l * 1.8; c.strokeStyle = "#b07a48"; c.stroke();
-      c.save(); c.translate(ax, ay); c.rotate(-a);
+      const spann = g.phase === "zielen" ? kraft / 100 : 0; // beim Ziehen geht der Arm weiter nach hinten
+      c.save(); c.translate(ax, ay); c.rotate(-a + spann * 0.55);
       c.beginPath(); c.moveTo(0, 0); c.lineTo(-9 * M, 0); c.lineWidth = l * 2.4; c.strokeStyle = "#8a5a34"; c.stroke();
       c.beginPath(); c.arc(-9 * M, -0.6 * M, 1.6 * M, 0, Math.PI); c.lineWidth = l; c.strokeStyle = INK; c.stroke();
       if (g.phase !== "wurf" && g.phase !== "pause" && g.muni > 0) kuerbis(-9 * M, -2.1 * M, 1.4 * M);
@@ -127,8 +146,15 @@ window.Katapult = (function () {
       c.restore(); kreis(ax, ay, M * 0.9, GOLD, l * 0.7);
       for (const x of [6.5, 17.5]) kreis(X(x), gy - M * 1.2, M * 1.4, GOLD, l * 0.7);
       if (g.k && g.k.los <= 0) kuerbis(X(g.k.x), Y(g.k.y), 1.4 * M, g.k.r);
-      // Ziellinie beim Zielen
-      if (g.phase === "zielen") { const w = (wIn.value * Math.PI) / 180, n = 4 + kIn.value / 18; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(X(13), Y(9)); c.lineTo(X(13 + Math.cos(w) * n), Y(9 + Math.sin(w) * n)); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); c.setLineDash([]); }
+      // Vorschau der Flugbahn beim Zielen (das erste Stück, wie bei der Steinschleuder)
+      if (g.phase === "zielen" && kraft >= 12) {
+        const k = start0(); let n = 0;
+        for (let t = 0; t < 0.85; t += 0.05) { const x = k.x + k.vx * t + 0.3 * g.wind * t * t, y = k.y + k.vy * t - 0.5 * G * t * t; if (y < 0) break; kreis(X(x), Y(y), Math.max(2.5, (0.6 - n * 0.025) * M), n % 2 ? "#fff" : INK, n % 2 ? 1.5 : 0); n++; }
+      }
+      if (zug && jetzt && g.phase === "zielen") { // Gummiband vom Startpunkt zum Finger
+        const r = box.getBoundingClientRect(); c.setLineDash([4, 6]); c.beginPath(); c.moveTo(zug[0] - r.left, zug[1] - r.top); c.lineTo(jetzt[0] - r.left, jetzt[1] - r.top); c.lineWidth = 3; c.strokeStyle = "rgba(17,24,39,.55)"; c.stroke(); c.setLineDash([]);
+        kreis(zug[0] - r.left, zug[1] - r.top, 5, INK); kreis(jetzt[0] - r.left, jetzt[1] - r.top, 9, "#e07a2b", 2.5);
+      }
     }
     function lauf(ms) {
       if (!cv.isConnected) return;
