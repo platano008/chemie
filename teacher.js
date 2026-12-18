@@ -99,7 +99,7 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   const PROMPT = "Für Tipps auf mich tippen!";
-  let root = null, bubble = null, fig = null, opts = {}, hideT = 0, poseT = 0, idleT = 0, streak = 0;
+  let root = null, bubble = null, fig = null, opts = {}, hideT = 0, poseT = 0, idleT = 0, streak = 0, fails = 0;
   function pose(name, ms) {
     if (!fig) return;
     fig.className = "teacher-fig t-idle"; void fig.offsetWidth;
@@ -113,7 +113,7 @@
     if (!root) return;
     bubble.textContent = text;
     bubble.classList.add("on");
-    pose(mood === "ok" ? "nod" : mood === "love" ? "love" : mood === "no" ? "shake" : "tip", 2600);
+    pose({ ok: "nod", love: "love", no: "shake", dance: "dance", sad: "sad" }[mood] || "tip", mood === "dance" ? 4300 : mood === "sad" ? 3600 : 2600);
     clearTimeout(hideT);
     hideT = setTimeout(prompt, ms || 6500);
     idleLater();
@@ -187,11 +187,17 @@
     },
     greet() { prompt(); pose("tip", 2600); idleLater(); },
     unmount() { clearTimeout(hideT); clearTimeout(poseT); clearTimeout(idleT); if (root) root.remove(); root = bubble = fig = null; },
+    // Serien: 5 richtig in Folge = Tanz, 3 falsch in Folge = enttäuscht. Gibt die Stimmung zurück.
     react(ok) {
-      streak = ok ? streak + 1 : 0;
-      if (ok && streak % 3 === 0 && root && fig.getBoundingClientRect().width) { say(streak + " richtig in Folge!", "love", 3500); loveBurst(fig); }
-      else say(ok ? pick(LOB) : "Nicht ganz. Tipp mich an, ich zeig dir die Stelle!", ok ? "ok" : "no", ok ? 3500 : 9000);
+      streak = ok ? streak + 1 : 0; fails = ok ? 0 : fails + 1;
+      const da = root && fig.getBoundingClientRect().width;
+      if (ok && streak % 5 === 0) { say(pick(["Fünf in Folge! Da muss ich tanzen.", streak + " richtig am Stück! 🕺", "Läuft bei dir! Fünf richtig in Folge."]), "dance", 4500); if (da) loveBurst(fig); return "dance"; }
+      if (ok && streak % 3 === 0) { say(streak + " richtig in Folge!", "love", 3500); if (da) loveBurst(fig); return "love"; }
+      if (!ok && fails % 3 === 0) { say(pick(["Dreimal daneben … Komm, wir schauen zusammen in den Lernzettel.", "Oh je. Tipp mich an, ich zeig dir, wo's steht."]), "sad", 9000); return "sad"; }
+      say(ok ? pick(LOB) : "Nicht ganz. Tipp mich an, ich zeig dir die Stelle!", ok ? "ok" : "no", ok ? 3500 : 9000);
+      return ok ? "nod" : "shake";
     },
+    streak() { return streak; },
     say,
     svg
   };

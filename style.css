@@ -697,3 +697,30 @@ pre.ascii{margin:0;font:500 13px/1 var(--mono);color:inherit;letter-spacing:0;wh
 .teacher-fig.t-shake .t-legR{animation:mzScuff .5s ease-in-out 3}
 @keyframes mzScuff{50%{transform:rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.teacher-fig *{animation:none !important}}
+
+/* Serien: Tanz nach 5 richtigen, enttäuscht nach 3 falschen (teacher.js) */
+@keyframes mzDance{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translate(-7px,-9px) rotate(-7deg)}50%{transform:translateX(0) rotate(0)}75%{transform:translate(7px,-9px) rotate(7deg)}}
+@keyframes mzCheerL{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(145deg)}50%{transform:rotate(120deg)}}
+@keyframes mzCheerR{0%,100%{transform:rotate(-120deg)}50%{transform:rotate(-150deg)}}
+@keyframes mzDisco{0%,100%{filter:drop-shadow(0 0 12px rgba(233,196,106,.9))}50%{filter:drop-shadow(0 0 16px rgba(47,93,158,.8))}}
+.teacher-fig.t-dance{animation:mzDisco .5s linear 8}
+.teacher-fig.t-dance .t-all{transform-origin:70px 192px;animation:mzDance .62s ease-in-out 7}
+.teacher-fig.t-dance .t-armR{animation:mzCheerR .31s ease-in-out 14}
+.teacher-fig.t-dance .t-armL{animation:mzCheerL .62s ease-in-out 7}
+.teacher-fig.t-dance .t-legL{animation:mzKickL .31s ease-in-out 14 alternate}.teacher-fig.t-dance .t-legR{animation:mzKickR .31s ease-in-out 14 alternate}
+.teacher-fig.t-dance .t-eyes{opacity:0;animation:none}.teacher-fig.t-dance .t-joy{opacity:1}
+.teacher-fig.t-dance .t-smile{opacity:0}.teacher-fig.t-dance .t-open{opacity:1}.teacher-fig.t-dance .t-blush{opacity:.8}
+.teacher-fig.t-dance .t-thumb{animation:none;opacity:0}
+.teacher-fig.t-dance .fx-spark{transform-box:fill-box;transform-origin:center;animation:mzTwinkle .7s ease-in-out 5}
+.teacher-fig.t-dance .fx-spark.s2{animation-delay:.2s}.teacher-fig.t-dance .fx-spark.s3{animation-delay:.4s}
+@keyframes mzSlump{0%{transform:none}20%,100%{transform:translateY(5px) scale(1.02,.96)}}
+@keyframes mzHang{0%{transform:none}25%,100%{transform:translateY(6px) rotate(9deg)}}
+@keyframes mzSigh{0%,100%{transform:translateY(6px) rotate(9deg)}50%{transform:translateY(8px) rotate(7deg)}}
+.teacher-fig.t-sad .t-all{transform-origin:70px 192px;animation:mzSlump .6s ease-out forwards}
+.teacher-fig.t-sad .t-head{animation:mzHang .7s ease-out forwards,mzSigh 1.6s ease-in-out .7s 2}
+.teacher-fig.t-sad .t-smile{opacity:0}.teacher-fig.t-sad .t-wavy{opacity:1}
+.teacher-fig.t-sad .t-brows{transform-origin:70px 55px;transform:translateY(2px) rotate(-4deg)}
+.teacher-fig.t-sad .t-armR{transform:rotate(14deg);transition:transform .4s}.teacher-fig.t-sad .t-armL{transform:rotate(-10deg);transition:transform .4s}
+.teacher-fig.t-sad .t-thumb{animation:none;transform:rotate(30deg);transition:transform .4s}
+.teacher-fig.t-sad .fx-sweat{animation:mzSweat 1.8s ease-in .4s 2}
+@media (prefers-reduced-motion:reduce){.teacher-fig.t-dance,.teacher-fig.t-dance *,.teacher-fig.t-sad *{animation:none!important}}

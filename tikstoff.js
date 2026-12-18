@@ -4,6 +4,7 @@
 window.TikStoff = (function () {
   const mol = (n, l, t, w, c) => `<div class="tk-m ${c || ""}" style="left:${l}%;top:${t}%;width:${w}%">${STRUKTUR.svg(n)}<b>${n}</b></div>`;
   const mertz = (p) => `<div class="teacher-fig ${p}">${window.Teacher ? Teacher.svg() : ""}</div>`;
+  // Clip "labor": 14 Sekunden, Zeitplan in tikstoff.css (.lb-…)
   const KUERBIS = `<g class="kb"><path d="M0 -17 q-2 -9 5 -12" fill="none" stroke="#2e7d4f" stroke-width="6" stroke-linecap="round"/><ellipse rx="25" ry="19" fill="#e07a2b" stroke="#111827" stroke-width="4"/><path d="M-9 -17 q-9 17 0 34 M9 -17 q9 17 0 34" fill="none" stroke="#b55a17" stroke-width="3"/><path d="M-13 -4 l5 -5 l4 6z M13 -4 l-5 -5 l-4 6z M-10 6 q10 8 20 0" fill="#111827" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/></g>`;
   const fenster = (x, y) => `<rect x="${x}" y="${y}" width="30" height="34" rx="3" fill="#c9d9f0" stroke="#111827" stroke-width="4"/><path d="M${x + 15} ${y} v34 M${x} ${y + 17} h30" stroke="#111827" stroke-width="3"/>`;
   const CLIPS = [
@@ -23,6 +24,16 @@ window.TikStoff = (function () {
         <path d="M206 330 L262 276 L316 330Z" fill="none" stroke="#111827" stroke-width="19" stroke-linejoin="round"/><path d="M206 330 L262 276 L316 330Z" fill="none" stroke="#b07a48" stroke-width="11" stroke-linejoin="round"/>
         <circle cx="208" cy="330" r="17" fill="#e9c46a" stroke="#111827" stroke-width="5"/><circle cx="316" cy="330" r="17" fill="#e9c46a" stroke="#111827" stroke-width="5"/><circle cx="262" cy="280" r="8" fill="#fff" stroke="#111827" stroke-width="4"/>
         <g class="kk-x"><g class="kk-y"><g class="kk-r">${KUERBIS}</g></g></g></svg>${mertz("t-nod")}</div>` },
+    { id: "labor", wer: "herr_mertz", av: "HM", t: "Ein Tag im Labor 🧪 Heute: Kupferblech trifft Ethanol. Bis zum Ende schauen!", f: "Warum wird das schwarze Blech im Ethanol wieder rot?", a: ["Kupferoxid wird zu Kupfer reduziert", "Ethanol färbt das Blech rot"], w: "CuO gibt sein O ab, Cu²⁺ bekommt 2 Elektronen. Aus Ethanol wird Ethanal.", likes: 642,
+      k: [["ethanol", "Ich bin jetzt Ethanal. Danke, glaub ich."], ["kupferblech", "Erst schwarz, dann wieder schön. Mein Glow-up!"], ["schutzbrille", "Mich hat er heute vergessen 👀"], ["herr_mertz", "Hab sie danach aufgesetzt. Versprochen."]],
+      sz: `<div class="lb">
+        <div class="lb-cap">${["1 · Kupferblech in die Flamme 🔥", "2 · Schwarz? Das ist Kupferoxid!", "3 · Ab ins Ethanol", "4 · Wieder kupferrot ✨", "5 · Riecht stechend: Ethanal 👃"].map((x, i) => `<span style="--i:${i}">${x}</span>`).join("")}</div>
+        <div class="lb-tisch"></div>
+        <svg class="lb-brenner" viewBox="0 0 60 120" aria-hidden="true"><path class="lb-fl" d="M30 4 C42 22 50 34 48 50 C46 62 39 68 30 68 C21 68 14 62 12 50 C11 38 22 30 24 18 C28 22 29 14 30 4Z" fill="#e9a23b" stroke="#111827" stroke-width="4" stroke-linejoin="round"/><path class="lb-fl" d="M30 34 C36 44 38 50 37 55 C36 61 33 64 30 64 C27 64 23 61 23 55 C23 49 28 46 30 34Z" fill="#8fb0dc"/><rect x="22" y="66" width="16" height="36" rx="3" fill="#dfe5ee" stroke="#111827" stroke-width="4"/><rect x="8" y="100" width="44" height="14" rx="4" fill="#5b6575" stroke="#111827" stroke-width="4"/></svg>
+        <div class="lb-becher"><i></i><b>Ethanol</b></div>
+        <div class="lb-duft"><i></i><i></i><i></i></div>
+        <div class="lb-z"><span class="lb-griff"></span><span class="lb-blech"></span></div>
+        ${mertz("t-idle")}</div>` },
     { id: "wasser", wer: "decanal", av: "C₁₀", t: "POV: Alle springen ins Wasser und du hast 10 C-Atome 🥲", f: "Warum schwimmt Decanal oben?", a: ["Die lange Kette ist unpolar", "Es hat keine C=O"], w: "Je länger die Kette, desto schlechter löslich.", likes: 208,
       k: [["propanon", "Komm rein, ist voll schön hier 🌊"], ["wasser", "Sorry, ich steh nur auf polar."], ["decanal", "Danke für nichts."]],
       sz: `<div class="tk-see"></div>${mol("Decanal", 2, 8, 98, "boje")}${mol("Propanon", 28, 56, 46, "taucht")}` },

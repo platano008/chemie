@@ -165,5 +165,5 @@ window.CBahn = (function () {
     G = vor(); size(); leben(); requestAnimationFrame(lauf);
     return { get G() { return G; }, tu };
   }
-  return { start };
+  return { start, FRAGEN };
 })();

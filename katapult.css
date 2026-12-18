@@ -1,0 +1,14 @@
+/* Kürbis-Katapult (katapult.js) */
+.v-kat{background:var(--c2)}.v-kat .hy-screen{overflow:hidden}
+.kp{position:absolute;inset:0;overflow:hidden}.kp canvas{position:absolute;inset:0;width:100%;height:100%}
+.kp-hud{position:absolute;inset:.2em .9em auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.kp-pkt{font:400 1.7em/1 var(--display)}.kp-muni{display:flex;gap:.25em}.kp-muni i{width:1.35em;height:1.1em;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink)}.kp-muni .an{background:#e07a2b}
+.kp-ruf{position:absolute;left:0;right:0;top:30%;text-align:center;font:400 1.6em/1.1 var(--display);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;padding:0 .5em}.kp-ruf.gut{color:#e9c46a}
+.kp-frage,.kp-ziel,.kp-menu{position:absolute;left:.8em;right:.8em;background:#fff;border-radius:20px;box-shadow:inset 0 0 0 3px var(--ink),0 5px 0 var(--ink);padding:.8em .9em .9em;animation:cbrein .25s cubic-bezier(.2,1.4,.4,1)}
+.kp-frage{top:2.6em;text-align:center}.kp-frage strong{display:block;font-size:1.1em;line-height:1.2}
+.kp-mol .l-mol{display:block;width:auto;height:min(5.4em,14dvh);margin:.3em auto}
+.kp-a{display:grid;gap:.4em;margin-top:.5em}.kp-a button{min-height:46px;border:0;border-radius:12px;background:var(--c1);box-shadow:inset 0 0 0 2px var(--ink);font-weight:800;font-size:1em}
+.kp-a .ok{background:#2e7d4f;color:#fff}.kp-a .no{background:#f7dede;box-shadow:inset 0 0 0 2px var(--bad)}.kp-a button:disabled{opacity:1}
+.kp-ziel{bottom:.8em;display:grid;gap:.5em}.kp-ziel label{display:grid;grid-template-columns:4.2em 2.6em 1fr;align-items:center;font-weight:800}.kp-ziel b{font-family:var(--mono)}
+.kp-ziel input{width:100%;height:44px;accent-color:#2f5d9e}
+.kp-menu{top:50%;transform:translateY(-50%);text-align:center;display:grid;gap:.8em;padding:1.2em}.kp-menu h2{font-size:1.9em}.kp-menu p{font-weight:700;line-height:1.4}.kp-menu p:empty,.kp-menu p[hidden]{display:none}.kp-menu .kp-erg b{font:400 2.4em/1.1 var(--display);color:var(--c7)}

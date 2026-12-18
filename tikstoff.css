@@ -73,3 +73,28 @@
 @keyframes kkwort{0%,55%{transform:scale(0) rotate(-8deg)}60%{transform:scale(1.25) rotate(-8deg)}64%,97%{transform:rotate(-4deg)}97.01%,100%{transform:scale(0)}}
 .kk-haus{transform-origin:735px 338px;animation:kkhaus 7s infinite}@keyframes kkhaus{0%,53.8%{transform:none}56%{transform:scale(1.06,.86)}60%{transform:scale(.97,1.05)}64%,100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.kk{left:100%;transform:translateX(-100%)}.kk-x{opacity:0}.kk-arm{transform:rotate(104deg)}.kk-arm .kb{opacity:0}}
+/* Herr Mertz im Labor: 14 Sekunden */
+.tk .s-labor{background:#e4ecf7}.s-labor .tk-sz{background:#e4ecf7}
+.lb{position:absolute;inset:0}
+.lb-cap{position:absolute;left:4%;right:2%;top:4%;height:2.6em;z-index:3}
+.lb-cap span{position:absolute;inset:0 auto auto 0;max-width:100%;background:#fff;border-radius:1em;box-shadow:inset 0 0 0 2.5px var(--ink);padding:.35em .8em;font-weight:800;line-height:1.2;opacity:0;animation:lbcap 14s calc(var(--i) * 2.8s) infinite}
+@keyframes lbcap{0%{opacity:0;transform:translateY(-8px)}2%,17%{opacity:1;transform:none}20%,100%{opacity:0;transform:none}}
+.lb-tisch{position:absolute;left:-4%;right:-70px;bottom:0;height:14%;background:#c9d9f0;border-top:4px solid var(--ink)}
+.lb-brenner{position:absolute;left:66%;bottom:13.5%;width:17%;overflow:visible}
+.lb-fl{transform-box:fill-box;transform-origin:50% 100%;animation:tkfl .45s ease-in-out infinite alternate}
+.lb-becher{position:absolute;left:37%;bottom:13.5%;width:25%;height:27%;border:4px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;background:rgba(255,255,255,.7);overflow:hidden}
+.lb-becher i{position:absolute;inset:38% 0 0;background:#bcd3f2;border-top:3px solid #6f93c9}
+.lb-becher b{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:.78em}
+.lb-duft{position:absolute;left:39%;width:21%;bottom:44%;height:18%;display:flex;justify-content:space-around}
+.lb-duft i{width:.55em;height:100%;border-radius:1em;border:3px solid #6b7280;border-top:0;border-bottom:0;opacity:0;animation:lbduft 14s infinite}
+.lb-duft i:nth-child(2){animation-delay:.35s}.lb-duft i:nth-child(3){animation-delay:.7s}
+@keyframes lbduft{0%,71%{opacity:0;transform:translateY(20%) scaleX(1)}75%{opacity:.9}88%{opacity:.9;transform:translateY(-25%) scaleX(1.6)}96%,100%{opacity:0;transform:translateY(-40%) scaleX(1)}}
+/* Zange mit Blech: Flamme (0–30 %), zum Becher (30–40 %), eintauchen (40–60 %), raus (60–70 %), zurück (94–100 %) */
+.lb-z{position:absolute;left:0;top:0;width:12%;height:100%;animation:lbz 14s infinite;z-index:2}
+.lb-griff{position:absolute;left:46%;top:-6%;width:9%;height:52%;background:#5b6575;border-radius:0 0 4px 4px;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.lb-blech{position:absolute;left:0;top:44%;width:100%;height:20%;border-radius:4px;background:#c9673c;box-shadow:inset 0 0 0 3px var(--ink);animation:lbfarbe 14s infinite}
+@keyframes lbz{0%,28%{transform:translate(595%,4%)}34%{transform:translate(380%,-10%)}40%,58%{transform:translate(340%,19%)}66%,92%{transform:translate(340%,-2%)}100%{transform:translate(595%,4%)}}
+@keyframes lbfarbe{0%,6%{background:#c9673c}20%,44%{background:#23262d}56%,100%{background:#c9673c;box-shadow:inset 0 0 0 3px var(--ink),0 0 0 0 rgba(233,196,106,0)}60%{box-shadow:inset 0 0 0 3px var(--ink),0 0 18px 6px rgba(233,196,106,.9)}70%{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 0 rgba(233,196,106,0)}}
+.s-labor .teacher-fig{position:absolute;left:-3%;bottom:12%;height:44%;width:auto;aspect-ratio:64/91}
+.s-labor .teacher-fig *{animation-iteration-count:infinite!important}
+@media (prefers-reduced-motion:reduce){.lb-cap span{opacity:0}.lb-cap span:nth-child(4){opacity:1}.lb-z{transform:translate(340%,-2%)}}

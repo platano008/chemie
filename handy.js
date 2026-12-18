@@ -1,8 +1,9 @@
-// Das Handy unten rechts: fünf Apps zum Üben.
+// Das Handy unten rechts: sechs Apps zum Üben.
 //   Oxidr     – Swipe-App: Du bist ein Aldehyd oder Keton und suchst den Alkohol, aus dem du entstehst
 //   Molgramm  – Chats mit Molekülen (CHATS: m = Nachrichten [wer?, Text], a = Antworten [Text, Reaktion bei falsch]; ohne Reaktion = richtig)
 //   TikStoff  – kurze Clips mit Fragen (tikstoff.js)
 //   C-Bahn    – Laufspiel mit Fragetoren (cbahn.js)
+//   Katapult  – Kürbis-Katapult mit Fragen (katapult.js)
 //   Tresor    – Zahlencodes knacken (TRESORE)
 (function () {
   // ---------- Inhalte ----------
@@ -81,6 +82,7 @@
     tresor: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="15" fill="none" stroke="#111827" stroke-width="4.5"/><path d="M30 8 V22 M30 38 V52 M8 30 H22 M38 30 H52" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><circle cx="30" cy="30" r="4" fill="#111827"/></svg>`,
     tik: `<svg viewBox="0 0 60 60"><path d="M30 8 C40 22 47 30 47 39 A17 17 0 0 1 13 39 C13 30 20 22 30 8Z" fill="#fff"/><path d="M25 30 V46 L39 38Z" fill="#111827" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
     bahn: `<svg viewBox="0 0 60 60"><path d="M19 52 L27 40 M41 52 L33 40" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><rect x="15" y="10" width="30" height="32" rx="8" fill="#fff" stroke="#111827" stroke-width="3.5"/><rect x="20" y="16" width="20" height="11" rx="2.5" fill="#2f5d9e"/><circle cx="22" cy="34.5" r="3" fill="#e9c46a" stroke="#111827" stroke-width="2"/><circle cx="38" cy="34.5" r="3" fill="#e9c46a" stroke="#111827" stroke-width="2"/></svg>`,
+    kat: `<svg viewBox="0 0 60 60"><path d="M30 17 q-2 -8 5 -10" fill="none" stroke="#2e7d4f" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="34" rx="19" ry="15" fill="#e07a2b" stroke="#111827" stroke-width="3.5"/><path d="M23 20 q-6 14 0 28 M37 20 q6 14 0 28" fill="none" stroke="#b55a17" stroke-width="2.5"/><path d="M21 31 l4 -4 l3 5z M39 31 l-4 -4 l-3 5z M23 39 q7 6 14 0" fill="#111827" stroke="#111827" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
     back: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
   const btn = document.createElement("button");
@@ -107,8 +109,8 @@
   function home() {
     const now = new Date(), u = unread();
     view("home", `<div class="hy-clock"><b>${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b><span>${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</span></div>
-      <div class="hy-apps"><button data-app="oxidr"><i class="rot">${IC.oxidr}</i>Oxidr</button><button data-app="mol"><i class="blau">${IC.mol}</i>${u ? `<em>${u}</em>` : ""}Molgramm</button><button data-app="tik"><i class="tinte">${IC.tik}</i>TikStoff</button><button data-app="tresor"><i class="gold">${IC.tresor}</i>Tresor</button><button data-app="bahn"><i class="gruen">${IC.bahn}</i>C-Bahn</button></div>`);
-    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); } };
+      <div class="hy-apps"><button data-app="oxidr"><i class="rot">${IC.oxidr}</i>Oxidr</button><button data-app="mol"><i class="blau">${IC.mol}</i>${u ? `<em>${u}</em>` : ""}Molgramm</button><button data-app="tik"><i class="tinte">${IC.tik}</i>TikStoff</button><button data-app="tresor"><i class="gold">${IC.tresor}</i>Tresor</button><button data-app="bahn"><i class="gruen">${IC.bahn}</i>C-Bahn</button><button data-app="kat"><i class="hellblau">${IC.kat}</i>Katapult</button></div>`);
+    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); }, kat: () => { view("kat", ""); Katapult.start(scr, S, save); } };
     $$("[data-app]").forEach((b) => (b.onclick = A[b.dataset.app]));
   }
 
