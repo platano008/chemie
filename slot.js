@@ -9,11 +9,11 @@ window.AtomSlot = (function () {
   const MZ = "MZ", REST = ["H", "CH₃", "C₂H₅", MZ], MITTE = ["C=O", "CH–OH", MZ];
   const NAME = { "C=O": [["Methanal", "Ethanal", "Propanal"], [null, "Propanon", "Butanon"], [null, null, "Pentan-3-on"]], "CH–OH": [["Methanol", "Ethanol", "Propan-1-ol"], [null, "Propan-2-ol", "Butan-2-ol"], [null, null, "Pentan-3-ol"]] };
   const KLASSE = (m, a, b) => (m === "CH–OH" ? "Alkohol" : a && b ? "Keton" : "Aldehyd");
-  // Gewinntabelle je Einsatz: kleine Einsätze zahlen viel (im Schnitt ×2,6 zurück), 10 e⁻ mittel (×1,4), 50 e⁻ wenig (×0,7 – man verliert eher).
+  // Gewinntabelle je Einsatz: kleine Einsätze zahlen viel (im Schnitt ×2,6 zurück), 10 e⁻ auch gut (×2), 50 e⁻ wenig (×0,7 – man verliert eher).
   const TABELLE = {
     1: { Aldehyd: 2, Keton: 5, Aceton: 25, MZ2: 15, MZ3: 200 },
     5: { Aldehyd: 2, Keton: 5, Aceton: 25, MZ2: 15, MZ3: 200 },
-    10: { Aldehyd: 1, Keton: 3, Aceton: 12, MZ2: 8, MZ3: 100 },
+    10: { Aldehyd: 1.5, Keton: 4, Aceton: 18, MZ2: 12, MZ3: 150 },
     50: { Aldehyd: 0.5, Keton: 1.5, Aceton: 8, MZ2: 4, MZ3: 50 }
   };
   const EINSATZ = [1, 5, 10, 50], P_MZ = 0.15, P_CO = 0.32;
