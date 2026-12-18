@@ -142,10 +142,10 @@ window.AtomSlot = (function () {
     function passen() {
       if (!da()) return;
       const setze = (h) => { ZH = h; box.style.setProperty("--zh", h + "px"); };
-      setze(76);
+      setze(108);
       // gebraucht = Oberkante bis Unterkante des Drehen-Knopfs (absolut liegende Effekte zählen nicht mit)
       const h = (q) => $(q).getBoundingClientRect().height, frei = box.clientHeight - (h(".sl-kopf") + h(".sl-lvl") + h(".sl-auto") + h(".sl-unten") + 44);
-      if (frei < 0) setze(Math.max(44, 76 - Math.ceil(-frei / 3)));
+      if (frei < 0) setze(Math.max(44, 108 - Math.ceil(-frei / 3)));
       [0, 1, 2].forEach((i) => { s[i].style.transition = "none"; s[i].style.transform = `translateY(${-(((i === 1 ? MITTE : REST).length * 9 + pos[i]) * ZH - ZH)}px)`; });
     }
     const ro = window.ResizeObserver ? new ResizeObserver(() => { if (!da()) return ro.disconnect(); if (!laeuft) passen(); }) : null;
@@ -160,8 +160,27 @@ window.AtomSlot = (function () {
     // ---------- Herr Mertz kommentiert ----------
     let sagT = 0;
     const zufall = (a) => a[Math.floor(Math.random() * a.length)];
+    // Effekte rund um Herr Mertz: Herzen, Sterne, Münzen, Regenwolke, Blitze, Schweiß, Noten, Fragezeichen
+    const FX = { herzen: ["💖", "💗", "💕"], sterne: ["✨", "⭐", "🌟"], geld: ["e⁻"], blitz: ["⚡"], schweiss: ["💦"], noten: ["🎵", "🎶"], frage: ["❓", "❔"], feuer: ["🔥"], party: ["🎉", "🎊", "✨"] };
+    function mertzFx(typ, n) {
+      if (!da() || CALM()) return;
+      const m = $(".sl-mod"), r0 = m.getBoundingClientRect(), b0 = box.getBoundingClientRect(), cx = r0.left - b0.left + r0.width / 2, cy = r0.top - b0.top + r0.height * 0.25;
+      if (typ === "wolke") { // Regenwolke über dem Kopf
+        const w = fx("sl-wolke", cx, cy - 22, "☁️"); w.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.15 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2200, fill: "forwards" }).onfinish = () => w.remove();
+        for (let i = 0; i < 10; i++) { const d = fx("sl-tropfen", cx - 14 + Math.random() * 28, cy - 12); d.animate([{ transform: "translateY(0)", opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: "translateY(42px)", opacity: 0 }], { duration: 500, delay: 200 + i * 170, easing: "ease-in", fill: "both" }).onfinish = () => d.remove(); }
+        return;
+      }
+      if (typ === "ring") { const g = fx("sl-mglow", cx, cy + r0.height * 0.25); g.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0.9 }, { transform: "translate(-50%,-50%) scale(2.6)", opacity: 0 }], { duration: 900, easing: "ease-out" }).onfinish = () => g.remove(); return; }
+      const L = FX[typ] || FX.sterne;
+      for (let i = 0; i < (n || 8); i++) {
+        const z = L[i % L.length], d = fx("sl-mfx" + (typ === "geld" ? " geld" : ""), cx, cy, z), a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 40 + Math.random() * 60;
+        d.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: `translate(calc(-50% + ${Math.cos(a) * v * 0.5}px), calc(-50% + ${Math.sin(a) * v * 0.5}px)) scale(1.2)`, opacity: 1, offset: 0.3 }, { transform: `translate(calc(-50% + ${Math.cos(a) * v}px), calc(-50% + ${Math.sin(a) * v - 30}px)) scale(.8) rotate(${(Math.random() - 0.5) * 60}deg)`, opacity: 0 }], { duration: 1000 + Math.random() * 500, delay: i * 60, easing: "cubic-bezier(.2,.7,.4,1)", fill: "both" }).onfinish = () => d.remove();
+      }
+    }
+    const POSE_FX = { love: "herzen", jubel: "sterne", dance: "noten", staunen: "frage", zittern: "schweiss", sad: "wolke", shake: "wolke" };
     function mertz(art, pose, ms) {
       if (!da()) return;
+      if (POSE_FX[pose] && (pose !== "shake" || Math.random() < 0.5)) mertzFx(POSE_FX[pose]);
       const fig = $(".sl-mod .teacher-fig"), p = $(".sl-sag");
       p.textContent = Array.isArray(art) ? zufall(art) : SPRUCH[art] ? zufall(SPRUCH[art]) : art; p.hidden = false;
       fig.className = "teacher-fig t-idle"; void fig.offsetWidth; fig.className = "teacher-fig t-" + (pose || "nod");
@@ -187,7 +206,7 @@ window.AtomSlot = (function () {
       Wallet.add(bonus, "Atom-Slot: Level " + B.lvl);
       if (neu) { B.design = neu[0]; save(); levelZeigen(); }
       banner(`LEVEL ${B.lvl}!`, `+${bonus} e⁻${neu ? ` · Neues Design: ${neu[1]}` : ""}`, "lvl", 2400);
-      setTimeout(() => mertz(`Level ${B.lvl}! Stark.`, "love"), 300);
+      setTimeout(() => { mertz(`Level ${B.lvl}! Stark.`, "jubel"); mertzFx("ring"); }, 300);
       if (!CALM()) { regen($(".sl-lvl"), 1, 600); $(".sl-lvl").animate([{ transform: "scale(1.15)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,1.8,.4,1)" }); }
     }
     $(".sl-design").onclick = () => { const L = designs().map(([d]) => d); B.design = L[(L.indexOf(B.design) + 1) % L.length]; save(); levelZeigen(); };
@@ -204,7 +223,7 @@ window.AtomSlot = (function () {
       if (!da()) return;
       if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); mertz("Noch mehr Freispiele!", "jubel", 2200); fsZeigen(); setTimeout(naechste, 2100); return; }
       fs = { rest: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
-      banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800);
+      banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); mertzFx("party", 14); mertzFx("ring");
       Ton.gewinn(3); if (!CALM()) regen(box, 2, 1500);
       if (window.HandyFX) HandyFX.aura("#a259ff", 2400, true);
       setTimeout(() => { if (!da()) return; box.classList.remove("regen"); naechste(); }, 2500);
@@ -342,8 +361,8 @@ window.AtomSlot = (function () {
       trefferZellen().forEach((z, i) => { if (art === "stern" ? sAn[i] : !nMZ || mzAn[i]) z.classList.add("hit"); if (art !== "stern" && nMZ === 1 && mzAn[i]) z.classList.add("klau"); });
       xpPlus();
       // Herr Mertz sagt was dazu
-      if (wurf.bonus) {} else if (nMZ === 3) mertz("mz3", "dance", 3500); else if (nMZ === 2 && f > 0) mertz("mz2", "staunen"); else if (wurf.fast) mertz("fast", "shake");
-      else if (nMZ === 1) mertz("klau", "love"); else if (wurf.aceton) mertz("aceton", "jubel", 3000); else if (wurf.k === "Keton") mertz("keton", Math.random() < 0.5 ? "dreh" : "nod"); else if (f > 1) mertz("klein", zufall(["nod", "jubel", "dreh"])); else if (!f) { if (Math.random() < 0.6) mertz("alkohol", zufall(["shake", "sad"])); }
+      if (wurf.bonus) {} else if (nMZ === 3) { mertz("mz3", "dance", 3500); mertzFx("party", 12); mertzFx("ring"); } else if (nMZ === 2 && f > 0) mertz("mz2", "staunen"); else if (wurf.fast) mertz("fast", "shake");
+      else if (nMZ === 1) { mertz("klau", "love"); mertzFx("geld", 6); mertzFx("blitz", 3); } else if (wurf.aceton) { mertz("aceton", "jubel", 3000); mertzFx("feuer", 6); mertzFx("ring"); } else if (wurf.k === "Keton") mertz("keton", Math.random() < 0.5 ? "dreh" : "nod"); else if (f > 1) mertz("klein", zufall(["nod", "jubel", "dreh"])); else if (!f) { if (Math.random() < 0.6) mertz("alkohol", zufall(["shake", "sad"])); }
       box.classList.add(f ? "treffer" : "verloren");
       serie = f > 1 ? serie + 1 : 0; serieZeigen();
       zeig();
