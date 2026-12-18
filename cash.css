@@ -44,3 +44,12 @@
 .rv-verk{background:rgba(255,92,122,.12)!important;color:#ff5c7a!important;box-shadow:inset 0 0 0 2px #ff5c7a}
 .rv-verk:not(:disabled):hover{background:rgba(255,92,122,.22)!important}
 .rv-kauf{box-shadow:0 6px 18px rgba(91,75,255,.45)}
+/* Alles verkaufen */
+.rv-alles{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 1em);margin:.5em .5em .3em;min-height:48px;padding:0 1em;border:0;border-radius:16px;background:rgba(255,92,122,.12);color:#ff5c7a;box-shadow:inset 0 0 0 2px #ff5c7a;font-weight:800}
+.rv-alles small{font:700 .85em/1 var(--mono)}
+.rv-alles.sicher{background:#ff5c7a;color:#fff;animation:rvsicher .5s ease-in-out infinite alternate}@keyframes rvsicher{to{background:#ff2f55;box-shadow:inset 0 0 0 2px #fff}}
+.rv-mini .rv-alles{width:100%;margin:.6em 0 0}
+.rv-toast{position:absolute;left:50%;bottom:5.2em;transform:translateX(-50%);z-index:5;background:#2fbf6b;color:#0b0b12;font-weight:800;padding:.7em 1.1em;border-radius:1.2em;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:rvtoast .3s cubic-bezier(.2,1.5,.4,1)}@keyframes rvtoast{from{transform:translate(-50%,40%);opacity:0}}
+.rv-m-alle{color:#ff5c7a!important}
+@media (prefers-reduced-motion:reduce){.rv-alles.sicher,.rv-toast{animation:none}}
+.rv-menge:has(.rv-m-alle){grid-template-columns:repeat(5,minmax(0,1fr))}.rv-m-alle{white-space:nowrap;font-size:.9em}
