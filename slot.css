@@ -130,3 +130,26 @@
 .sl.heiss .sl-auto{animation:slfeuer .5s ease-in-out 6 alternate}
 .sl-einsatz{grid-template-columns:repeat(4,1fr)}.sl-einsatz button{position:relative}.sl-einsatz button small{position:absolute;left:50%;top:-.7em;transform:translateX(-50%);font:800 .55em/1 var(--mono);background:#e5383b;color:#fff;border-radius:1em;padding:.25em .45em;text-transform:uppercase}
 .sl-plan{transition:opacity .2s}
+/* Atome in Farbe */
+.sl-z i{font-style:normal}.sl-z .a-c{color:#1f2937}.sl-z .a-h{color:#2f7de1}.sl-z .a-o{color:#e5383b}.sl-z .a-b{color:#8a94a6;margin:0 .02em}
+.sl-w:nth-child(2) .sl-z{color:inherit}
+/* Regenbogen bei Gewinnen */
+@keyframes slrb{to{background-position:300% 0}}
+@keyframes slhue{to{filter:hue-rotate(360deg)}}
+.sl.gewinn .sl-z.hit{position:relative}
+.sl.gewinn .sl-z.hit::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:4px;pointer-events:none;
+ background:linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#2fd56b,#25c6f4,#5b6bff,#c45bff,#ff3b3b);background-size:300% 100%;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:slrb 1s linear infinite}
+.sl.gewinn .sl-linie{border-color:#ff3b3b;animation:slhue 1s linear infinite;box-shadow:0 0 18px 4px rgba(255,80,80,.8)}
+.sw-titel span{animation:swbuch .55s cubic-bezier(.2,1.8,.4,1) both,swrb 1.2s linear infinite;animation-delay:calc(var(--i) * 55ms + .15s),calc(var(--i) * -90ms)}
+@keyframes swrb{0%{color:#ff5a5a}16%{color:#ffa63d}33%{color:#ffe14d}50%{color:#47e07b}66%{color:#4fc3ff}83%{color:#b07bff}100%{color:#ff5a5a}}
+.sl-win.fertig .sw-titel span{animation:swhuepf .5s ease-in-out infinite alternate,swrb 1.2s linear infinite;animation-delay:calc(var(--i) * 60ms),calc(var(--i) * -90ms)}
+.sl[data-hit] .sw-zahl{color:#fff;animation:swrb 1.6s linear infinite}
+/* Regenbogen im Hintergrund: Spannung und besondere Gewinne */
+.sl.spannung::before,.sl.regen::before{opacity:1;background:repeating-conic-gradient(rgba(255,59,59,.35) 0 8deg,rgba(255,159,28,.35) 8deg 16deg,rgba(255,225,77,.35) 16deg 24deg,rgba(47,213,107,.35) 24deg 32deg,rgba(37,198,244,.35) 32deg 40deg,rgba(91,107,255,.35) 40deg 48deg,rgba(196,91,255,.35) 48deg 56deg);animation:swdreh 4s linear infinite}
+.sl.regen::before{animation-duration:2s}
+.sl.regen::after,.sl.spannung::after{opacity:.9;animation:slfunkel 3s linear infinite,slhue 1.5s linear infinite}
+.sl.regen .sl-win{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.18),rgba(17,24,39,.8) 70%)}
+.sl.regen .sw-rays{background:repeating-conic-gradient(rgba(255,59,59,.4) 0 9deg,rgba(255,225,77,.4) 9deg 18deg,rgba(47,213,107,.4) 18deg 27deg,rgba(37,198,244,.4) 27deg 36deg,rgba(196,91,255,.4) 36deg 45deg);opacity:1}
+@media (prefers-reduced-motion:reduce){.sl.gewinn .sl-z.hit::after,.sl.gewinn .sl-linie,.sw-titel span,.sl.regen::before,.sl.regen::after{animation:none!important}}
+.sl-t{white-space:nowrap}

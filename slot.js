@@ -99,7 +99,9 @@ window.AtomSlot = (function () {
   function start(root, S, save) {
     const B = S.slot || (S.slot = {}); B.einsatz = B.einsatz || 1; Ton.stumm = B.stumm;
     const kopf = () => `<span class="sl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>`;
-    const zelle = (t) => `<span class="sl-z${t === MZ ? " mz" : ""}">${t === MZ ? kopf() : t}</span>`;
+    // Atome in Elementfarben: C dunkel, H blau, O rot; Indizes nehmen die Farbe des Atoms davor
+    const farbig = (s) => { let k = "a-c"; return [...s].map((ch) => { if (ch === "C") k = "a-c"; else if (ch === "H") k = "a-h"; else if (ch === "O") k = "a-o"; else if (ch === "=" || ch === "–") return `<i class="a-b">${ch}</i>`; return `<i class="${k}">${ch}</i>`; }).join(""); };
+    const zelle = (t) => `<span class="sl-z${t === MZ ? " mz" : ""}">${t === MZ ? kopf() : `<span class="sl-t">${farbig(t)}</span>`}</span>`;
     const streifen = (L) => { let h = ""; for (let i = 0; i < 12; i++) h += L.map(zelle).join(""); return h; };
     root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-demo-k" aria-label="Alle Animationen ansehen">🎬</button><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
       <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
@@ -239,6 +241,8 @@ window.AtomSlot = (function () {
           ${stufe === 4 ? (wurf.skin ? `<div class="sw-skin"><small>Exklusiver Skin freigeschaltet</small><b>Goldener Mertz</b></div>${demo ? "" : `<button class="sw-an hy-cta">Gleich anziehen</button>`}` : `<div class="sw-skin"><small>Den Goldenen Mertz hast du schon.</small><b>Dafür extra Elektronen!</b></div>`) : ""}
           <button class="sw-weiter">${stufe >= 2 ? "Weiter" : "Tippen zum Weiter"}</button></div>`;
       box.appendChild(show); box.classList.add("gewinn"); zeig();
+      // Regenbogen im Hintergrund bei besonderen Gewinnen: Aceton, Mertz, Serie
+      if (wurf.aceton || wurf.mz >= 2 || serie >= 3) box.classList.add("regen");
       const zEl = show.querySelector(".sw-zahl b"), dauer = ruhig ? 0 : [0, 900, 1800, 0, 2600][stufe];
       if (!ruhig) {
         regen(show.querySelector("canvas"), stufe, [0, 1400, 3200, 0, 6000][stufe]);
@@ -256,7 +260,7 @@ window.AtomSlot = (function () {
         show.classList.add("fertig"); Ton.punch();
         if (stufe === 1) setTimeout(() => zu(), 1800);
       })(t0);
-      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); dreh.focus({ preventScroll: true }); };
+      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn", "regen"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); dreh.focus({ preventScroll: true }); };
       show.querySelector(".sw-weiter").onclick = zu;
       if (stufe === 1) show.onclick = zu;
       const an = show.querySelector(".sw-an"); if (an) an.onclick = (e) => { e.stopPropagation(); Skins.anziehen("gold"); an.textContent = "Angezogen ✓"; an.disabled = true; };
