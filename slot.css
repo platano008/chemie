@@ -102,3 +102,7 @@
 .sl-demo-zu{min-height:44px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:800}
 .sw-demo{position:absolute;top:.7em;left:.7em;z-index:6;font:800 .75em/1 var(--mono);background:#fff;color:#111827;border-radius:1em;padding:.35em .6em;text-transform:uppercase}
 .sl.ist-demo .sl-e{opacity:.5}
+/* Verloren: Ergebnis nur klein und dezent, verblasst von selbst */
+.sl-erg.nix{left:50%;right:auto;bottom:auto;top:3.3em;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2em);display:flex;align-items:center;gap:.5em;padding:.4em .9em;border-radius:1em;background:rgba(17,24,39,.72)!important;color:#fff;box-shadow:none!important;animation:slnix 3.2s ease-out forwards}
+.sl-erg.nix .sl-mol{display:none}.sl-erg.nix .sl-name{font:700 .85em/1.2 var(--sans,inherit);text-decoration:none!important}.sl-erg.nix .sl-msg{margin:0;font-size:.8em;font-weight:600;opacity:.8;min-height:0}
+@keyframes slnix{0%{opacity:0;transform:translateX(-50%) translateY(6px)}10%{opacity:1;transform:translateX(-50%)}70%{opacity:1}100%{opacity:.35}}
