@@ -1,14 +1,15 @@
 // e⁻Cash: Konto für die Elektronen (wallet.js) und eine erfundene Börse – im Stil moderner Banking-Apps.
-// Boerse: Kurse springen alle 1,5 Sekunden (kräftige Ausschläge, ziehen aber langfristig zum Grundpreis zurück).
+// Boerse: Kurse springen alle 1,5 Sekunden (kräftige Ausschläge). Der Grundpreis jeder Aktie steigt langsam (Trend),
+// die Kurse pendeln um ihn herum – wer länger hält, gewinnt also im Schnitt.
 // Alles Spielgeld. Die Firmen sind ausgedacht.
 window.Boerse = (function () {
   const KEY = "mertzlab-boerse", N = 240, TAKT = 1500;
   const AKTIEN = [
-    { s: "MRZ", n: "Mertz AG", p: 100, mu: 0.0008, sig: 0.022, f: "#e07a2b" },
-    { s: "CUO", n: "Kupferoxid Corp", p: 40, mu: 0.0003, sig: 0.032, f: "#b8622c" },
-    { s: "ETL", n: "Ethanal Energy", p: 60, mu: 0.0004, sig: 0.04, f: "#2fbf6b" },
-    { s: "ACE", n: "Aceton Inc", p: 25, mu: 0.0002, sig: 0.055, f: "#9b6bff" },
-    { s: "DACH", n: "Grundschul-Dachdecker", p: 12, mu: 0, sig: 0.075, f: "#c0392b" }
+    { s: "MRZ", n: "Mertz AG", p: 100, mu: 0.0004, sig: 0.022, f: "#e07a2b" },
+    { s: "CUO", n: "Kupferoxid Corp", p: 40, mu: 0.0005, sig: 0.032, f: "#b8622c" },
+    { s: "ETL", n: "Ethanal Energy", p: 60, mu: 0.0006, sig: 0.04, f: "#2fbf6b" },
+    { s: "ACE", n: "Aceton Inc", p: 25, mu: 0.0007, sig: 0.055, f: "#9b6bff" },
+    { s: "DACH", n: "Grundschul-Dachdecker", p: 12, mu: 0.0009, sig: 0.075, f: "#c0392b" }
   ];
   const NEWS = [
     ["MRZ", 0.12, "Herr Mertz kauft neuen Bunsenbrenner"], ["MRZ", -0.1, "Herr Mertz vergisst die Schutzbrille"],
@@ -23,16 +24,18 @@ window.Boerse = (function () {
     try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) { D = null; }
     if (!D || !D.k) { D = { k: {}, depot: {}, news: [], t: Date.now() }; AKTIEN.forEach((a) => { D.k[a.s] = [a.p]; }); for (let i = 0; i < 80; i++) step(true); }
     AKTIEN.forEach((a) => { if (!D.k[a.s]) D.k[a.s] = [a.p]; });
+    D.b = D.b || {}; AKTIEN.forEach((a) => { if (!D.b[a.s]) D.b[a.s] = Math.max(a.p, D.k[a.s][D.k[a.s].length - 1]); }); // Grundpreis (Trend)
     const nach = Math.min(200, Math.floor((Date.now() - D.t) / 30000)); // offline: ein Schritt pro halber Minute
     for (let i = 0; i < nach; i++) step(true);
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
   function step(still) {
     AKTIEN.forEach((a) => {
-      const L = D.k[a.s], p = L[L.length - 1], zurueck = 0.015 * Math.log(a.p / p); // zieht langsam zum Grundpreis zurück
+      D.b = D.b || {}; D.b[a.s] = (D.b[a.s] || a.p) * Math.exp(a.mu); // der Grundpreis steigt jeden Schritt ein kleines Stück
+      const L = D.k[a.s], p = L[L.length - 1], zurueck = 0.02 * Math.log(D.b[a.s] / p); // Kurs pendelt um den Grundpreis
       L.push(Math.max(0.5, p * Math.exp(a.mu + zurueck + a.sig * gauss()))); if (L.length > N) L.shift();
     });
-    if (Math.random() < 0.025) { const [s, f, text] = NEWS[Math.floor(Math.random() * NEWS.length)]; schub(s, f, true); D.news.unshift({ s, f, text, t: Date.now() }); D.news.length = Math.min(D.news.length, 15); }
+    if (Math.random() < 0.025) { let [s, f, text] = NEWS[Math.floor(Math.random() * NEWS.length)]; schub(s, f, true); D.news.unshift({ s, f, text, t: Date.now() }); D.news.length = Math.min(D.news.length, 15); }
     D.t = Date.now();
     if (!still) { save(); dispatchEvent(new Event("boerse")); }
   }

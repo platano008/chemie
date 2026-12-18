@@ -40,3 +40,7 @@
 .rv-news{display:grid;grid-template-columns:auto 1fr;gap:.7em;padding:.6em .8em;align-items:center}.rv-news b{display:block;font-size:.9em;line-height:1.3}.rv-news small{color:#8e90a6;font-size:.75em}
 .rv nav{display:grid;grid-template-columns:repeat(3,1fr);background:#12121a;border-top:1px solid #23232f}.rv nav button{min-height:56px;border:0;background:none;color:#8e90a6;font-weight:700;font-size:.72em;display:grid;justify-items:center;align-content:center;gap:.2em;cursor:pointer}.rv nav i{font-style:normal;font-size:1.3em;filter:grayscale(1);opacity:.7}.rv nav .an{color:#fff}.rv nav .an i{filter:none;opacity:1}
 .hy-apps .app-cash{background:linear-gradient(135deg,#5b4bff,#2b1f8f)}
+/* Verkaufen: eigener Stil (rot umrandet) statt weiß */
+.rv-verk{background:rgba(255,92,122,.12)!important;color:#ff5c7a!important;box-shadow:inset 0 0 0 2px #ff5c7a}
+.rv-verk:not(:disabled):hover{background:rgba(255,92,122,.22)!important}
+.rv-kauf{box-shadow:0 6px 18px rgba(91,75,255,.45)}

@@ -124,7 +124,7 @@ window.AtomSlot = (function () {
     const zelle = (t) => t === STERN ? `<span class="sl-z stern"><b>⭐</b><small>BONUS</small></span>` : `<span class="sl-z${t === MZ ? " mz" : ""}">${t === MZ ? kopf() : `<span class="sl-t">${farbig(t)}</span>`}</span>`;
     B.xp = B.xp || 0; B.lvl = B.lvl || 1; B.design = B.design || "std";
     const streifen = (L) => { let h = ""; for (let i = 0; i < 12; i++) h += L.map(zelle).join(""); return h; };
-    root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-demo-k" aria-label="Alle Animationen ansehen">🎬</button><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
+    root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
       <div class="sl-lvl"><b></b><span class="sl-bar"><i></i></span><small></small><button class="sl-design" aria-label="Automaten-Design wechseln" hidden>🎨</button></div>
       <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><span class="sl-fs" aria-live="polite" hidden></span><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
@@ -422,7 +422,8 @@ window.AtomSlot = (function () {
       ["Aceton – BIG WIN", [1, 0, 1]], ["1× Mertz – klaut den Einsatz", [3, 1, 1]], ["2× Mertz", [3, 0, 3]],
       ["Spannung → So knapp!", [3, 2, 1]], ["Serie – ON FIRE", [2, 0, 2], 2], ["3× Mertz – JACKPOT", [3, 2, 3]], ["1 Stern – Fast Bonus", [4, 0, 1]], ["2 Sterne – Freispiele", [4, 0, 4]]
     ];
-    $(".sl-demo-k").onclick = () => {
+    // Demo-Menü (ohne Knopf auf der Seite; nur noch für Tests über SL.demo())
+    const demoMenue = () => {
       if (laeuft || show) return;
       const m = document.createElement("div"); m.className = "sl-demo"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Alle Animationen");
       m.innerHTML = `<h2>Alle Animationen</h2><p>Kostet nichts und bringt nichts – nur zum Anschauen.</p><div>${DEMOS.map(([n], i) => `<button data-d="${i}">${n}</button>`).join("")}</div><button class="sl-demo-zu">Schließen</button>`;
@@ -435,7 +436,7 @@ window.AtomSlot = (function () {
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
     levelZeigen(); zeig(); passen(); if (ro) ro.observe(box);
     setTimeout(() => box.isConnected && mertz(B.lvl > 1 ? `Willkommen zurück! Level ${B.lvl}.` : "Na, ein Dreh?", "tip", 2200), 600);
-    return { drehen, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, B };
+    return { drehen, demo: demoMenue, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, B };
   }
   return { start, Ton, regen };
 })();

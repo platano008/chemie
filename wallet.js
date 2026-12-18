@@ -2,7 +2,7 @@
 // und gibt sie im Atom-Slot oder für Aktien in e⁻Cash aus. Nur Spielgeld, nichts kann man kaufen.
 // Wallet.e() Kontostand · Wallet.add(n, grund) · Wallet.sub(n, grund) → true/false · Wallet.log() Verlauf
 window.Wallet = (function () {
-  const KEY = "mertzlab-elektronen", START = 20;
+  const KEY = "mertzlab-elektronen", START = 200;
   const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.e === "number") return d; } catch (e) {} return { e: START, log: [{ n: START, g: "Startguthaben", t: Date.now() }] }; };
   let D = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} dispatchEvent(new CustomEvent("elektronen", { detail: D.e })); };
