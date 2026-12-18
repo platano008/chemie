@@ -513,10 +513,18 @@ window.AtomSlot = (function () {
       if (ro) ro.observe(box);
       return api;
     }
+    // Fragen in den Spielen (C-Bahn, Katapult …) dürfen nie verdeckt sein: liegt eine unter dem Mini, blendet er sich aus
+    const FRAGE = '[class*="-frage"]:not([hidden])';
+    function frageDrunter() {
+      const r = mini.wrap.getBoundingClientRect();
+      return [...document.querySelectorAll(FRAGE)].some((f) => { if (mini.wrap.contains(f) || !f.offsetParent) return false; const q = f.getBoundingClientRect(); return q.width && q.height && q.left < r.right + 8 && q.right > r.left - 8 && q.top < r.bottom + 8 && q.bottom > r.top - 8; });
+    }
     function ausCheck() {
       if (!mini) return;
       const aus = lernt();
       if (aus !== mini.aus) { mini.aus = aus; mini.wrap.classList.toggle("aus", aus); }
+      const weg = !aus && frageDrunter();
+      if (weg !== mini.weg) { mini.weg = weg; mini.wrap.classList.toggle("weg", weg); }
     }
     let mo = null;
     function beobachten() {
@@ -532,7 +540,7 @@ window.AtomSlot = (function () {
       if (!mini) { if ((auto || fs) && !box.offsetParent && box.parentNode === root) zuMini(); return; } // Handy weggelegt
       if (!auto && !fs && !laeuft && !show) return miniWeg();
       ausCheck();
-    }, 300);
+    }, 150);
     addEventListener("resize", () => groesseMini());
 
     levelZeigen(); zeig(); passen(); if (ro) ro.observe(box);

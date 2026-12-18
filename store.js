@@ -110,6 +110,32 @@ window.Deko = (function () {
 window.MertzStore = (function () {
   const TABS = [["skins", "Skins", "👕"], ["profil", "Profilbild", "👤"], ["wand", "Hintergrund", "🖼️"], ["rahmen", "Hüllen", "📱"], ["boxen", "Boxen", "🎁"]];
   const COIN = `<i class="ms-coin" aria-hidden="true">e⁻</i>`;
+  // Rubbellose: Preis in e⁻; Gewinn = Preis × Faktor des Symbols, das dreimal vorkommt
+  const LOSE = [{ id: "mini", n: "Mini-Los", p: 5, c: "#9aa8bb" }, { id: "atom", n: "Atom-Los", p: 20, c: "#3d8bfd" }, { id: "mertz", n: "Mertz-Los", p: 100, c: "#ffd54a" }];
+  const SYM = [
+    { id: "h", t: "H", n: "Wasserstoff", f: 1, c: "#3d8bfd" },
+    { id: "cho", t: "CHO", n: "Aldehyd", f: 2, c: "#2fbf6b" },
+    { id: "co", t: "C=O", n: "Keton", f: 5, c: "#a259ff" },
+    { id: "ace", t: "Aceton", n: "Aceton", f: 10, c: "#ff8a1f" },
+    { id: "stern", t: "⭐", n: "Stern", f: 25, c: "#ffd54a" },
+    { id: "mz", t: "MZ", n: "Herr Mertz", f: 100, c: "#ffd54a" }
+  ];
+  // Chancen in %: nichts, dann je Symbol (Durchschnitt: etwa 1,1× vom Preis zurück)
+  const CHANCE = [64, 18, 10, 5, 2.3, 0.6, 0.1];
+  function ziehung(test) {
+    let z = Math.random() * 100, w = -1;
+    for (let i = 0; i < CHANCE.length; i++) { if ((z -= CHANCE[i]) < 0) { w = i - 1; break; } }
+    if (test && test.w != null) w = test.w;
+    const zell = [], n = SYM.map(() => 0);
+    if (w >= 0) { zell.push(w, w, w); n[w] = 3; }
+    const knapp = w < 5 && Math.random() < 0.35; // zwei Herr Mertz: knapp daneben
+    if (knapp) { zell.push(5, 5); n[5] = 2; }
+    while (zell.length < 9) { const i = Math.floor(Math.random() * SYM.length); if (i === w || n[i] >= 2) continue; n[i]++; zell.push(i); }
+    for (let i = zell.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [zell[i], zell[j]] = [zell[j], zell[i]]; }
+    return { w, zell, knapp: knapp && w < 0 };
+  }
+  const symHTML = (i) => SYM[i].id === "mz" ? `<span class="rl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>` : `<span class="rl-t">${SYM[i].t}</span>`;
+  const LOS_SVG = (l) => `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 6 h104 v20 a8 8 0 0 0 0 16 v32 h-104 v-32 a8 8 0 0 0 0 -16z" fill="${l.c}" stroke="#111827" stroke-width="4" stroke-linejoin="round"/><rect x="24" y="14" width="72" height="44" rx="6" fill="#d5dae3" stroke="#111827" stroke-width="3"/><path d="M30 26 q8 -6 16 0 t16 0 t16 0 M30 40 q8 -6 16 0 t16 0" stroke="#9aa3b2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 36 l18 -14 l6 6 l-18 14z" fill="#ffd54a" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><text x="60" y="72" font-size="9" font-family="Archivo Black,sans-serif" fill="#111827" text-anchor="middle">${l.p} e⁻</text></svg>`;
   const rLabel = (r) => `<em class="ms-r" style="--rc:${Deko.R[r].c}">${Deko.R[r].n}</em>`;
   // Vorschau-Bildchen für alles, was der Store anbietet
   function bild(typ, id) {
@@ -167,6 +193,10 @@ window.MertzStore = (function () {
             <div class="ms-balken" aria-hidden="true">${Object.entries(b.q).map(([r, v]) => `<i style="--rc:${Deko.R[r].c};flex:${v}"></i>`).join("")}</div>
             <ul class="ms-quote">${Object.entries(b.q).map(([r, v]) => `<li style="--rc:${Deko.R[r].c}"><span>${Deko.R[r].n}</span><b>${v} %</b></li>`).join("")}</ul>
             <button class="ms-k kauf" data-box="${b.id}" ${e < b.p ? "disabled" : ""}>${e < b.p ? `${b.p} e⁻ · fehlen ${b.p - e}` : `Öffnen · ${b.p} e⁻`}</button></li>`).join("")}</ul>
+          <h3 class="ms-h">Rubbellose</h3>
+          <p class="ms-info">9 Felder frei rubbeln – drei gleiche Symbole gewinnen. Bis zu ×100!</p>
+          <ul class="ms-lose">${LOSE.map((l) => `<li class="los-${l.id}"><div class="ms-losbild">${LOS_SVG(l)}</div><b>${l.n}</b><small>Höchstgewinn ${l.p * 100} e⁻</small>
+            <button class="ms-k kauf" data-los="${l.id}" ${e < l.p ? "disabled" : ""}>${e < l.p ? `${l.p} e⁻ · fehlen ${l.p - e}` : `Rubbeln · ${l.p} e⁻`}</button></li>`).join("")}</ul>
           <p class="ms-fuss">Pech = Niete, manchmal kostet sie sogar Elektronen. Doppelt? Du bekommst ${Object.entries(Deko.R).filter(([r]) => r !== "p").map(([, x]) => `${x.n} ${x.wert} e⁻`).join(", ")} zurück.</p>`;
       }
       root.innerHTML = `<div class="ms tab-${tab}"><header><b><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 22 h34 l-3 30 h-28z" fill="#ff5a1f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M22 24 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>MERTZ<i>STORE</i></b><span>${COIN}${e}</span></header>
@@ -183,6 +213,7 @@ window.MertzStore = (function () {
         knall = t + ":" + id; zeichnen(); if (window.AtomSlot && AtomSlot.Ton) AtomSlot.Ton.gewinn(1); setTimeout(() => { knall = null; }, 900);
       }));
       root.querySelectorAll("[data-box]").forEach((b) => (b.onclick = () => oeffnen(b.dataset.box)));
+      root.querySelectorAll("[data-los]").forEach((b) => (b.onclick = () => rubbeln(b.dataset.los)));
       const sl = root.querySelector("[data-slot]"); if (sl) sl.onclick = () => o.zumSlot && o.zumSlot();
     }
 
@@ -292,11 +323,114 @@ window.MertzStore = (function () {
       if (an) an.onclick = () => { if (item.typ === "skin") { Skins.anziehen(item.id); vor = item.id; } else Deko.anlegen(item.typ, item.id); an.textContent = "Aktiv ✓"; an.disabled = true; };
       return erg;
     }
-    const neu = () => { if (!root.querySelector(".ms") || root.dataset.store !== ich) return aus(); if (!root.querySelector(".mb-show")) zeichnen(); };
+    const neu = () => { if (!root.querySelector(".ms") || root.dataset.store !== ich) return aus(); if (!root.querySelector(".mb-show, .rl-show")) zeichnen(); };
     function aus() { removeEventListener("elektronen", neu); removeEventListener("skin", neu); removeEventListener("deko", neu); }
     addEventListener("elektronen", neu); addEventListener("skin", neu); addEventListener("deko", neu);
     zeichnen();
-    return { oeffnen, tab: (t) => { tab = t; zeichnen(); } };
+    // ---------- Rubbellos ----------
+    // Ergebnis steht beim Kauf fest; das Freirubbeln ist die Show. Bezahlt wird beim Kauf, ausgezahlt am Ende (auch beim Schließen).
+    function rubbeln(losId, test) {
+      const L = LOSE.find((x) => x.id === losId);
+      if (!L || (!test && !Wallet.sub(L.p, "Mertz-Store: " + L.n))) return null;
+      const { w, zell, knapp } = ziehung(test), ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches, T = window.AtomSlot && AtomSlot.Ton;
+      const gewinn = w >= 0 ? L.p * SYM[w].f : 0, stufe = w < 0 ? 0 : SYM[w].f <= 2 ? 1 : SYM[w].f <= 10 ? 2 : 4;
+      const ov = document.createElement("div");
+      ov.className = "rl-show los-" + L.id; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", L.n + " rubbeln");
+      ov.innerHTML = `<div class="mb-rays"></div><canvas class="rl-fx" aria-hidden="true"></canvas>
+        <div class="rl-los"><header><b>${L.n}</b><small>3 gleiche = Gewinn</small></header>
+          <div class="rl-feld"><div class="rl-grid">${zell.map((s, i) => `<div class="rl-z s-${SYM[s].id}" data-i="${i}" data-s="${s}">${symHTML(s)}</div>`).join("")}</div><canvas class="rl-rubbel" aria-label="Rubbelfeld: mit dem Finger frei rubbeln"></canvas></div>
+          <ul class="rl-plan">${SYM.map((s, i) => `<li class="s-${s.id}"><span>${symHTML(i)}</span><b>${s.f * L.p} e⁻</b></li>`).join("")}</ul>
+          <p class="rl-msg" aria-live="polite">Rubbel mit dem Finger frei!</p>
+          <div class="rl-k"><button class="rl-alles">Alles aufrubbeln</button><button class="rl-nochmal" hidden>Noch ein Los · ${L.p} e⁻</button><button class="rl-zu" hidden>Fertig</button></div></div>`;
+      root.querySelector(".ms").appendChild(ov);
+      const feld = ov.querySelector(".rl-feld"), cv = ov.querySelector(".rl-rubbel"), g = cv.getContext("2d"), Z = [...ov.querySelectorAll(".rl-z")], msg = ov.querySelector(".rl-msg");
+      const dpr = Math.min(2, devicePixelRatio || 1), W = feld.clientWidth, H = feld.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // silberne Rubbelschicht mit e⁻-Muster
+      const verlauf = g.createLinearGradient(0, 0, W, H);
+      verlauf.addColorStop(0, "#c9ced8"); verlauf.addColorStop(0.45, "#f4f6fa"); verlauf.addColorStop(0.55, "#b4bac6"); verlauf.addColorStop(1, "#e3e7ee");
+      g.fillStyle = verlauf; g.fillRect(0, 0, W, H);
+      g.fillStyle = "rgba(17,24,39,.13)"; g.font = "700 13px ui-monospace,monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+      for (let y = 12; y < H; y += 26) for (let x = (y / 26) % 2 ? 26 : 10; x < W; x += 34) g.fillText("e⁻", x, y);
+      g.fillStyle = "rgba(17,24,39,.55)"; g.font = `400 ${Math.round(W / 9)}px "Archivo Black",sans-serif`; g.fillText("RUBBELN", W / 2, H / 2);
+      // pro Feld ein grobes Raster, um zu messen, wie viel frei ist
+      const N = 6, frei = Z.map(() => new Uint8Array(N * N)), offen = Z.map(() => false);
+      const zr = Z.map((z) => ({ x: z.offsetLeft, y: z.offsetTop, w: z.offsetWidth, h: z.offsetHeight }));
+      let fertig = false, alt = null, tonT = 0, nOffen = 0;
+      const RAD = Math.max(16, W / 11);
+      function kratz(x, y) {
+        g.globalCompositeOperation = "destination-out"; g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = RAD * 2;
+        g.beginPath(); g.moveTo(alt ? alt[0] : x, alt ? alt[1] : y); g.lineTo(x, y); g.stroke(); g.globalCompositeOperation = "source-over";
+        const a = alt || [x, y]; alt = [x, y];
+        for (let k = 0; k <= 4; k++) { const px = a[0] + ((x - a[0]) * k) / 4, py = a[1] + ((y - a[1]) * k) / 4; markiere(px, py); }
+        if (T && performance.now() - tonT > 60) { tonT = performance.now(); T.tick(); }
+      }
+      function markiere(px, py) {
+        zr.forEach((r, i) => {
+          if (offen[i] || px < r.x - RAD || px > r.x + r.w + RAD || py < r.y - RAD || py > r.y + r.h + RAD) return;
+          let n = 0;
+          for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const cx = r.x + ((b + 0.5) * r.w) / N, cy = r.y + ((a + 0.5) * r.h) / N; if (!frei[i][a * N + b] && (cx - px) ** 2 + (cy - py) ** 2 < RAD * RAD) frei[i][a * N + b] = 1; n += frei[i][a * N + b]; }
+          if (n >= N * N * 0.5) aufdecken(i);
+        });
+      }
+      function aufdecken(i, still) {
+        if (offen[i]) return; offen[i] = true; nOffen++;
+        const r = zr[i]; g.clearRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+        Z[i].classList.add("auf");
+        if (!ruhig && !still) Z[i].animate([{ transform: "scale(.7)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+        if (T && !still) T.muenze(nOffen);
+        // Spannung: zwei vom Gewinnsymbol (oder zwei Mertz) liegen offen
+        const s = +Z[i].dataset.s, gleich = Z.filter((z, k) => offen[k] && +z.dataset.s === s).length;
+        if (gleich === 2) { Z.filter((z, k) => offen[k] && +z.dataset.s === s).forEach((z) => z.classList.add("zwei")); if (T) T.spannung(4); msg.textContent = s === 5 ? "Zwei Mertz … noch einer!" : "Zwei gleiche … noch einer?"; }
+        if (gleich === 3) Z.filter((z) => +z.dataset.s === s).forEach((z) => z.classList.add("hit"));
+        if (nOffen === 9) setTimeout(ende, ruhig ? 0 : 350);
+      }
+      const punkt = (e) => { const b = cv.getBoundingClientRect(); return [((e.clientX - b.left) * W) / b.width, ((e.clientY - b.top) * H) / b.height]; };
+      let drueck = false;
+      cv.onpointerdown = (e) => { if (fertig) return; drueck = true; alt = null; try { cv.setPointerCapture(e.pointerId); } catch (x) {} kratz(...punkt(e)); };
+      cv.onpointermove = (e) => { if (drueck && !fertig) kratz(...punkt(e)); };
+      cv.onpointerup = cv.onpointercancel = () => { drueck = false; alt = null; };
+      ov.querySelector(".rl-alles").onclick = () => {
+        if (fertig) return;
+        const rest = Z.map((z, i) => i).filter((i) => !offen[i]);
+        rest.forEach((i, k) => setTimeout(() => !fertig && aufdecken(i), ruhig ? 0 : k * 130));
+      };
+      let ausgezahlt = false;
+      function auszahlen() { if (ausgezahlt) return; ausgezahlt = true; if (gewinn && !test) Wallet.add(gewinn, `${L.n}: 3× ${SYM[w].n}`); }
+      function ende() {
+        if (fertig) return; fertig = true;
+        Z.forEach((z, i) => offen[i] || aufdecken(i, true));
+        g.clearRect(0, 0, W, H); cv.style.pointerEvents = "none";
+        auszahlen();
+        ov.querySelector(".rl-alles").hidden = true; ov.querySelector(".rl-nochmal").hidden = false; ov.querySelector(".rl-zu").hidden = false;
+        if (Wallet.e() < L.p) ov.querySelector(".rl-nochmal").disabled = true;
+        if (w < 0) {
+          ov.classList.add("niete"); msg.innerHTML = knapp ? "<b>So knapp!</b> Nur zwei Mertz." : "<b>Niete.</b> Leider keine drei gleichen.";
+          if (T) T.verlust(); try { navigator.vibrate && navigator.vibrate(120); } catch (x) {}
+          ov.querySelector(".rl-nochmal").focus({ preventScroll: true }); return;
+        }
+        const plan = ov.querySelector(`.rl-plan .s-${SYM[w].id}`); if (plan) plan.classList.add("hit");
+        const TITEL = { 1: "GEWONNEN!", 2: "BIG WIN!", 4: w === 5 ? "MERTZ JACKPOT!" : "MEGA WIN!" }[stufe];
+        msg.innerHTML = `<span class="rl-titel">${TITEL}</span><span class="rl-zahl">+<b>0</b> e⁻</span>`;
+        ov.classList.add("gewonnen", "st" + stufe); ov.style.setProperty("--glow", SYM[w].c);
+        const zEl = msg.querySelector("b"), dauer = ruhig ? 0 : [0, 700, 1500, 0, 2600][stufe], t0 = performance.now(); let a = -1;
+        (function z(jetzt) { const k = dauer ? Math.min(1, (jetzt - t0) / dauer) : 1, n = Math.round(gewinn * (1 - Math.pow(1 - k, 3))); if (n !== a) { zEl.textContent = n; a = n; if (T && n % Math.max(1, Math.round(gewinn / 20)) === 0) T.muenze(n % 12); } if (k < 1 && ov.isConnected) requestAnimationFrame(z); else if (T) T.punch(); })(t0);
+        if (T) { if (stufe >= 2) T.boom(); T.gewinn(stufe === 4 ? 3 : stufe); }
+        if (!ruhig) {
+          if (window.AtomSlot && AtomSlot.regen) AtomSlot.regen(ov.querySelector(".rl-fx"), stufe, [0, 1400, 3000, 0, 6000][stufe]);
+          if (window.HandyFX) HandyFX.aura(SYM[w].c, [0, 1800, 3500, 0, 7000][stufe], stufe >= 2);
+          if (stufe >= 2) (root.closest(".hy-case") || ov).animate([{ transform: "none" }, { transform: "translate(-8px,5px) rotate(-1deg)" }, { transform: "translate(8px,-5px) rotate(1deg)" }, { transform: "none" }], { duration: 240, iterations: stufe === 4 ? 5 : 2 });
+        }
+        try { navigator.vibrate && navigator.vibrate(stufe >= 2 ? [80, 50, 80, 50, 200] : [50, 30, 50]); } catch (x) {}
+        ov.querySelector(".rl-nochmal").focus({ preventScroll: true });
+      }
+      const zu = () => { auszahlen(); ov.remove(); zeichnen(); };
+      ov.querySelector(".rl-zu").onclick = zu;
+      ov.querySelector(".rl-nochmal").onclick = () => { zu(); if (Wallet.e() >= L.p) rubbeln(losId); };
+      if (!ruhig) ov.querySelector(".rl-los").animate([{ transform: "translateY(60%) rotate(-8deg) scale(.6)", opacity: 0 }, { transform: "translateY(-4%) rotate(2deg) scale(1.03)", opacity: 1, offset: 0.7 }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,1.2,.4,1)" });
+      return { w, gewinn, zell, ende, aufdecken };
+    }
+    return { oeffnen, rubbeln, tab: (t) => { tab = t; zeichnen(); } };
   }
   function BOX_SVG(id) {
     const g = id === "goldbox", s = id === "billig", a = g ? "#ffd54a" : s ? "#c99a62" : "#a259ff", b = g ? "#b8860b" : s ? "#9b6f3e" : "#6b2fd6", band = g ? "#e5383b" : s ? "#d8c3a0" : "#ffd54a";

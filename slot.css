@@ -285,6 +285,7 @@
 .sl-mini{position:fixed;left:max(.6rem,env(safe-area-inset-left));top:max(.6rem,env(safe-area-inset-top));z-index:75;display:block;border-radius:14px;color:#fff;font-size:16px;cursor:pointer;filter:drop-shadow(0 4px 0 #111827) drop-shadow(0 8px 14px rgba(17,24,39,.3));-webkit-tap-highlight-color:transparent}
 .sl-mini:active{transform:scale(.95)}.sl-mini:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 .sl-mini.aus{display:none}
+.sl-mini{transition:opacity .15s}.sl-mini.weg{opacity:0;pointer-events:none}
 .sl-mini.blink .slm-fenster{animation:slmblink .6s ease-out}@keyframes slmblink{30%{box-shadow:0 0 22px 6px #ffd54a}}
 .slm-fenster{position:relative;display:block;overflow:hidden;border-radius:14px}
 .sl.mini{position:absolute;left:0;top:0;inset:auto;width:330px;height:auto;display:block;padding:0;background:none;transform:scale(var(--mk,.45));transform-origin:0 0;pointer-events:none}
