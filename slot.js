@@ -6,17 +6,34 @@
 // Gewollt: Der Slot ist die beste Elektronen-Quelle (im Schnitt etwa das 2,6-Fache des Einsatzes zurück).
 // Gespielt wird mit den Elektronen aus wallet.js, nicht mit Geld.
 window.AtomSlot = (function () {
-  const MZ = "MZ", REST = ["H", "CH₃", "C₂H₅", MZ], MITTE = ["C=O", "CH–OH", MZ];
+  // ⭐ (STERN) gibt es nur auf den äußeren Walzen: zwei Sterne auf der Linie = 10 Freispiele
+  const MZ = "MZ", STERN = "STERN", REST = ["H", "CH₃", "C₂H₅", MZ, STERN], MITTE = ["C=O", "CH–OH", MZ];
+  // Level: Erfahrung pro Dreh, neue Automaten-Designs
+  const XP_FUER = (l) => 30 + l * 20, DESIGNS = [["std", "Klassik", 1], ["neon", "Neon", 3], ["gold", "Gold", 6], ["weltraum", "Weltraum", 10], ["regenbogen", "Regenbogen", 15]];
+  const SPRUCH = {
+    los: ["Viel Glück!", "Na, traust du dich?", "Los geht's!", "Heute ist dein Tag.", "Dreh, dreh, dreh!"],
+    spannung: ["Oh … nur noch eine Walze!", "Jetzt wird's spannend!", "Komm schon …"],
+    alkohol: ["Alkohol. Klassiker.", "Tja.", "Leider ein Alkohol.", "Nicht oxidiert, nichts gewonnen."],
+    klau: ["Danke für die Spende! 😏", "Das nehm ich mal mit.", "Für die Kaffeekasse!"],
+    klein: ["Sauber!", "Schön oxidiert!", "Läuft!", "Na also."],
+    keton: ["Ein Keton! Stark.", "Sekundär oxidiert – sauber!"],
+    aceton: ["ACETON! Wie im Nagellack!", "Wahnsinn – Propanon!"],
+    mz2: ["Zwei von mir? Nicht schlecht!", "Doppel-Mertz!"],
+    mz3: ["UNGLAUBLICH! 🕺", "Ich bin sprachlos!"],
+    fast: ["Knapp am Bonus vorbei!", "Ein Stern fehlt noch!"],
+    bonus: ["FREISPIELE! Lass laufen!", "Bonus-Zeit! 🎉"],
+    pleite: ["Lern erst mal ein bisschen 😉", "Ohne Elektronen geht nix."]
+  };
   const NAME = { "C=O": [["Methanal", "Ethanal", "Propanal"], [null, "Propanon", "Butanon"], [null, null, "Pentan-3-on"]], "CH–OH": [["Methanol", "Ethanol", "Propan-1-ol"], [null, "Propan-2-ol", "Butan-2-ol"], [null, null, "Pentan-3-ol"]] };
   const KLASSE = (m, a, b) => (m === "CH–OH" ? "Alkohol" : a && b ? "Keton" : "Aldehyd");
-  // Gewinntabelle je Einsatz: kleine Einsätze zahlen viel (im Schnitt ×2,6 zurück), 10 e⁻ auch gut (×2), 50 e⁻ wenig (×0,7 – man verliert eher).
+  // Gewinntabelle je Einsatz (mit Freispielen gerechnet, siehe tools/ev.py): 1 und 5 e⁻ im Schnitt ×2,9 zurück, 10 e⁻ ×2, 50 e⁻ wenig (×0,7 – man verliert eher).
   const TABELLE = {
     1: { Aldehyd: 2, Keton: 5, Aceton: 25, MZ2: 15, MZ3: 200 },
     5: { Aldehyd: 2, Keton: 5, Aceton: 25, MZ2: 15, MZ3: 200 },
-    10: { Aldehyd: 1.5, Keton: 4, Aceton: 18, MZ2: 12, MZ3: 150 },
-    50: { Aldehyd: 0.5, Keton: 1.5, Aceton: 8, MZ2: 4, MZ3: 50 }
+    10: { Aldehyd: 1.5, Keton: 3.5, Aceton: 15, MZ2: 10, MZ3: 120 },
+    50: { Aldehyd: 0.5, Keton: 1.2, Aceton: 6, MZ2: 3, MZ3: 40 }
   };
-  const EINSATZ = [1, 5, 10, 50], P_MZ = 0.15, P_CO = 0.32;
+  const EINSATZ = [1, 5, 10, 50], P_MZ = 0.15, P_CO = 0.32, P_STERN = 0.08, FREI = 10;
   const zahl = (x) => String(x).replace(".", ",");
   const H = 76; // Höhe einer Zelle in px
   const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,10 +118,13 @@ window.AtomSlot = (function () {
     const kopf = () => `<span class="sl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>`;
     // Atome in Elementfarben: C dunkel, H blau, O rot; Indizes nehmen die Farbe des Atoms davor
     const farbig = (s) => { let k = "a-c"; return [...s].map((ch) => { if (ch === "C") k = "a-c"; else if (ch === "H") k = "a-h"; else if (ch === "O") k = "a-o"; else if (ch === "=" || ch === "–") return `<i class="a-b">${ch}</i>`; return `<i class="${k}">${ch}</i>`; }).join(""); };
-    const zelle = (t) => `<span class="sl-z${t === MZ ? " mz" : ""}">${t === MZ ? kopf() : `<span class="sl-t">${farbig(t)}</span>`}</span>`;
+    const zelle = (t) => t === STERN ? `<span class="sl-z stern"><b>⭐</b><small>BONUS</small></span>` : `<span class="sl-z${t === MZ ? " mz" : ""}">${t === MZ ? kopf() : `<span class="sl-t">${farbig(t)}</span>`}</span>`;
+    B.xp = B.xp || 0; B.lvl = B.lvl || 1; B.design = B.design || "std";
     const streifen = (L) => { let h = ""; for (let i = 0; i < 12; i++) h += L.map(zelle).join(""); return h; };
     root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-demo-k" aria-label="Alle Animationen ansehen">🎬</button><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
-      <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
+      <div class="sl-lvl"><b></b><span class="sl-bar"><i></i></span><small></small><button class="sl-design" aria-label="Automaten-Design wechseln" hidden>🎨</button></div>
+      <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><span class="sl-fs" aria-live="polite" hidden></span>
+        <div class="sl-mod" aria-live="polite"><div class="teacher-fig t-idle">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : ""}</div><p class="sl-sag" hidden></p></div><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
       <div class="sl-unten"><div class="sl-plan"></div>
@@ -114,7 +134,70 @@ window.AtomSlot = (function () {
       <div class="sl-pleite" hidden><h2>Zu wenig Elektronen</h2><p>Verdien neue in Übungen, im Quiz oder in den Spielen auf dem Handy.</p></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".sl"), dreh = $(".sl-dreh"), erg = $(".sl-erg");
     const s = [0, 1, 2].map((i) => $(`[data-w="${i}"]`)), pos = [0, 0, 0];
-    let laeuft = false, wurf = null, show = null, serie = 0, anzeige = null, demo = null;
+    let laeuft = false, wurf = null, show = null, serie = 0, anzeige = null, demo = null, fs = null, warPleite = false;
+    // ---------- Herr Mertz kommentiert ----------
+    let sagT = 0;
+    const zufall = (a) => a[Math.floor(Math.random() * a.length)];
+    function mertz(art, pose, ms) {
+      const fig = $(".sl-mod .teacher-fig"), p = $(".sl-sag");
+      p.textContent = Array.isArray(art) ? zufall(art) : SPRUCH[art] ? zufall(SPRUCH[art]) : art; p.hidden = false;
+      fig.className = "teacher-fig t-idle"; void fig.offsetWidth; fig.className = "teacher-fig t-" + (pose || "nod");
+      if (!CALM()) p.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "ease-out" });
+      clearTimeout(sagT); sagT = setTimeout(() => { p.hidden = true; fig.className = "teacher-fig t-idle"; }, ms || 2600);
+    }
+    // ---------- Level ----------
+    const designs = () => DESIGNS.filter(([, , l]) => B.lvl >= l);
+    function levelZeigen() {
+      const need = XP_FUER(B.lvl);
+      $(".sl-lvl b").textContent = "Lv " + B.lvl; $(".sl-lvl small").textContent = `${B.xp}/${need} XP`; $(".sl-bar i").style.width = Math.min(100, (B.xp / need) * 100) + "%";
+      $(".sl-design").hidden = designs().length < 2;
+      DESIGNS.forEach(([d]) => box.classList.toggle("design-" + d, d === B.design && d !== "std"));
+    }
+    function xpPlus() {
+      if (demo) return;
+      B.xp += 3 + Math.round(B.einsatz / 5);
+      let auf = false;
+      while (B.xp >= XP_FUER(B.lvl)) { B.xp -= XP_FUER(B.lvl); B.lvl++; auf = true; }
+      levelZeigen(); save();
+      if (!auf) return;
+      const bonus = 20 * B.lvl, neu = DESIGNS.find(([, , l]) => l === B.lvl);
+      Wallet.add(bonus, "Atom-Slot: Level " + B.lvl);
+      if (neu) { B.design = neu[0]; save(); levelZeigen(); }
+      banner(`LEVEL ${B.lvl}!`, `+${bonus} e⁻${neu ? ` · Neues Design: ${neu[1]}` : ""}`, "lvl", 2400);
+      setTimeout(() => mertz(`Level ${B.lvl}! Stark.`, "love"), 300);
+      if (!CALM()) { regen($(".sl-lvl"), 1, 600); $(".sl-lvl").animate([{ transform: "scale(1.15)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,1.8,.4,1)" }); }
+    }
+    $(".sl-design").onclick = () => { const L = designs().map(([d]) => d); B.design = L[(L.indexOf(B.design) + 1) % L.length]; save(); levelZeigen(); };
+    // Banner mitten über dem Automaten (Level-Up, Freispiele)
+    function banner(titel, sub, cls, ms) {
+      const d = document.createElement("div"); d.className = "sl-banner " + (cls || "");
+      d.innerHTML = `<b>${titel}</b><small>${sub || ""}</small>`; box.appendChild(d);
+      if (!CALM()) d.animate([{ transform: "translate(-50%,-50%) scale(.2) rotate(-12deg)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.15) rotate(3deg)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.85 }, { transform: "translate(-50%,-50%) scale(1.3)", opacity: 0 }], { duration: ms || 2200, easing: "ease-out", fill: "forwards" });
+      setTimeout(() => d.remove(), ms || 2200);
+    }
+    // ---------- Freispiele ----------
+    function fsZeigen() { const el = $(".sl-fs"); el.hidden = !fs; box.classList.toggle("freispiel", !!fs); if (fs) el.innerHTML = `⭐ FREISPIEL <b>${FREI - fs.rest + fs.extra}/${FREI + fs.extra}</b> · ×2`; }
+    function bonusStart() {
+      if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); fsZeigen(); return; }
+      fs = { rest: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
+      banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800);
+      Ton.gewinn(3); if (!CALM()) regen(box, 2, 1500);
+      if (window.HandyFX) HandyFX.aura("#a259ff", 2400, true);
+      setTimeout(() => { box.classList.remove("regen"); naechste(); }, 2500);
+    }
+    function bonusEnde() {
+      const g = fs.gesamt; fs = null; fsZeigen();
+      banner("BONUS VORBEI", `+${g} e⁻ aus den Freispielen`, "bonus", 2800);
+      mertz(g > 0 ? `${g} e⁻ im Bonus – stark!` : "Kein Glück im Bonus …", g > 0 ? "love" : "sad", 3000);
+      if (g > 0 && !CALM()) regen(box, 1, 800);
+      zeig();
+    }
+    // nach jeder Runde: im Bonus automatisch weiterdrehen
+    function naechste() {
+      if (!fs || demo) return;
+      if (fs.rest <= 0) return setTimeout(bonusEnde, 700);
+      setTimeout(() => { if (fs && !laeuft && !show) drehen(); }, 1000);
+    }
     const Tb = () => TABELLE[B.einsatz] || TABELLE[1];
     const plan = () => { const x = Tb(); $(".sl-plan").innerHTML = `<span data-k="alkohol">Alkohol ×0</span><span data-k="aldehyd">Aldehyd ×${zahl(x.Aldehyd)}</span><span data-k="keton">Keton ×${zahl(x.Keton)}</span><span data-k="aceton">Aceton ×${x.Aceton}</span><span data-k="mz1">1× ${kopf()} ×0</span><span data-k="mz2">2× ${kopf()} ×${x.MZ2}</span><span data-k="mz3">3× ${kopf()} ×${x.MZ3} + Skin</span>`; $(".sl-plan").dataset.einsatz = B.einsatz; };
     if (!TABELLE[B.einsatz]) B.einsatz = 1;
@@ -124,8 +207,11 @@ window.AtomSlot = (function () {
       if (anzeige == null) $(".sl-e").textContent = Wallet.e() + " e⁻";
       $(".sl-ton").textContent = Ton.stumm ? "🔇" : "🔊";
       root.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
-      dreh.textContent = `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || Wallet.e() < B.einsatz;
-      $(".sl-pleite").hidden = laeuft || !!show || Wallet.e() >= EINSATZ[0];
+      dreh.textContent = fs ? `Freispiel läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || !!fs || Wallet.e() < B.einsatz;
+      if (fs) root.querySelectorAll("[data-n]").forEach((b) => (b.disabled = true));
+      const pleite = !laeuft && !show && !fs && Wallet.e() < EINSATZ[0];
+      $(".sl-pleite").hidden = !pleite;
+      if (pleite && !warPleite) mertz("pleite", "sad", 3500); warPleite = pleite;
     };
     addEventListener("elektronen", zeig);
     root.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { B.einsatz = +b.dataset.n; save(); zeig(); }));
@@ -158,14 +244,16 @@ window.AtomSlot = (function () {
         };
       }
     }
-    const ziehe = (L) => (Math.random() < P_MZ ? L.length - 1 : L === MITTE ? (Math.random() < P_CO ? 0 : 1) : Math.floor(Math.random() * (L.length - 1)));
+    const ziehe = (L) => { const z = Math.random(); if (z < P_MZ) return L.indexOf(MZ); if (L === REST && z < P_MZ + P_STERN) return L.indexOf(STERN); return L === MITTE ? (Math.random() < P_CO ? 0 : 1) : Math.floor(Math.random() * 3); };
     // r (nur für Tests): feste Walzen-Indizes
     // d (Demo): kostet nichts, bringt nichts – nur zum Anschauen der Animationen
     function drehen(r, d) {
       if (laeuft || show) return;
       demo = d ? { serie } : null;
       if (d && d.serie != null) serie = d.serie;
-      if (!demo && !Wallet.sub(B.einsatz, "Atom-Slot")) return;
+      if (!demo && !fs && !Wallet.sub(B.einsatz, "Atom-Slot")) return;
+      if (fs && !demo) { fs.rest--; fsZeigen(); }
+      else if (!demo && Math.random() < 0.35) mertz("los", "tip", 1600);
       box.classList.toggle("ist-demo", !!demo); box.removeAttribute("data-hit");
       Ton.start();
       laeuft = true; erg.hidden = true; zeig();
@@ -177,23 +265,33 @@ window.AtomSlot = (function () {
       s.forEach((x, i) => { const L = i === 1 ? MITTE : REST; x.style.transition = "none"; x.style.transform = `translateY(${-(L.length * 2 + pos[i]) * H + H}px)`; });
       void s[0].offsetWidth;
       const spannung = r[0] === 3 && r[1] === 2; // zwei Mertz liegen schon: die letzte Walze lässt sich Zeit
-      const T = CALM() ? [0, 0, 0] : [1300, 1800, spannung ? 4400 : 2400];
+      const T = CALM() ? [0, 0, 0] : [1300, 1800, spannung ? 4600 : 2400];
       r.forEach((idx, i) => setz(i, idx, T[i]));
+      if (spannung && !CALM()) s[2].style.transition = `transform ${T[2]}ms cubic-bezier(.12,.62,.04,1)`; // ganz langsames Auslaufen
+      // Kamera: zoomt auf die letzte Walze, sobald die ersten beiden stehen
+      if (!CALM()) setTimeout(() => box.classList.add("zoom"), T[1] - 150);
       let tk = 0; const tic = setInterval(() => { Ton.tick(); if (++tk * 70 > T[2]) clearInterval(tic); }, 70);
       [0, 1].forEach((i) => setTimeout(() => { Ton.stop(); s[i].parentNode.classList.add("steht"); funken(i); }, T[i]));
-      if (spannung && !CALM()) setTimeout(() => { box.classList.add("spannung"); let k = 0; const sp = setInterval(() => { Ton.spannung(k++); if (k > 22) clearInterval(sp); }, 110); }, T[1]);
+      if (spannung && !CALM()) setTimeout(() => { box.classList.add("spannung"); mertz("spannung", "tip", 2600); let k = 0; const sp = setInterval(() => { Ton.spannung(k++); if (k > 22) clearInterval(sp); }, 110); }, T[1]);
       setTimeout(() => { clearInterval(tic); Ton.stop(); funken(2); s.forEach((x) => x.parentNode.classList.remove("steht")); fertig(r); }, T[2] + 120);
     }
     function fertig(r) {
       const warSpannung = box.classList.contains("spannung");
-      laeuft = false; box.classList.remove("dreht", "spannung");
-      const nMZ = [r[0] === 3, r[1] === 2, r[2] === 3].filter(Boolean).length;
+      laeuft = false; box.classList.remove("dreht", "spannung", "zoom");
+      const nMZ = [r[0] === 3, r[1] === 2, r[2] === 3].filter(Boolean).length, nS = (r[0] === 4) + (r[2] === 4);
       let f, titel, text, mol = "";
-      wurf = { mz: nMZ, jackpot: false, skin: false };
-      if (nMZ === 3) {
+      wurf = { mz: nMZ, stern: nS, jackpot: false, skin: false };
+      const mult = fs && !demo ? 2 : 1; // im Bonus zählt alles doppelt
+      if (nS === 2 && nMZ < 3) {
+        f = 1; wurf.name = "2× Stern"; wurf.k = "Bonus"; wurf.bonus = true;
+        titel = "⭐ BONUS ⭐"; text = `${FREI} Freispiele + Einsatz zurück`;
+      } else if (nMZ === 3) {
         f = Tb().MZ3; wurf.jackpot = true; wurf.name = "3× Herr Mertz"; wurf.k = "Mertz";
         wurf.skin = demo ? true : window.Skins ? Skins.geben("gold") : false;
         titel = "3× HERR MERTZ!"; text = `×${zahl(f)} → +${Math.round(B.einsatz * f)} e⁻`;
+      } else if (nMZ === 1 && nS === 1 || (nS === 1 && !nMZ)) {
+        f = 1; wurf.name = "1× Stern"; wurf.k = "Stern"; wurf.fast = true;
+        titel = "⭐ Fast Bonus!"; text = "Einsatz zurück – ein Stern fehlte";
       } else if (nMZ) {
         f = nMZ === 2 ? Tb().MZ2 : 0; wurf.name = nMZ + "× Herr Mertz"; wurf.k = "Mertz";
         titel = nMZ === 2 ? "Doppel-Mertz!" : "Herr Mertz";
@@ -207,20 +305,26 @@ window.AtomSlot = (function () {
         text = f > 1 ? `×${zahl(f)} → +${Math.round(B.einsatz * f)} e⁻` : f === 1 ? "Einsatz zurück" : f ? `Nur ×${zahl(f)} – ${Math.round(B.einsatz * f)} e⁻ zurück` : "Alkohol – leider nichts";
         mol = STRUKTUR.svg(wurf.name, { still: 1 });
       }
-      const gewinn = Math.round(B.einsatz * f); wurf.gewinn = gewinn; wurf.f = f;
+      const gewinn = Math.round(B.einsatz * f * (f > 1 ? mult : 1)); wurf.gewinn = gewinn; wurf.f = f;
+      if (fs && !demo) fs.gesamt += gewinn;
       if (gewinn && !demo) Wallet.add(gewinn, nMZ === 3 ? "Atom-Slot: 3× Herr Mertz" : "Atom-Slot: " + (wurf.aceton ? "Aceton" : nMZ === 2 ? "Doppel-Mertz" : wurf.k));
       $(".sl-mol").innerHTML = mol; $(".sl-name").textContent = titel; $(".sl-msg").textContent = text;
-      erg.className = "sl-erg " + (wurf.aceton || nMZ === 3 ? "jack" : f > 1 ? "gut" : f >= 1 ? "" : "nix"); erg.hidden = nMZ === 3;
+      erg.className = "sl-erg " + (wurf.aceton || nMZ === 3 ? "jack" : f > 1 ? "gut" : f >= 1 ? "" : "nix"); erg.hidden = nMZ === 3 || !!wurf.bonus;
       // Gewinnlinie: getroffene Felder leuchten, bei Mertz nur seine Köpfe
       // Gleiche Farbe für alles, was zusammengehört: Felder auf der Linie, Eintrag in der Gewinntabelle, Ergebnis
-      const art = nMZ ? "mz" + nMZ : wurf.aceton ? "aceton" : wurf.k.toLowerCase(), mzAn = [r[0] === 3, r[1] === 2, r[2] === 3];
+      const art = wurf.bonus || wurf.fast ? "stern" : nMZ ? "mz" + nMZ : wurf.aceton ? "aceton" : wurf.k.toLowerCase(), mzAn = [r[0] === 3, r[1] === 2, r[2] === 3], sAn = [r[0] === 4, false, r[2] === 4];
       box.dataset.hit = art; wurf.art = art;
-      trefferZellen().forEach((z, i) => { if (!nMZ || mzAn[i]) z.classList.add("hit"); if (nMZ === 1 && mzAn[i]) z.classList.add("klau"); });
+      trefferZellen().forEach((z, i) => { if (art === "stern" ? sAn[i] : !nMZ || mzAn[i]) z.classList.add("hit"); if (art !== "stern" && nMZ === 1 && mzAn[i]) z.classList.add("klau"); });
+      xpPlus();
+      // Herr Mertz sagt was dazu
+      if (wurf.bonus) {} else if (nMZ === 3) mertz("mz3", "dance", 3500); else if (nMZ === 2 && f > 0) mertz("mz2", "love"); else if (wurf.fast) mertz("fast", "shake");
+      else if (nMZ === 1) mertz("klau", "love"); else if (wurf.aceton) mertz("aceton", "dance"); else if (wurf.k === "Keton") mertz("keton", "nod"); else if (f > 1) mertz("klein", "nod"); else if (!f) { if (Math.random() < 0.6) mertz("alkohol", "shake"); }
       box.classList.add(f ? "treffer" : "verloren");
       serie = f > 1 ? serie + 1 : 0; serieZeigen();
       zeig();
-      if (f > 1) { muenzenFliegen(gewinn, Wallet.e()); feiern(f, gewinn, titel, warSpannung && nMZ === 2); }
-      else { if (!f) Ton.verlust(); else muenzenFliegen(gewinn, Wallet.e()); dreh.focus({ preventScroll: true }); demoEnde(); }
+      if (wurf.bonus) { muenzenFliegen(gewinn, Wallet.e()); demoEnde(); if (!demo) setTimeout(bonusStart, 500); else { banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); } return; }
+      if (f > 1) { muenzenFliegen(gewinn, Wallet.e()); feiern(f * mult, gewinn, titel + (mult > 1 ? " · Freispiel ×2" : ""), warSpannung && nMZ === 2); }
+      else { if (!f) Ton.verlust(); else muenzenFliegen(gewinn, Wallet.e()); dreh.focus({ preventScroll: true }); demoEnde(); naechste(); }
     }
 
     function serieZeigen() {
@@ -259,8 +363,9 @@ window.AtomSlot = (function () {
         if (k < 1) return requestAnimationFrame(z);
         show.classList.add("fertig"); Ton.punch();
         if (stufe === 1) setTimeout(() => zu(), 1800);
+        else if (fs) setTimeout(() => zu(), 3200); // im Bonus geht es von allein weiter
       })(t0);
-      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn", "regen"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); dreh.focus({ preventScroll: true }); };
+      const zu = () => { if (!show) return; const w = show; show = null; box.classList.remove("gewinn", "regen"); w.classList.add("weg"); setTimeout(() => w.remove(), ruhig ? 0 : 250); demoEnde(); zeig(); dreh.focus({ preventScroll: true }); naechste(); };
       show.querySelector(".sw-weiter").onclick = zu;
       if (stufe === 1) show.onclick = zu;
       const an = show.querySelector(".sw-an"); if (an) an.onclick = (e) => { e.stopPropagation(); Skins.anziehen("gold"); an.textContent = "Angezogen ✓"; an.disabled = true; };
@@ -271,7 +376,7 @@ window.AtomSlot = (function () {
     const DEMOS = [
       ["Alkohol – verloren", [0, 1, 1]], ["Aldehyd", [0, 0, 1]], ["Keton", [1, 0, 2]],
       ["Aceton – BIG WIN", [1, 0, 1]], ["1× Mertz – klaut den Einsatz", [3, 1, 1]], ["2× Mertz", [3, 0, 3]],
-      ["Spannung → So knapp!", [3, 2, 1]], ["Serie – ON FIRE", [2, 0, 2], 2], ["3× Mertz – JACKPOT", [3, 2, 3]]
+      ["Spannung → So knapp!", [3, 2, 1]], ["Serie – ON FIRE", [2, 0, 2], 2], ["3× Mertz – JACKPOT", [3, 2, 3]], ["1 Stern – Fast Bonus", [4, 0, 1]], ["2 Sterne – Freispiele", [4, 0, 4]]
     ];
     $(".sl-demo-k").onclick = () => {
       if (laeuft || show) return;
@@ -282,10 +387,11 @@ window.AtomSlot = (function () {
       m.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { const [, rr, se] = DEMOS[+b.dataset.d]; m.remove(); drehen(rr, { serie: se }); }));
       m.querySelector("[data-d]").focus({ preventScroll: true });
     };
-    dreh.onclick = () => drehen(); $(".sl-hebel").onclick = () => drehen();
+    dreh.onclick = () => !fs && drehen(); $(".sl-hebel").onclick = () => !fs && drehen();
     [0, 1, 2].forEach((i) => setz(i, [1, 0, 1][i], 0));
-    zeig();
-    return { drehen, get wurf() { return wurf; }, get show() { return show; } };
+    levelZeigen(); zeig();
+    setTimeout(() => box.isConnected && mertz(B.lvl > 1 ? `Willkommen zurück! Level ${B.lvl}.` : "Na, ein Dreh?", "tip", 2200), 600);
+    return { drehen, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, B };
   }
   return { start, Ton, regen };
 })();

@@ -153,3 +153,38 @@
 .sl.regen .sw-rays{background:repeating-conic-gradient(rgba(255,59,59,.4) 0 9deg,rgba(255,225,77,.4) 9deg 18deg,rgba(47,213,107,.4) 18deg 27deg,rgba(37,198,244,.4) 27deg 36deg,rgba(196,91,255,.4) 36deg 45deg);opacity:1}
 @media (prefers-reduced-motion:reduce){.sl.gewinn .sl-z.hit::after,.sl.gewinn .sl-linie,.sw-titel span,.sl.regen::before,.sl.regen::after{animation:none!important}}
 .sl-t{white-space:nowrap}
+/* Stern-Symbol */
+.sl-z.stern{display:grid;place-items:center;align-content:center;gap:0;background:radial-gradient(circle,#f3e8ff,#c9a6ff 75%)}.sl-z.stern b{font-size:1.5em;line-height:1;filter:drop-shadow(0 2px 0 #6b2fd6)}.sl-z.stern small{font:800 .4em/1 var(--mono);color:#6b2fd6;letter-spacing:.08em}
+.sl{--k-stern:#a259ff}.sl[data-hit=stern]{--kc:var(--k-stern)}
+/* Level-Leiste */
+.sl-lvl{display:flex;align-items:center;gap:.5em;margin:.25em 0 0;font:800 .8em/1 var(--mono);color:#ffe9a8}
+.sl-lvl b{background:#ffd54a;color:#111827;border-radius:.7em;padding:.3em .55em}.sl-bar{flex:1;height:.6em;border-radius:1em;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+.sl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54a,#ff8a1f);border-radius:inherit;transition:width .6s cubic-bezier(.2,1.2,.4,1)}
+.sl-lvl small{font-size:.9em;opacity:.85;white-space:nowrap}.sl-design{width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.3);cursor:pointer}
+.sl{grid-template-rows:auto auto 1fr auto}
+/* Herr Mertz als Moderator: oben rechts über dem Hebel */
+.sl-mod{position:absolute;right:-2.6em;top:-2.4em;z-index:4;pointer-events:none;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:.2em}
+.sl-mod .teacher-fig{width:3.4em;height:3.4em;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}.sl-mod svg{width:100%;height:100%}
+.sl-mod .t-joy,.sl-mod .t-open,.sl-mod .t-wavy,.sl-mod .t-fx>*{opacity:0}.sl-mod .t-love .t-hearteyes{opacity:1}.sl-mod .teacher-fig:not(.t-love) .t-hearteyes{opacity:0}
+.sl-sag{margin:.5em 0 0;max-width:11em;background:#fff;color:#111827;font-weight:800;font-size:.78em;line-height:1.25;padding:.45em .7em;border-radius:14px 4px 14px 14px;box-shadow:0 3px 0 rgba(0,0,0,.3);transform-origin:100% 0}
+/* Kamera-Zoom auf die letzte Walze */
+.sl-auto{transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.sl.zoom .sl-auto{transform:scale(1.08);transform-origin:82% 55%}.sl.zoom.spannung .sl-auto{transform:scale(1.22)}
+/* Freispiele */
+.sl-fs{position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);z-index:3;white-space:nowrap;font:800 .78em/1 var(--mono);background:linear-gradient(90deg,#a259ff,#6b2fd6);color:#fff;border-radius:1em;padding:.4em .8em;box-shadow:0 0 16px rgba(162,89,255,.8)}
+.sl.freispiel{background:radial-gradient(circle at 50% 35%,#7b3ad9,#2a0f57 75%)}
+.sl.freispiel .sl-serie{top:-2.6em}
+.sl-banner{position:absolute;left:50%;top:42%;z-index:8;transform:translate(-50%,-50%);text-align:center;pointer-events:none;white-space:nowrap}
+.sl-banner b{display:block;font:400 2.3em/1 var(--display);color:#ffd54a;-webkit-text-stroke:2px #111827;text-shadow:0 5px 0 #111827,0 0 30px rgba(255,213,74,.8)}
+.sl-banner small{display:inline-block;margin-top:.4em;font-weight:800;background:#111827;color:#fff;border-radius:1em;padding:.35em .8em}
+.sl-banner.bonus b{color:#e7d3ff;animation:swrb 1s linear infinite}
+/* Automaten-Designs (ab Level 3, 6, 10, 15) */
+.sl.design-neon{background:radial-gradient(circle at 50% 35%,#3a0b5e,#0b0420 75%)}
+.sl.design-neon .sl-auto{background:#160a30;box-shadow:inset 0 0 0 3px #25f4ee,0 0 22px rgba(37,244,238,.6),0 0 40px rgba(254,44,85,.35),0 7px 0 #000}
+.sl.design-neon .sl-lampen i{background:#25f4ee;box-shadow:0 0 8px #25f4ee}.sl.design-neon .sl-kopf b{color:#25f4ee;text-shadow:0 0 12px #25f4ee,0 3px 0 #000}
+.sl.design-gold{background:radial-gradient(circle at 50% 35%,#3d2a05,#0c0800 75%)}
+.sl.design-gold .sl-auto{background:linear-gradient(135deg,#fff3c4,#e9b52f 30%,#b8860b 55%,#ffd54a 75%,#fff3c4);box-shadow:inset 0 0 0 4px #5a3d00,0 0 30px rgba(255,213,74,.5),0 7px 0 #000}
+.sl.design-weltraum{background:radial-gradient(circle at 70% 20%,rgba(162,89,255,.5),transparent 45%),radial-gradient(circle at 20% 80%,rgba(37,198,244,.35),transparent 50%),radial-gradient(circle,#fff 0 1px,transparent 1.5px) 0 0/40px 46px,#0b1026}
+.sl.design-weltraum .sl-auto{background:linear-gradient(160deg,#dfe7f5,#8fa3c7 50%,#5a6b8f);box-shadow:inset 0 0 0 4px #1d2440,0 0 24px rgba(143,163,199,.5),0 7px 0 #000}
+.sl.design-regenbogen .sl-auto{background:linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#2fd56b,#25c6f4,#5b6bff,#c45bff,#ff3b3b);background-size:300% 100%;animation:slrb 4s linear infinite}
+@media (prefers-reduced-motion:reduce){.sl-auto{transition:none}.sl.design-regenbogen .sl-auto{animation:none}}
