@@ -53,3 +53,57 @@
 .rv-m-alle{color:#ff5c7a!important}
 @media (prefers-reduced-motion:reduce){.rv-alles.sicher,.rv-toast{animation:none}}
 .rv-menge:has(.rv-m-alle){grid-template-columns:repeat(5,minmax(0,1fr))}.rv-m-alle{white-space:nowrap;font-size:.9em}
+/* ===== Trading-Terminal (MertzCash) ===== */
+.v-cash{background:#131722}.v-cash .hy-home{background:#131722}
+.tv{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#131722;color:#d1d4dc;font:500 13px/1.3 -apple-system,"Inter Tight",system-ui,sans-serif}
+.tv .up{color:#26a69a}.tv .dn{color:#ef5350}
+.tv-top{display:flex;flex-wrap:wrap;align-items:center;gap:.4em .8em;padding:.45em .7em;border-bottom:1px solid #2a2e39;background:#131722}
+.tv-sym{display:flex;align-items:baseline;gap:.45em;min-width:0;flex:1 1 100%}
+.tv-sym b{font-size:1.15em;color:#fff}.tv-sym small{color:#787b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-sym strong{margin-left:auto;font:700 1.15em/1 ui-monospace,monospace}.tv-sym em{font:700 .9em/1 ui-monospace,monospace;font-style:normal}
+.tv-logo{width:22px;height:22px;flex:none;border-radius:50%;display:inline-grid;place-items:center;background:var(--f);color:#fff;font:800 9px/1 ui-monospace,monospace;font-style:normal;align-self:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.tv-raum{display:flex;gap:2px;background:#1e222d;border-radius:6px;padding:2px}
+.tv .tv-raum button{border:0;background:none;color:#787b86;font:700 12px/1 ui-monospace,monospace;padding:.5em .7em;border-radius:4px;cursor:pointer;min-height:30px}
+.tv .tv-raum button.an{background:#2962ff;color:#fff}
+.tv-ind{color:#787b86;font-size:12px}
+.tv-depot{margin-left:auto;font-size:12px;color:#787b86}.tv-depot b{color:#d1d4dc;font-family:ui-monospace,monospace}
+.tv-haupt{min-height:0;overflow:auto;display:flex;flex-direction:column}
+.tv-chart{position:relative;flex:none;height:max(300px,52dvh)}
+.tv-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tv-legende{position:absolute;left:8px;top:6px;display:grid;gap:2px;font:600 10px/1.2 ui-monospace,monospace;color:#787b86;pointer-events:none}.tv-legende i{font-style:normal}
+.tv-seite{display:flex;flex-direction:column;border-top:1px solid #2a2e39}
+.tv-seite section{border-bottom:1px solid #2a2e39;padding:.6em .7em}
+.tv-wkopf,.tv-w{display:grid;grid-template-columns:1.25fr 1fr 1fr .8fr;gap:.3em;align-items:center}
+.tv-wkopf{font-size:11px;color:#787b86;padding:0 .3em .3em}.tv-wkopf span:not(:first-child),.tv-w span:not(:first-child){text-align:right}
+.tv-wliste{display:grid}
+.tv .tv-w{border:0;background:none;color:#d1d4dc;padding:.45em .3em;border-radius:4px;font:600 12px/1.2 ui-monospace,monospace;cursor:pointer;min-height:34px;text-align:left}
+.tv .tv-w:hover{background:#1e222d}.tv .tv-w.an{background:#2a2e39;box-shadow:inset 2px 0 0 #2962ff}
+.tv-w span:first-child{display:flex;align-items:center;gap:.4em}.tv-w b{color:#fff}.tv-w sup{color:#ffd54a;font-size:9px}
+.tv-mk{width:7px;height:7px;border-radius:1px;background:#ef5350;flex:none}.tv-mk.up{background:#26a69a}
+.tv-dkopf{display:flex;gap:.5em;align-items:center}.tv-dkopf b{display:block;color:#fff}.tv-dkopf small{color:#787b86;font-size:11px}
+.tv-gross{display:flex;align-items:baseline;gap:.35em;flex-wrap:wrap;margin:.4em 0 .1em}.tv-gross b{font:700 2em/1 ui-monospace,monospace;color:#fff}.tv-gross small{color:#787b86}.tv-gross span{font:700 12px/1 ui-monospace,monospace;flex-basis:100%;margin-top:.3em}
+.tv-offen{margin:.2em 0;font-size:11px;color:#787b86}.tv-offen i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#26a69a;margin-right:.4em;box-shadow:0 0 6px #26a69a}
+.tv-news{margin:.5em 0;padding:.5em .6em;border-radius:6px;background:#2a2e39;font-size:12px;color:#d1d4dc}.tv-news small{display:block;color:#787b86;font-size:10px;margin-bottom:.15em}
+.tv h4{margin:.7em 0 .35em;font-size:12px;color:#fff}
+.tv-kv{display:grid;grid-template-columns:1fr auto;gap:.25em .6em;font-size:12px}.tv-kv span{color:#787b86}.tv-kv b{font-family:ui-monospace,monospace;color:#d1d4dc}
+.tv-perf{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tv-perf div{border-radius:4px;padding:.45em .3em;text-align:center;background:rgba(38,166,154,.18)}.tv-perf div.dn{background:rgba(239,83,80,.18)}
+.tv-perf b{display:block;font:700 12px/1.2 ui-monospace,monospace}.tv-perf small{color:#787b86;font-size:10px}
+.tv-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;font-size:12px}.tv-pos small{display:block;color:#787b86;font-size:10px}.tv-pos b{font-family:ui-monospace,monospace;color:#fff}
+.tv-pos.leer{display:block;color:#787b86}
+.tv-menge{display:flex;gap:4px;margin:.6em 0}.tv .tv-menge button{flex:1;min-height:36px;border:0;border-radius:4px;background:#2a2e39;color:#d1d4dc;font:700 12px/1 ui-monospace,monospace;cursor:pointer}
+.tv .tv-menge button.an{background:#2962ff;color:#fff}.tv .tv-menge .alle{color:#ef5350}.tv .tv-menge .alle.an{background:#ef5350;color:#fff}
+.tv-kv2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tv .tv-kv2 button{min-height:52px;border:0;border-radius:4px;color:#fff;cursor:pointer;display:grid;place-content:center;gap:.15em}
+.tv .tv-kv2 b{font-size:13px;letter-spacing:.05em}.tv .tv-kv2 small{font:600 10px/1 ui-monospace,monospace;opacity:.85}
+.tv .tv-kauf{background:#26a69a}.tv .tv-verk{background:#ef5350}.tv .tv-kv2 button:disabled{opacity:.35;cursor:default}
+.tv .tv-alles{width:100%;margin-top:6px;min-height:42px;border:0;border-radius:4px;background:transparent;color:#ef5350;box-shadow:inset 0 0 0 1px #ef5350;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:0 .8em;cursor:pointer}
+.tv .tv-alles small{font-family:ui-monospace,monospace}.tv .tv-alles.sicher{background:#ef5350;color:#fff}
+.tv-trade.ok-up{animation:tvok .5s ease-out}.tv-trade.ok-dn{animation:tvok2 .5s ease-out}
+@keyframes tvok{from{background:rgba(38,166,154,.35)}}@keyframes tvok2{from{background:rgba(239,83,80,.35)}}
+/* breit (iPad, großer Bildschirm): Chart links, Seitenleiste rechts wie im Profi-Terminal */
+.tv.breit .tv-sym{flex:0 1 auto}.tv.breit .tv-sym strong{margin-left:.6em}
+.tv.breit .tv-haupt{display:grid;grid-template-columns:minmax(0,1fr) 300px;overflow:hidden}
+.tv.breit .tv-chart{height:auto;min-height:0}
+.tv.breit .tv-seite{border-top:0;border-left:1px solid #2a2e39;overflow:auto;min-height:0}
+.tv.breit .tv-trade{order:3}.tv.breit .tv-watch{order:1}.tv.breit .tv-detail{order:2}

@@ -100,17 +100,21 @@ window.Bank = (function () {
     root.dataset.bank = ich;
     function bild() {
       tick();
-      const e = Wallet.e(), sch = schulden(), [st, sf] = scoreText(D.score), netto = e + D.spar - sch;
+      const e = Wallet.e(), sch = schulden(), [st, sf] = scoreText(D.score), depot = window.Boerse ? Boerse.wert() : 0, netto = e + D.spar + depot - sch;
+      const umsatz = (l) => `<div class="bk-log"><span class="bk-uic ${l.n < 0 ? "minus" : "plus"}">${l.n < 0 ? "↑" : "↓"}</span><span>${String(l.g).replace(/[<>&]/g, "")}<small>${new Date(l.t).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><b class="${l.n < 0 ? "minus" : "plus"}">${l.n > 0 ? "+" : l.n < 0 ? "−" : ""}${fmt(Math.abs(l.n))} e⁻</b></div>`;
       let inhalt = "";
       if (tab === "start") {
-        inhalt = `<section class="bk-karte bk-haupt"><small>Kontostand</small><b>${fmt(e)} <i>e⁻</i></b>
-            <div class="bk-zeile"><span>Sparbuch</span><b>${fmt(D.spar)} e⁻</b></div><div class="bk-zeile"><span>Schulden</span><b class="${sch ? "minus" : ""}">${sch ? "−" + fmt(sch) : 0} e⁻</b></div>
-            <div class="bk-zeile gesamt"><span>Vermögen</span><b class="${netto < 0 ? "minus" : ""}">${fmt(netto)} e⁻</b></div></section>
+        inhalt = `<section class="bk-karte bk-girokarte"><div class="bk-gk-kopf"><span class="bk-chip"></span><small>Girokonto · Mertz Bank</small></div>
+            <small>Kontostand</small><b>${fmt(e)} <i>e⁻</i></b><span class="bk-iban">DE42 MRTZ 0000 ${String(4200 + (e % 97)).padStart(4, "0")} 13</span></section>
+          <div class="bk-schnell vier"><button data-tab="kredit"><span>💸</span>Kredit</button><button data-tab="sparen"><span>🐷</span>Sparen</button><button data-depot><span>📈</span>Depot</button><button data-tab="verlauf"><span>🧾</span>Umsätze</button></div>
+          <section class="bk-karte"><div class="bk-kopf"><b>Vermögen</b><span class="${netto < 0 ? "minus" : "plus"}">${fmt(netto)} e⁻</span></div>
+            <div class="bk-vz"><span>Girokonto</span><b>${fmt(e)} e⁻</b></div><div class="bk-vz"><span>Sparbuch</span><b>${fmt(D.spar)} e⁻</b></div>
+            <div class="bk-vz"><span>Aktien-Depot</span><b>${fmt(depot)} e⁻</b></div><div class="bk-vz"><span>Kredite</span><b class="${sch ? "minus" : ""}">${sch ? "−" + fmt(sch) : 0} e⁻</b></div></section>
           ${ueberfaellig() ? `<section class="bk-warn" role="alert"><b>Mahnung!</b> Ein Kredit ist überfällig. Zahl schnell zurück, sonst holt sich das Inkasso dein Geld.</section>` : ""}
+          <section class="bk-karte"><div class="bk-kopf"><b>Letzte Umsätze</b><button class="bk-mehr" data-tab="verlauf">Alle ›</button></div>${Wallet.log().slice(0, 6).map(umsatz).join("")}</section>
           <section class="bk-karte"><div class="bk-kopf"><b>Kredit-Score</b><span style="color:${sf}">${st} · ${D.score}</span></div>
             <div class="bk-score"><i style="width:${D.score}%;background:${sf}"></i></div>
-            <p class="bk-klein">Pünktlich zurückzahlen: +10. Mahnung: −20. Ab 40, 60 und 80 bekommst du größere Kredite.</p></section>
-          <div class="bk-schnell"><button data-tab="kredit"><span>💸</span>Kredit</button><button data-tab="sparen"><span>🐷</span>Sparen</button><button data-tab="verlauf"><span>📄</span>Verlauf</button></div>`;
+            <p class="bk-klein">Pünktlich zurückzahlen: +10. Mahnung: −20. Ab 40, 60 und 80 bekommst du größere Kredite.</p></section>`;
       } else if (tab === "kredit") {
         inhalt = `<section class="bk-karte"><div class="bk-kopf"><b>Deine Kredite</b><span>${D.kredite.length}/${MAX_KREDITE}</span></div>
             ${D.kredite.length ? D.kredite.map((k) => `<div class="bk-kredit ${k.gemahnt ? "mahn" : ""}"><div><b>${k.n}</b><small>noch <span data-rest="${k.nr}">${rest(k.faellig - Date.now())}</span>${k.gemahnt ? " · <em>Mahnung</em>" : ""}</small></div>
@@ -127,12 +131,14 @@ window.Bank = (function () {
           <div class="bk-k2 gross"><button data-ein ${e < 1 ? "disabled" : ""}>Einzahlen</button><button data-ab ${D.spar < 1 ? "disabled" : ""}>Abheben</button></div>
           <p class="bk-klein">Geld auf dem Sparbuch kannst du nicht verzocken. Zinsen gibt es auch, wenn das Handy zu ist (bis zu 12 Stunden auf einmal).</p>`;
       } else {
-        inhalt = `<section class="bk-karte"><div class="bk-kopf"><b>Bank-Verlauf</b></div>${D.log.length ? D.log.map((l) => `<div class="bk-log"><span>${l.g}<small>${new Date(l.t).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><b class="${l.n < 0 ? "minus" : l.n > 0 ? "plus" : ""}">${l.n ? (l.n > 0 ? "+" : "−") + fmt(Math.abs(l.n)) + " e⁻" : ""}</b></div>`).join("") : `<p class="bk-leer">Noch nichts passiert.</p>`}</section>`;
+        inhalt = `<section class="bk-karte"><div class="bk-kopf"><b>Umsätze Girokonto</b><span>${Wallet.log().length}</span></div>${Wallet.log().map(umsatz).join("") || `<p class="bk-leer">Noch keine Umsätze.</p>`}</section>
+          ${D.log.length ? `<section class="bk-karte"><div class="bk-kopf"><b>Sparbuch & Kredite</b></div>${D.log.slice(0, 20).map(umsatz).join("")}</section>` : ""}`;
       }
-      root.innerHTML = `<div class="bk"><header class="bk-top"><span class="bk-logo">${LOGO}</span><b>Mertz Bank</b>${tab !== "start" ? `<button class="bk-zur" data-tab="start" aria-label="Zurück zur Übersicht">‹ Übersicht</button>` : ""}</header>
+      root.innerHTML = `<div class="bk"><header class="bk-top"><span class="bk-logo">${LOGO}</span><b>Mertz Bank</b>${tab !== "start" ? `<button class="bk-zur" data-tab="start" aria-label="Zurück zum Konto">‹ Konto</button>` : ""}</header>
         <div class="bk-body">${inhalt}</div>
-        <nav class="bk-nav">${[["start", "🏦", "Übersicht"], ["kredit", "💸", "Kredit"], ["sparen", "🐷", "Sparen"], ["verlauf", "📄", "Verlauf"]].map(([t, i, n]) => `<button data-tab="${t}" class="${tab === t ? "an" : ""}" ${tab === t ? 'aria-current="page"' : ""}><span>${i}</span>${n}</button>`).join("")}</nav></div>`;
-      root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; bild(); }));
+        <nav class="bk-nav">${[["start", "🏦", "Konto"], ["kredit", "💸", "Kredit"], ["sparen", "🐷", "Sparen"], ["verlauf", "🧾", "Umsätze"]].map(([t, i, n]) => `<button data-tab="${t}" class="${tab === t ? "an" : ""}" ${tab === t ? 'aria-current="page"' : ""}><span>${i}</span>${n}</button>`).join("")}</nav></div>`;
+      root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; bild(); const bd = root.querySelector(".bk-body"); if (bd) bd.scrollTop = 0; }));
+      const dp = root.querySelector("[data-depot]"); if (dp) dp.onclick = () => { if (window.Handy && Handy.app) Handy.app("cash"); };
       root.querySelectorAll("[data-nimm]").forEach((b) => (b.onclick = () => {
         const k = aufnehmen(b.dataset.nimm); if (!k) return;
         const T = window.AtomSlot && AtomSlot.Ton; if (T) T.gewinn(1);
