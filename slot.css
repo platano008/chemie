@@ -366,3 +366,19 @@
 .ov-blitz{position:absolute;inset:0;z-index:21;pointer-events:none;opacity:0}
 .sl.mini .ov-t,.sl.mini .sl-ticker{display:none}
 @media (prefers-reduced-motion:reduce){.sl-ov,.sl-ticker span,.sl-lampen i,.sl-auto::after,.sl-kopf b,.sl.dreht .sl-w::after{animation:none!important}.sl.ov-party,.sl.dreht .sl-auto{animation:none!important}}
+/* ===== NOCH MEHR ===== */
+.ov-spot{position:absolute;left:30%;top:-10%;width:40%;height:130%;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 75%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;animation:ovspot 4s ease-in-out infinite alternate;mix-blend-mode:screen}
+.ov-spot.b{left:30%;animation-delay:-2s;animation-duration:5s;background:linear-gradient(180deg,rgba(255,213,74,.3),transparent 75%)}
+@keyframes ovspot{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+.sl.dreht .ov-spot{animation-duration:.9s}.sl.ov-party .ov-spot{animation-duration:.5s}
+.ov-vign{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,transparent 35%,rgba(229,56,59,.75) 85%)}
+.sl.spannung .ov-vign{animation:ovherz .55s ease-in-out infinite}@keyframes ovherz{0%,100%{opacity:.2}30%{opacity:1}45%{opacity:.4}60%{opacity:.9}}
+.ov-emoji.klein{font-size:1.2em}
+.ov-schnuppe{width:120px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff,#ffd54a);box-shadow:0 0 12px #fff;z-index:2}
+.ov-welle{width:40px;height:40px;border-radius:50%;border:8px solid rgba(255,255,255,.85);z-index:21}
+.sl.dreht .sl-walzen{animation:ovrappel .1s linear infinite}@keyframes ovrappel{50%{transform:translateY(1px)}}
+.sl.dreht .sl-kopf b{animation:ovrgb .18s steps(2) infinite}@keyframes ovrgb{0%{text-shadow:-3px 0 #ff4d6d,3px 0 #4fb3ff,0 3px 0 var(--ink)}100%{text-shadow:3px 0 #ff4d6d,-3px 0 #4fb3ff,0 3px 0 var(--ink)}}
+.sl.ov-party .sl-kopf b{animation:ovrgb .12s steps(2) infinite}
+.sl.ov-party .sl-auto{scale:1.02}
+.sl.ov-party .sl-einsatz button,.sl.ov-party .sl-plan span{animation:ovhuepf .3s ease-in-out infinite alternate}@keyframes ovhuepf{to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.ov-spot,.ov-vign,.sl.dreht .sl-walzen,.sl.dreht .sl-kopf b,.sl.ov-party .sl-einsatz button,.sl.ov-party .sl-plan span{animation:none!important}}
