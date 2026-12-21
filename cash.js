@@ -156,7 +156,7 @@ window.ECash = (function () {
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const K = kerzen(sym, raum), C = K.map((x) => x.c), m9 = ma(C, 9), m21 = ma(C, 21), n = K.length;
-    const AX = 58, TX = 18, cw = W - AX, hMain = H - TX;
+    const S = document.body.classList.contains("ipad") ? 1.4 : 1, AX = Math.round(58 * S), TX = Math.round(18 * S), cw = W - AX, hMain = H - TX;
     g.fillStyle = "#131722"; g.fillRect(0, 0, W, H);
     g.strokeStyle = "#1e222d"; g.lineWidth = 1;
     for (let i = 1; i < 6; i++) { const x = Math.round((cw * i) / 6) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, hMain); g.stroke(); }
@@ -164,8 +164,8 @@ window.ECash = (function () {
     const werte = K.flatMap((x) => [x.h, x.l]).concat(ein ? [ein] : []);
     let lo = Math.min(...werte), hi = Math.max(...werte); const sp = (hi - lo) || 1; lo -= sp * 0.1; hi += sp * 0.08;
     const y = (v) => 10 + (1 - (v - lo) / (hi - lo)) * (hMain * 0.8 - 14);
-    g.font = "10px ui-monospace,monospace";
-    for (let i = 0; i <= 5; i++) { const v = lo + ((hi - lo) * i) / 5, yy = Math.round(y(v)) + 0.5; g.strokeStyle = "#1e222d"; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.fillStyle = "#787b86"; g.textAlign = "left"; g.fillText(f2(v), cw + 6, yy + 3); }
+    g.font = `${Math.round(10 * S)}px ui-monospace,monospace`;
+    for (let i = 0; i <= 5; i++) { const v = lo + ((hi - lo) * i) / 5, yy = Math.round(y(v)) + 0.5; g.strokeStyle = "#1e222d"; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.fillStyle = "#787b86"; g.textAlign = "left"; g.fillText(f2(v), cw + 6, yy + 3 * S); }
     const bw = cw / Math.max(n, 1), x = (i) => i * bw + bw / 2;
     if (ein) { // Positions-Box: grün über dem Einstieg, rot darunter
       const x0 = cw * 0.62, ye = y(ein), last = K[n - 1].c, oben = y(Math.max(last, ein) + sp * 0.25), unten = y(Math.min(last, ein) - sp * 0.18);
@@ -181,13 +181,13 @@ window.ECash = (function () {
     });
     const linie = (A, farbe) => { g.strokeStyle = farbe; g.lineWidth = 1.4; g.beginPath(); let an = false; A.forEach((v, i) => { if (v == null) return; if (!an) { g.moveTo(x(i), y(v)); an = true; } else g.lineTo(x(i), y(v)); }); g.stroke(); g.lineWidth = 1; };
     linie(m9, "#f7f7f7"); linie(m21, "#ff9800");
-    const schild = (v, farbe, text, dunkel) => { const yy = Math.round(y(v)) + 0.5; g.setLineDash([4, 3]); g.strokeStyle = farbe; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.setLineDash([]); g.fillStyle = farbe; g.fillRect(cw, yy - 8, AX, 16); g.fillStyle = dunkel ? "#131722" : "#fff"; g.font = "bold 10px ui-monospace,monospace"; g.fillText(text, cw + 5, yy + 3.5); };
+    const schild = (v, farbe, text, dunkel) => { const yy = Math.round(y(v)) + 0.5; g.setLineDash([4, 3]); g.strokeStyle = farbe; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.setLineDash([]); g.fillStyle = farbe; g.fillRect(cw, yy - 8 * S, AX, 16 * S); g.fillStyle = dunkel ? "#131722" : "#fff"; g.font = `bold ${Math.round(10 * S)}px ui-monospace,monospace`; g.fillText(text, cw + 5, yy + 3.5 * S); };
     if (ein) schild(ein, "#ffd54a", f2(ein), true);
     const last = K[n - 1]; schild(last.c, last.c >= last.o ? UP : DN, f2(last.c));
     g.fillStyle = "#131722"; g.fillRect(0, hMain, W, TX); g.strokeStyle = "#2a2e39"; g.beginPath(); g.moveTo(0, hMain + 0.5); g.lineTo(W, hMain + 0.5); g.stroke();
-    g.fillStyle = "#787b86"; g.font = "9px ui-monospace,monospace"; g.textAlign = "center";
+    g.fillStyle = "#787b86"; g.font = `${Math.round(9 * S)}px ui-monospace,monospace`; g.textAlign = "center";
     const spanne = K[n - 1].t - K[0].t;
-    for (let i = 0; i < n; i += Math.max(1, Math.round(n / 6))) g.fillText(zeitTxt(K[i].t, raum, spanne), x(i), H - 5);
+    for (let i = 0; i < n; i += Math.max(1, Math.round(n / 6))) g.fillText(zeitTxt(K[i].t, raum, spanne), x(i), H - 5 * S);
     g.textAlign = "left";
   }
   // kleine Kurslinie für die Startseite

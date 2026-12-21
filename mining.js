@@ -112,27 +112,27 @@ window.Mining = (function () {
       const ch = window.Boerse ? Boerse.aenderung("MRC", 40) : 0;
       let inhalt;
       if (tab === "farm") {
-        inhalt = `<section class="mn-raum ${aktiv ? "laeuft" : ""} ${D.oc && aktiv ? "oc" : ""} ${heiss ? "heiss" : ""}">
+        inhalt = `<div class="mn-links"><section class="mn-raum ${aktiv ? "laeuft" : ""} ${D.oc && aktiv ? "oc" : ""} ${heiss ? "heiss" : ""}">
             <div class="mn-regal">${liste.length ? liste.map((x, i) => rigSvg(x, i, heiss, aktiv)).join("") : `<p class="mn-leer">Noch keine Rechner. Kauf unten deinen ersten Toaster-PC!</p>`}</div>
             ${aktiv ? `<div class="mn-coins" aria-hidden="true">${Array.from({ length: D.oc ? 7 : 4 }, (_, i) => `<i style="--i:${i}">M</i>`).join("")}</div>` : ""}
             ${warnung && Date.now() < warnung.bis ? `<div class="mn-warn ${warnung.feuer ? "feuer" : ""}" role="alert">${warnung.t}</div>` : ""}</section>
           <section class="mn-wallet"><small>Geschürft</small><b class="mn-zahl">${D.coins.toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <i>MRC</i></b>
             <span><i class="mn-eq">≈ ${f2(D.coins * k)} e⁻</i> · 1 MRC = ${f2(k)} e⁻ <em class="${ch >= 0 ? "plus" : "minus"}">${ch >= 0 ? "▲" : "▼"} ${Math.abs(ch * 100).toFixed(1).replace(".", ",")}%</em></span>
             <div class="mn-vk"><button data-vk=".5" ${D.coins * k < 1 ? "disabled" : ""}>Hälfte verkaufen</button><button data-vk="1" class="alle ${Date.now() < sicher ? "sicher" : ""}" ${D.coins * k < 1 ? "disabled" : ""}>${Date.now() < sicher ? "Wirklich alles?" : `Alles verkaufen · ${fmt(D.coins * k)} e⁻`}</button></div></section>
-          <section class="mn-stats">
+          </div><div class="mn-rechts"><section class="mn-stats">
             <div><small>Hashrate</small><b>${f2(r)}</b><span>MRC/min</span></div>
             <div><small>Strom</small><b class="minus">−${fmt(sp)}</b><span>e⁻/min</span></div>
             <div><small>Gewinn</small><b class="${gewinn >= 0 ? "plus" : "minus"}">${gewinn >= 0 ? "+" : "−"}${fmt(Math.abs(gewinn))}</b><span>e⁻/min</span></div></section>
           <section class="mn-temp ${heiss ? "heiss" : warm ? "warm" : ""}"><div class="mn-tk"><b>${Math.round(T)} °C</b><small>${heiss ? "GEFAHR! Gleich brennt was durch" : warm ? "Wird warm…" : "Alles cool"}</small></div>
             <i class="mn-tbar"><i style="width:${Math.min(100, T)}%"></i><em style="left:85%"></em></i>
             <div class="mn-schalter"><button data-an class="${D.an ? "an" : ""}" aria-pressed="${D.an}">${D.an ? "⏻ Läuft" : "⏻ Aus"}</button><button data-oc class="oc ${D.oc ? "an" : ""}" aria-pressed="${D.oc}" ${anzahl() ? "" : "disabled"}>⚡ Übertakten ${D.oc ? "AN" : "aus"}</button></div>
-            <p class="mn-klein">Übertakten: ×1,8 Coins, doppelter Strom, viel mehr Hitze. Ab 100 °C brennt dein teuerster Rechner durch.</p></section>`;
+            <p class="mn-klein">Übertakten: ×1,8 Coins, doppelter Strom, viel mehr Hitze. Ab 100 °C brennt dein teuerster Rechner durch.</p></section></div>`;
       } else {
         const kk = KUEHL[D.kuehl + 1];
-        inhalt = `<section class="mn-karte"><h3>Rechner kaufen</h3>${RIGS.map((x) => { const p = preis(x), n = D.rigs[x.id] || 0; return `<div class="mn-ang" style="--f:${x.f}"><span class="mn-ab">${rigSvg(x, 0, false, true)}</span><span><b>${x.n}${n ? ` <sup>×${n}</sup>` : ""}</b><small>${x.t}</small><em>${f2(x.c)} MRC/min · Strom ${fmt(x.w)} e⁻/min</em></span><button class="mn-kauf" data-kauf="${x.id}" ${Wallet.e() < p ? "disabled" : ""}><b>${fmt(p)}</b><small>e⁻</small></button></div>`; }).join("")}<p class="mn-klein">Jeder weitere Rechner der gleichen Sorte kostet 15 % mehr.</p></section>
-          <section class="mn-karte"><h3>Kühlung <small>${KUEHL[D.kuehl].e} ${KUEHL[D.kuehl].n} · −${KUEHL[D.kuehl].k} °C</small></h3>
+        inhalt = `<div class="mn-links"><section class="mn-karte"><h3>Rechner kaufen</h3>${RIGS.map((x) => { const p = preis(x), n = D.rigs[x.id] || 0; return `<div class="mn-ang" style="--f:${x.f}"><span class="mn-ab">${rigSvg(x, 0, false, true)}</span><span><b>${x.n}${n ? ` <sup>×${n}</sup>` : ""}</b><small>${x.t}</small><em>${f2(x.c)} MRC/min · Strom ${fmt(x.w)} e⁻/min</em></span><button class="mn-kauf" data-kauf="${x.id}" ${Wallet.e() < p ? "disabled" : ""}><b>${fmt(p)}</b><small>e⁻</small></button></div>`; }).join("")}<p class="mn-klein">Jeder weitere Rechner der gleichen Sorte kostet 15 % mehr.</p></section></div>
+          <div class="mn-rechts"><section class="mn-karte"><h3>Kühlung <small>${KUEHL[D.kuehl].e} ${KUEHL[D.kuehl].n} · −${KUEHL[D.kuehl].k} °C</small></h3>
             ${kk ? `<div class="mn-ang"><span class="mn-ab mn-emoji">${kk.e}</span><span><b>${kk.n}</b><small>Senkt die Temperatur um ${kk.k} °C.</small></span><button class="mn-kauf" data-kuehl ${Wallet.e() < kk.p ? "disabled" : ""}><b>${fmt(kk.p)}</b><small>e⁻</small></button></div>` : `<p class="mn-klein">🧊 Beste Kühlung schon gekauft.</p>`}</section>
-          <section class="mn-karte"><h3>Statistik</h3><div class="mn-kv"><span>Rechner</span><b>${anzahl()}</b><span>Insgesamt geschürft</span><b>${f2(D.total)} MRC</b><span>Durchgebrannt</span><b>${D.kaputt}</b></div></section>`;
+          <section class="mn-karte"><h3>Statistik</h3><div class="mn-kv"><span>Rechner</span><b>${anzahl()}</b><span>Insgesamt geschürft</span><b>${f2(D.total)} MRC</b><span>Durchgebrannt</span><b>${D.kaputt}</b></div></section></div>`;
       }
       root.innerHTML = `<div class="mn ${D.oc && aktiv ? "oc" : ""}"><header class="mn-kopf"><b>Mertz<span>Mining</span></b><span class="mn-geld">${fmt(Wallet.e())} e⁻</span></header>
         <div class="mn-body">${inhalt}</div>

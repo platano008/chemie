@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
 <title>Mertz-Handy</title>
-<link rel="stylesheet" href="../style.css?v=1797871976">
-<link rel="stylesheet" href="../struktur.css?v=1797871976">
-<link rel="stylesheet" href="../finish.css?v=1797871976">
-<link rel="stylesheet" href="../feier.css?v=1797871976">
-<link rel="stylesheet" href="../lernzettel.css?v=1797871976">
-<link rel="stylesheet" href="../labor.css?v=1797871976">
-<link rel="stylesheet" href="../handy.css?v=1797871976">
-<link rel="stylesheet" href="../tikstoff.css?v=1797871976">
-<link rel="stylesheet" href="../cbahn.css?v=1797871976">
-<link rel="stylesheet" href="../katapult.css?v=1797871976">
-<link rel="stylesheet" href="../slot.css?v=1797871976">
-<link rel="stylesheet" href="../cash.css?v=1797871976">
-<link rel="stylesheet" href="../store.css?v=1797871976">
-<link rel="stylesheet" href="../ninja.css?v=1797871976">
-<link rel="stylesheet" href="../roulette.css?v=1797871976">
-<link rel="stylesheet" href="../bank.css?v=1797871976">
-<link rel="stylesheet" href="../immo.css?v=1797871976">
-<link rel="stylesheet" href="../mining.css?v=1797871976">
+<link rel="stylesheet" href="../style.css?v=1797872725">
+<link rel="stylesheet" href="../struktur.css?v=1797872725">
+<link rel="stylesheet" href="../finish.css?v=1797872725">
+<link rel="stylesheet" href="../feier.css?v=1797872725">
+<link rel="stylesheet" href="../lernzettel.css?v=1797872725">
+<link rel="stylesheet" href="../labor.css?v=1797872725">
+<link rel="stylesheet" href="../handy.css?v=1797872725">
+<link rel="stylesheet" href="../tikstoff.css?v=1797872725">
+<link rel="stylesheet" href="../cbahn.css?v=1797872725">
+<link rel="stylesheet" href="../katapult.css?v=1797872725">
+<link rel="stylesheet" href="../slot.css?v=1797872725">
+<link rel="stylesheet" href="../cash.css?v=1797872725">
+<link rel="stylesheet" href="../store.css?v=1797872725">
+<link rel="stylesheet" href="../ninja.css?v=1797872725">
+<link rel="stylesheet" href="../roulette.css?v=1797872725">
+<link rel="stylesheet" href="../bank.css?v=1797872725">
+<link rel="stylesheet" href="../immo.css?v=1797872725">
+<link rel="stylesheet" href="../mining.css?v=1797872725">
 <style>
   /* Eigenes Spiel: nur das Handy, immer offen, kein Weglegen */
   html,body{margin:0;height:100%;overflow:hidden;background:#0d111c}
@@ -58,6 +58,7 @@
   /* Slot auf dem iPad: ganze Breite, größere Knöpfe; quer Automat links, Bedienfeld rechts */
   body.ipad .hy-phone.v-slot .hy-screen{width:100%!important}
   body.ipad .hy-phone.v-cash .hy-screen{width:100%!important}
+  body.ipad .hy-phone.v-immo .hy-screen,body.ipad .hy-phone.v-mining .hy-screen{width:100%!important}
   body.ipad .sl-plan .sl-ico.pi{width:2.2em;height:2.2em;vertical-align:-.75em}body.ipad .sl-plan span{padding:.3em .6em;font-size:1.2em;border-radius:1em}
   body.ipad .sl{padding:.6em 2.2em 1.4em;font-size:1.05em;background:radial-gradient(70% 60% at 40% 40%,#c21d35,#5a0b17 80%)}
   body.ipad .sl-kopf b{font-size:2em}.ipad .sl-e{font-size:1.15em}.ipad .sl-ton{width:48px;height:48px}
@@ -104,33 +105,33 @@
     pruefen(); addEventListener("resize", pruefen);
   })();
 </script>
-<script src="../solo.js?v=1797871976"></script>
-<script src="../obst.js?v=1797871976"></script>
-<script src="../net.js?v=1797871976"></script>
-<script src="../wallet.js?v=1797871976"></script>
-<script src="../lernzettel.js?v=1797871976"></script>
-<script src="../teacher.js?v=1797871976"></script>
-<script src="../snow.js?v=1797871976" defer></script>
-<script src="../avatar.js?v=1797871976"></script>
-<script src="../struktur.js?v=1797871976"></script>
-<script src="../builder.js?v=1797871976"></script>
-<script src="../games.js?v=1797871976"></script>
-<script src="../uebungen.js?v=1797871976"></script>
-<script src="../dev.js?v=1797871976"></script>
-<script src="../finish.js?v=1797871976"></script>
-<script src="../feier.js?v=1797871976"></script>
-<script src="../labor.js?v=1797871976"></script>
-<script src="../tikstoff.js?v=1797871976"></script>
-<script src="../cbahn.js?v=1797871976"></script>
-<script src="../katapult.js?v=1797871976"></script>
-<script src="../slot.js?v=1797871976"></script>
-<script src="../cash.js?v=1797871976"></script>
-<script src="../store.js?v=1797871976"></script>
-<script src="../ninja.js?v=1797871976"></script>
-<script src="../roulette.js?v=1797871976"></script>
-<script src="../bank.js?v=1797871976"></script>
-<script src="../immo.js?v=1797871976"></script>
-<script src="../mining.js?v=1797871976"></script>
-<script src="../handy.js?v=1797871976"></script>
+<script src="../solo.js?v=1797872725"></script>
+<script src="../obst.js?v=1797872725"></script>
+<script src="../net.js?v=1797872725"></script>
+<script src="../wallet.js?v=1797872725"></script>
+<script src="../lernzettel.js?v=1797872725"></script>
+<script src="../teacher.js?v=1797872725"></script>
+<script src="../snow.js?v=1797872725" defer></script>
+<script src="../avatar.js?v=1797872725"></script>
+<script src="../struktur.js?v=1797872725"></script>
+<script src="../builder.js?v=1797872725"></script>
+<script src="../games.js?v=1797872725"></script>
+<script src="../uebungen.js?v=1797872725"></script>
+<script src="../dev.js?v=1797872725"></script>
+<script src="../finish.js?v=1797872725"></script>
+<script src="../feier.js?v=1797872725"></script>
+<script src="../labor.js?v=1797872725"></script>
+<script src="../tikstoff.js?v=1797872725"></script>
+<script src="../cbahn.js?v=1797872725"></script>
+<script src="../katapult.js?v=1797872725"></script>
+<script src="../slot.js?v=1797872725"></script>
+<script src="../cash.js?v=1797872725"></script>
+<script src="../store.js?v=1797872725"></script>
+<script src="../ninja.js?v=1797872725"></script>
+<script src="../roulette.js?v=1797872725"></script>
+<script src="../bank.js?v=1797872725"></script>
+<script src="../immo.js?v=1797872725"></script>
+<script src="../mining.js?v=1797872725"></script>
+<script src="../handy.js?v=1797872725"></script>
 </body>
 </html>

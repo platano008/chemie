@@ -135,15 +135,15 @@ window.Immo = (function () {
       let inhalt = "";
       if (tab === "stadt") {
         const ids = HAEUSER.filter((h) => D.hab[h.id]);
-        inhalt = `${stadt()}
+        inhalt = `<div class="im-links">${stadt()}
           <section class="im-kasse"><div><small>Mietkasse</small><b class="im-zahl">${fmt(k)} <i>e⁻</i></b><span>+${fmt(ms)} e⁻ pro Minute</span></div><button class="im-ein" ${k < 1 ? "disabled" : ""}>💰 Einsammeln</button></section>
           ${boom ? `<section class="im-boom">🔥 <b>BOOM!</b> ${H(boom.id).n} bringt gerade dreifache Miete · noch ${Math.max(1, Math.ceil((boom.bis - Date.now()) / 1000))} s</section>` : ""}
-          ${sel && D.hab[sel] ? detail(sel) : ""}
+          </div><div class="im-rechts">${sel && D.hab[sel] ? detail(sel) : ""}
           <section class="im-karte"><h3>Meine Häuser <small>${ids.length}/${HAEUSER.length} · Wert ${fmt(wert())} e⁻</small></h3>
-            ${ids.length ? ids.map((h) => zeile(h.id)).join("") : `<p class="im-hinweis">Du hast noch keine Häuser. Schau im Markt vorbei.</p>`}</section>`;
+            ${ids.length ? ids.map((h) => zeile(h.id)).join("") : `<p class="im-hinweis">Du hast noch keine Häuser. Schau im Markt vorbei.</p>`}</section></div>`;
       } else {
-        inhalt = `<section class="im-index"><div><small>Immo-Index</small><b class="${idx >= 1 ? "plus" : "minus"}">${(idx * 100).toFixed(0)}</b><span>${idx > 1.08 ? "Teuer – gut zum Verkaufen" : idx < 0.92 ? "Billig – gut zum Kaufen" : "Normaler Markt"}</span></div>${idxChart()}</section>
-          <section class="im-karte"><h3>Zu verkaufen</h3>${HAEUSER.map((h) => markt(h)).join("")}</section>`;
+        inhalt = `<div class="im-links"><section class="im-index"><div><small>Immo-Index</small><b class="${idx >= 1 ? "plus" : "minus"}">${(idx * 100).toFixed(0)}</b><span>${idx > 1.08 ? "Teuer – gut zum Verkaufen" : idx < 0.92 ? "Billig – gut zum Kaufen" : "Normaler Markt"}</span></div>${idxChart()}</section></div>
+          <div class="im-rechts"><section class="im-karte"><h3>Zu verkaufen</h3>${HAEUSER.map((h) => markt(h)).join("")}</section></div>`;
       }
       root.innerHTML = `<div class="im"><header class="im-kopf"><b>Mertz<span>Immo</span></b><span class="im-geld">${fmt(Wallet.e())} e⁻</span></header>
         <div class="im-body">${inhalt}</div>
