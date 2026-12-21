@@ -59,6 +59,14 @@ window.Deko = (function () {
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} dispatchEvent(new CustomEvent("deko")); };
   // Profilbild-Rahmen (avatar.js): nur im Store gegen Elektronen, nie in Boxen
   const PROFIL = () => (typeof AV_FRAMES !== "undefined" ? AV_FRAMES.filter((f) => f.shop).map((f) => ({ id: f.id, n: f.label, p: f.shop, r: f.r })) : []);
+  // Mertz-Handy ohne Chemie: die zwei Hintergründe mit Formeln bekommen neutrale Muster
+  if (window.NUR_HANDY) {
+    const pse = WAENDE.find((x) => x.id === "pse"), formel = WAENDE.find((x) => x.id === "formel");
+    if (pse) pse.bg = `${svg("<rect x='3' y='3' width='34' height='34' rx='8' fill='white' fill-opacity='.08' stroke='white' stroke-opacity='.22' stroke-width='2'/><circle cx='20' cy='20' r='5' fill='white' fill-opacity='.25'/>", 40, 40)},linear-gradient(160deg,#1f4e8c,#2f5d9e 50%,#163a6b)`;
+    // Elektronen-Zeichen in Mustern (z. B. Matrix) werden zu $
+    WAENDE.concat(RAHMEN).forEach((x) => { if (x.bg && x.bg.includes("e%E2%81%BB")) x.bg = x.bg.split("e%E2%81%BB").join("%24"); });
+    if (formel) formel.bg = `${svg("<g fill='none' stroke='white' stroke-opacity='.25' stroke-width='3' stroke-linecap='round'><path d='M8 30 q12 -18 24 0 t24 0'/><path d='M60 78 l10 10 l14 -18'/><path d='M14 96 l12 12 M26 96 l-12 12'/></g>", 110, 120)},linear-gradient(160deg,#0f766e,#14b8a6)`;
+  }
   const liste = (typ) => (typ === "wand" ? WAENDE : typ === "profil" ? PROFIL() : RAHMEN);
   const k = (typ, id) => typ + ":" + id;
   const D = {
