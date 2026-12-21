@@ -1,0 +1,52 @@
+/* App Store */
+.hy-apps .app-appstore{background:linear-gradient(160deg,#4fc3ff,#1a6dff)}
+.hy-apps button.frisch i{animation:asneu 1.1s cubic-bezier(.2,1.6,.4,1) both, asglanz 2.2s ease-in-out 1.1s infinite}
+@keyframes asneu{from{transform:scale(0) rotate(-30deg)}}
+@keyframes asglanz{50%{box-shadow:0 0 0 4px #ffd54a,0 0 18px #ffd54a}}
+.as{position:absolute;inset:0;display:flex;flex-direction:column;background:#f2f2f7;color:#111827;font:500 15px/1.3 -apple-system,"Inter Tight",system-ui,sans-serif}
+.as-kopf{padding:.8em 1em .5em;background:#f2f2f7}
+.as-kopf small{color:#8e8e93;font-weight:700;font-size:.72em;letter-spacing:.04em}
+.as-kopf>div{display:flex;justify-content:space-between;align-items:center}
+.as-kopf b{font:800 2em/1.1 -apple-system,"Inter Tight",system-ui,sans-serif;letter-spacing:-.02em}
+.as-geld{font:800 .85em/1 ui-monospace,monospace;background:#111827;color:#ffd54a;padding:.45em .7em;border-radius:99px}
+.as-body{flex:1;overflow:auto;padding:0 .9em 1.4em}
+.as-hero{position:relative;overflow:hidden;margin:.3em 0 1em;padding:1.2em 1.2em 1.3em;border-radius:22px;color:#fff;box-shadow:0 10px 30px #0002;min-height:9.5em}
+.as-hero small{font-weight:800;font-size:.72em;opacity:.85;letter-spacing:.06em}
+.as-hero h2{margin:.15em 0 .2em;font:800 1.7em/1.1 -apple-system,system-ui,sans-serif;max-width:62%}
+.as-hero p{margin:0 0 .9em;max-width:60%;font-size:.88em;opacity:.95}
+.as-hero .as-ic.gross{position:absolute;right:.8em;top:50%;translate:0 -55%;width:6em;height:6em;border-radius:1.4em;rotate:-8deg;box-shadow:0 12px 30px #0004;animation:asschweb 4s ease-in-out infinite}
+@keyframes asschweb{50%{translate:0 -62%;rotate:-3deg}}
+.as-hero.fertig{background:linear-gradient(135deg,#34c759,#0a8f4e)}
+.as-hero .as-k.kauf{background:#fff;color:#111827}
+.as-karte{background:#fff;border-radius:18px;padding:.3em .9em;margin-bottom:1em}
+.as-karte h3{margin:.6em 0 .2em;font-size:1.1em}
+.as-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8em;align-items:center;padding:.65em 0;border-bottom:1px solid #e5e5ea}
+.as-zeile:last-child{border-bottom:0}
+.as-zeile.fokus{animation:asfokus 1.6s ease-in-out 2}
+@keyframes asfokus{50%{background:#fff6cc}}
+.as-zeile.fertig .as-ic{animation:asneu .8s cubic-bezier(.2,1.6,.4,1)}
+.as-ic{display:grid;place-items:center;width:3.4em;height:3.4em;border-radius:.85em;box-shadow:inset 0 0 0 1px #0001;flex:none;font-style:normal}
+.as-ic svg{width:70%;height:70%}
+.as-zeile b{display:block;font-size:1em}.as-zeile small{display:block;color:#8e8e93;font-size:.8em}.as-zeile em{display:block;font-style:normal;color:#ff3b30;font-size:.72em;font-weight:700;margin-top:.15em}
+.as .as-k{border:0;border-radius:99px;min-width:5.6em;min-height:36px;padding:.4em .9em;font:800 .85em/1 -apple-system,system-ui,sans-serif;cursor:pointer;background:#e9eefb;color:#1a6dff;white-space:nowrap}
+.as .as-k.kauf{background:#1a6dff;color:#fff}
+.as .as-k.kauf.arm,.as .as-k:disabled{background:#e5e5ea;color:#8e8e93;cursor:default}
+.as-ring{display:grid;place-items:center;width:36px;height:36px;margin:0 1.2em;border-radius:50%;background:conic-gradient(#1a6dff var(--p,0%),#e5e5ea 0);animation:asring var(--d) linear forwards}
+.as-ring i{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.as-ring i::after{content:"";width:9px;height:9px;border-radius:2px;background:#1a6dff}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+@keyframes asring{to{--p:100%}}
+.as-fuss{color:#8e8e93;font-size:.8em;text-align:center;margin:.4em 1em}
+@media (prefers-reduced-motion:reduce){.as-hero .as-ic.gross,.hy-apps button.frisch i,.as-zeile.fokus,.as-ring{animation:none}}
+body.ipad .as{font-size:20px}
+body.ipad .as .as-k{min-height:48px}
+body.ipad .as-ring{width:48px;height:48px}body.ipad .as-ring i{width:38px;height:38px}
+.as-icw{display:contents}
+.as .as-ic{width:3.4em;height:3.4em;border-radius:.9em;box-shadow:inset 0 0 0 2px var(--ink,#111827),0 3px 0 var(--ink,#111827)}
+.as .as-hero .as-ic.gross{width:6em;height:6em;border-radius:1.4em}
+.as-hero{background:linear-gradient(135deg,#5e60ce,#1a6dff)}
+.as-hero[data-a=mining]{background:linear-gradient(135deg,#2b1d52,#ff4dd2)}
+.as-hero[data-a=immo]{background:linear-gradient(135deg,#ff9a3d,#ff4d6d)}
+.as-hero[data-a=cash]{background:linear-gradient(135deg,#131722,#2962ff)}
+.as-hero[data-a=roulette]{background:linear-gradient(135deg,#0c3b24,#1f9a52)}
+.as-hero[data-a=bank]{background:linear-gradient(135deg,#0f2554,#2a5bd7)}
