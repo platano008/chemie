@@ -89,13 +89,13 @@ window.AtomSlot = (function () {
   const Welt = (function () {
     let cv = null, g = null, W = 0, Hh = 0, laeuft = false;
     const P = [], Q = [], FAR = ["#ffd54a", "#e5383b", "#25f4ee", "#fe2c55", "#00d632", "#ffffff", "#6b3fc4"];
-    function groesse() { const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function groesse() { const dpr = Math.min(matchMedia("(pointer: coarse)").matches ? 1.25 : 2, devicePixelRatio || 1); W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
     function da() {
       if (cv && cv.isConnected) return;
       cv = document.createElement("canvas"); cv.className = "fx-welt"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
       g = cv.getContext("2d"); groesse(); addEventListener("resize", groesse);
     }
-    const teil = (x, y, vx, vy) => { if (P.length > 320) return; // Obergrenze, damit schwache Handys nicht abstürzen
+    const teil = (x, y, vx, vy) => { if (P.length > (matchMedia("(pointer: coarse)").matches ? 160 : 320)) return; // Obergrenze, damit Handys und iPads nicht abstürzen
  const r = Math.random(), typ = r < 0.45 ? "m" : r < 0.85 ? "k" : "f"; P.push({ x, y, vx, vy, typ, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, s: typ === "m" ? 9 + Math.random() * 6 : 4 + Math.random() * 5, c: FAR[(Math.random() * FAR.length) | 0] }); };
     function schleife() {
       let alt = performance.now();
@@ -323,7 +323,15 @@ window.AtomSlot = (function () {
       const tickerText = (extra) => { ticker.innerHTML = `<span>${((extra ? [extra, extra] : []).concat(TXT).join("  ✦  ") + "  ✦  ").repeat(3)}</span>`; };
       tickerText(); $(".sl-auto").prepend(ticker);
       const aus = () => CALM() || !!mini || !da();
-      let n = 0; const MAX = 260;
+      // Touch-Geräte (iPad, Handy) bekommen weniger Teilchen; wird es ruckelig, schaltet der Leistungswächter auf Sparmodus
+      const TOUCH = matchMedia("(pointer: coarse)").matches;
+      let n = 0, MAX = TOUCH ? 110 : 220, Q = TOUCH ? 0.5 : 1, spar = false;
+      const anz = (x) => Math.max(1, Math.round(x * Q));
+      function sparen() { if (spar) return; spar = true; MAX = 45; Q = 0.25; box.classList.add("ov-spar"); }
+      function waechter(ms) { // misst die Bildrate eine Weile; viele langsame Bilder = Sparmodus
+        if (spar) return; let alt = performance.now(), lahm = 0; const ende = alt + ms;
+        (function f(jetzt) { if (lahm >= 6) return sparen(); if (jetzt - alt > 400) lahm += 3; else if (jetzt - alt > 60) lahm++; alt = jetzt; if (jetzt < ende && da()) requestAnimationFrame(f); })(alt);
+      }
       const ZUF = (a) => a[Math.floor(Math.random() * a.length)];
       const FARBEN = ["#ffd54a", "#ff4d6d", "#4fb3ff", "#2fbf6b", "#a259ff", "#ff8a1f", "#fff"];
       function teil(cls, x, y, inhalt, frames, opt) {
@@ -357,7 +365,7 @@ window.AtomSlot = (function () {
       function kick(px) { if (aus()) return; box.animate([{ transform: "none" }, { transform: `translate(${(Math.random() - 0.5) * px}px, ${px * 0.7}px)` }, { transform: `translate(${(Math.random() - 0.5) * px}px, ${-px * 0.4}px)` }, { transform: "none" }], { duration: 260 }); }
       function feuerwerk(dauer) {
         const ende = Date.now() + dauer;
-        (function eins() { if (Date.now() > ende || aus()) return; knall(Math.random() * box.clientWidth, Math.random() * box.clientHeight * 0.6 + 20, 22, 1.2); setTimeout(eins, 220 + Math.random() * 200); })();
+        (function eins() { if (Date.now() > ende || aus()) return; knall(Math.random() * box.clientWidth, Math.random() * box.clientHeight * 0.6 + 20, anz(22), 1.2); setTimeout(eins, (spar ? 500 : TOUCH ? 330 : 220) + Math.random() * 200); })();
       }
       const WOERTER = ["BAM!", "ZACK!", "BOOM!", "KLONK!", "WUMMS!", "POW!", "KRACH!", "PENG!"];
       // Geldkanonen: aus beiden unteren Ecken fliegen Geld und Emojis im Bogen nach oben
@@ -383,7 +391,7 @@ window.AtomSlot = (function () {
           const x = (seite ? a.left : a.right) - bb.left, y = a.top - bb.top + Math.random() * a.height, w = (seite ? Math.PI : 0) + (Math.random() - 0.5) * 1.2, v = 40 + Math.random() * 70;
           const d = teil("ov-funke", x, y, "", [{ transform: "translate(-50%,-50%) scale(1.2)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(w) * v}px), calc(-50% + ${Math.sin(w) * v + 40}px)) scale(0)`, opacity: 0 }], { duration: 650 });
           if (d) d.style.background = ZUF(FARBEN);
-        }, 55);
+        }, spar ? 400 : TOUCH ? 110 : 55);
       }
       // Zwischendurch passiert immer etwas: Sternschnuppe, Blitz, aufsteigendes Geld
       const hype = setInterval(() => {
@@ -397,16 +405,16 @@ window.AtomSlot = (function () {
       }, 2600);
       // Tippen irgendwo im Slot: Glitzer
       box.addEventListener("pointerdown", (e) => { if (aus()) return; const b = box.getBoundingClientRect(); knall(e.clientX - b.left, e.clientY - b.top, 8, 0.45); });
-      return {
+      const api = {
         start() {
-          if (aus()) return; blitz("#fff", 0.3); kick(8); tickerText(ZUF(["DREH!", "LOS GEHT'S!", "KOMM SCHON!", "JETZT!"])); spruehen();
+          if (aus()) return; waechter(1500); blitz("#fff", 0.3); kick(8); tickerText(ZUF(["DREH!", "LOS GEHT'S!", "KOMM SCHON!", "JETZT!"])); spruehen();
           const [x, y] = mitte($(".sl-walzen")); knall(x, y, 10, 1.4);
           $(".sl-auto").animate([{ scale: "1" }, { scale: "1.04" }, { scale: ".98" }, { scale: "1" }], { duration: 420, composite: "add" });
         },
         stopp(i) {
           if (aus()) return;
           const w = s[i].parentNode, [x, y] = mitte(w);
-          knall(x, y, 22, 1 + i * 0.15); kick(6 + i * 4); blitz(ZUF(FARBEN), 0.18);
+          knall(x, y, anz(22), 1 + i * 0.15); kick(6 + i * 4); blitz(ZUF(FARBEN), 0.18);
           for (let k = 0; k < 2; k++) setTimeout(() => knall(x + (Math.random() - 0.5) * 60, y + (Math.random() - 0.5) * 120, 8, 0.6), 80 + k * 90);
           w.classList.remove("ov-stopp"); void w.offsetWidth; w.classList.add("ov-stopp");
           if (Math.random() < 0.55) wort(x, y - 30, ZUF(WOERTER));
@@ -416,14 +424,15 @@ window.AtomSlot = (function () {
           const st = Math.max(1, stufe), [x, y] = mitte($(".sl-walzen"));
           blitz("#fff", 0.45 + st * 0.1); kick(8 + st * 4);
           for (let k = 0; k < st + 1; k++) setTimeout(() => knall(x + (Math.random() - 0.5) * 160, y + (Math.random() - 0.5) * 100, 26, 1 + st * 0.2), k * 160);
-          kanonen(18 + st * 12, stufe >= 4 ? ["💎", "👑", "💰", "💵"] : ["💰", "💵", "🪙", "⭐"]);
+          kanonen(anz(18 + st * 12), stufe >= 4 ? ["💎", "👑", "💰", "💵"] : ["💰", "💵", "🪙", "⭐"]);
           box.querySelectorAll(".sl-z.hit").forEach((z, k) => setTimeout(() => { if (!da()) return; const [zx, zy] = mitte(z); knall(zx, zy, 18, 1.1); }, 120 + k * 140));
           teil("ov-welle", x, y, "", [{ transform: "translate(-50%,-50%) scale(0)", opacity: 0.9 }, { transform: "translate(-50%,-50%) scale(14)", opacity: 0 }], { duration: 900 });
-          regen(12 + st * 14, stufe >= 4 ? ["💎", "👑", "💰", "🔥", "⭐", "🎉"] : ["💰", "⭐", "🎉", "🔥", "🍒", "💵"]);
+          regen(anz(12 + st * 14), stufe >= 4 ? ["💎", "👑", "💰", "🔥", "⭐", "🎉"] : ["💰", "⭐", "🎉", "🔥", "🍒", "💵"]);
           wort(x, y - 80, ZUF(stufe >= 4 ? ["MEGA!!!", "WAHNSINN!", "JACKPOT!!!"] : stufe >= 2 ? ["KRASS!", "BIG!", "OMG!"] : ["NICE!", "YES!", "WIN!", "STARK!"]), true);
           box.classList.remove("ov-party"); void box.offsetWidth; box.classList.add("ov-party", "ov-st" + Math.min(4, st));
           clearTimeout(box._ovT); box._ovT = setTimeout(() => box.classList.remove("ov-party", "ov-st1", "ov-st2", "ov-st3", "ov-st4"), 1800 + st * 900);
-          if (st >= 2) feuerwerk(1500 * st);
+          if (st >= 2) feuerwerk((spar ? 500 : TOUCH ? 900 : 1500) * st);
+          waechter(2500);
           tickerText(st >= 4 ? "💎 JACKPOT GEKNACKT 💎" : st >= 2 ? "🔥 BIG WIN 🔥" : "✔ GEWONNEN");
         },
         niete() {
@@ -433,8 +442,11 @@ window.AtomSlot = (function () {
           for (let k = 0; k < 8; k++) { const w = Math.random() * Math.PI * 2; teil("ov-staub", x, y, "", [{ transform: "translate(-50%,-50%) scale(.6)", opacity: .7 }, { transform: `translate(calc(-50% + ${Math.cos(w) * 40}px), calc(-50% + ${Math.sin(w) * 40}px)) scale(1.8)`, opacity: 0 }], { duration: 700 }); }
           tickerText(ZUF(["NÄCHSTES MAL!", "FAST!", "WEITER!", "GLEICH KOMMT'S!"]));
         },
-        bonus() { if (aus()) return; blitz("#a259ff", 0.6); kick(14); regen(36, ["⭐", "🌟", "✨", "💜"]); kanonen(30, ["⭐", "🌟", "💜", "✨"]); feuerwerk(3200); tickerText("⭐ FREISPIELE ⭐"); }
+        bonus() { if (aus()) return; blitz("#a259ff", 0.6); kick(14); regen(anz(36), ["⭐", "🌟", "✨", "💜"]); kanonen(anz(30), ["⭐", "🌟", "💜", "✨"]); feuerwerk(spar ? 800 : 3200); waechter(3000); tickerText("⭐ FREISPIELE ⭐"); }
       };
+      const sicher = {};
+      Object.keys(api).forEach((k) => (sicher[k] = (...a) => { try { api[k](...a); } catch (e) { sparen(); } }));
+      return sicher;
     })();
     const mitte = (el) => { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2]; };
     function funken(i) { // Funken, wenn Walze i einrastet

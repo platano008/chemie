@@ -318,8 +318,8 @@
 .sl-drei{display:flex;justify-content:center;gap:.3em}.sl-drei .sl-ico{width:64px;height:64px}
 .sl-plan .sl-ico.pi{width:1.9em;height:1.9em;vertical-align:-.65em}
 /* ===== ÜBERLADEN ===== */
-.sl-ov{position:absolute;inset:-20%;z-index:-1;pointer-events:none;overflow:hidden}
-.ov-strahl{position:absolute;left:50%;top:45%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(rgba(255,213,74,.16) 0 8deg,transparent 8deg 22deg);animation:ovdreh 18s linear infinite}
+.sl-ov{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ov-strahl{position:absolute;left:50%;top:45%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;will-change:transform;background:repeating-conic-gradient(rgba(255,213,74,.16) 0 8deg,transparent 8deg 22deg);animation:ovdreh 18s linear infinite}
 .ov-strahl.b{background:repeating-conic-gradient(rgba(255,77,109,.12) 0 5deg,transparent 5deg 30deg);animation-duration:27s;animation-direction:reverse}
 .ov-puls{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,213,74,.25),transparent 55%);animation:ovpuls 1.6s ease-in-out infinite}
 .sl-ov b{position:absolute;left:var(--x);top:var(--y);width:calc(14px * var(--s));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,213,74,.6) 40%,transparent 70%);animation:ovfunkel 3.2s ease-in-out var(--d) infinite}
@@ -327,11 +327,11 @@
 @keyframes ovpuls{50%{opacity:.35;transform:scale(1.08)}}
 @keyframes ovfunkel{0%,100%{opacity:0;transform:scale(.3) translateY(0)}50%{opacity:1;transform:scale(1.2) translateY(-30px)}}
 .sl.dreht .ov-strahl{animation-duration:3s}.sl.dreht .ov-strahl.b{animation-duration:4.5s}.sl.dreht .ov-puls{animation-duration:.45s}
-.sl.ov-party .ov-strahl{animation-duration:1.6s;background:repeating-conic-gradient(#ff4d6d55 0 6deg,#ffd54a44 6deg 12deg,#4fb3ff44 12deg 18deg,#2fbf6b44 18deg 24deg,transparent 24deg 30deg)}
+.sl.ov-party .ov-strahl{animation-duration:1.6s}
 .sl.ov-party .ov-puls{animation-duration:.3s}
-.sl.ov-party{animation:ovbg .5s steps(2) infinite}
+.sl.ov-party .ov-puls{background:radial-gradient(circle at 50% 45%,rgba(255,213,74,.45),rgba(255,77,109,.2) 45%,transparent 70%)}
 @keyframes ovbg{50%{background-color:#5a0b17;box-shadow:inset 0 0 120px 20px rgba(255,213,74,.35)}}
-.sl.ov-st4{animation:ovbg4 .25s steps(2) infinite}@keyframes ovbg4{50%{box-shadow:inset 0 0 160px 40px rgba(162,89,255,.55)}}
+.sl.ov-st4 .ov-puls{background:radial-gradient(circle at 50% 45%,rgba(162,89,255,.6),transparent 70%);animation-duration:.25s}@keyframes ovbg4{50%{box-shadow:inset 0 0 160px 40px rgba(162,89,255,.55)}}
 /* Laufschrift oben am Automaten */
 .sl-ticker{position:relative;width:100%;max-width:100%;min-width:0;contain:inline-size;margin:-.5em 0 .5em;overflow:hidden;white-space:nowrap;background:#111827;border-radius:10px;box-shadow:inset 0 0 0 2px #ffd54a;font:400 .78em/1.9 var(--display);color:#ffd54a;text-shadow:0 0 6px #ff8a1f}
 .sl-ticker span{display:inline-block;padding-left:100%;animation:ovlauf 16s linear infinite}
@@ -343,7 +343,7 @@
 .sl.dreht .sl-lampen i,.sl.ov-party .sl-lampen i{animation-duration:.25s}
 @keyframes ovlampe{0%{background:#fff;box-shadow:0 0 10px 3px #ffd54a}33%{background:#ff4d6d;box-shadow:0 0 10px 3px #ff4d6d}66%{background:#4fb3ff;box-shadow:0 0 10px 3px #4fb3ff}}
 /* Automat: Glanz und Regenbogen-Rand */
-.sl-auto::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) -200% 0/250% 100% no-repeat;animation:ovglanz 3.5s ease-in-out infinite;z-index:5;mix-blend-mode:overlay}
+.sl-auto::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) -200% 0/250% 100% no-repeat;animation:ovglanz 3.5s ease-in-out infinite;z-index:5;opacity:.55}
 @keyframes ovglanz{0%,60%{background-position:-200% 0}100%{background-position:200% 0}}
 .sl.dreht .sl-auto,.sl.ov-party .sl-auto{animation:ovrand .6s linear infinite}
 @keyframes ovrand{0%{box-shadow:inset 0 0 0 4px var(--ink),0 7px 0 var(--ink),0 0 26px 6px #ff4d6d}25%{box-shadow:inset 0 0 0 4px var(--ink),0 7px 0 var(--ink),0 0 26px 6px #ffd54a}50%{box-shadow:inset 0 0 0 4px var(--ink),0 7px 0 var(--ink),0 0 26px 6px #2fbf6b}75%{box-shadow:inset 0 0 0 4px var(--ink),0 7px 0 var(--ink),0 0 26px 6px #4fb3ff}100%{box-shadow:inset 0 0 0 4px var(--ink),0 7px 0 var(--ink),0 0 26px 6px #a259ff}}
@@ -367,7 +367,7 @@
 .sl.mini .ov-t,.sl.mini .sl-ticker{display:none}
 @media (prefers-reduced-motion:reduce){.sl-ov,.sl-ticker span,.sl-lampen i,.sl-auto::after,.sl-kopf b,.sl.dreht .sl-w::after{animation:none!important}.sl.ov-party,.sl.dreht .sl-auto{animation:none!important}}
 /* ===== NOCH MEHR ===== */
-.ov-spot{position:absolute;left:30%;top:-10%;width:40%;height:130%;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 75%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;animation:ovspot 4s ease-in-out infinite alternate;mix-blend-mode:screen}
+.ov-spot{position:absolute;left:30%;top:-10%;width:40%;height:130%;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 75%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;animation:ovspot 4s ease-in-out infinite alternate;will-change:transform}
 .ov-spot.b{left:30%;animation-delay:-2s;animation-duration:5s;background:linear-gradient(180deg,rgba(255,213,74,.3),transparent 75%)}
 @keyframes ovspot{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
 .sl.dreht .ov-spot{animation-duration:.9s}.sl.ov-party .ov-spot{animation-duration:.5s}
@@ -382,3 +382,13 @@
 .sl.ov-party .sl-auto{scale:1.02}
 .sl.ov-party .sl-einsatz button,.sl.ov-party .sl-plan span{animation:ovhuepf .3s ease-in-out infinite alternate}@keyframes ovhuepf{to{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.ov-spot,.ov-vign,.sl.dreht .sl-walzen,.sl.dreht .sl-kopf b,.sl.ov-party .sl-einsatz button,.sl.ov-party .sl-plan span{animation:none!important}}
+
+/* Absturzschutz: Rand blinkt per Umrandung statt per großem Schatten */
+.sl.dreht .sl-auto,.sl.ov-party .sl-auto{animation:ovrand2 .6s steps(1) infinite;outline:4px solid #ff4d6d;outline-offset:3px}
+@keyframes ovrand2{0%{outline-color:#ff4d6d}20%{outline-color:#ffd54a}40%{outline-color:#2fbf6b}60%{outline-color:#4fb3ff}80%{outline-color:#a259ff}}
+.sl.ov-party .sl-auto{scale:none}
+/* Sparmodus (Leistungswächter): ruhiger Hintergrund */
+.sl.ov-spar .ov-strahl.b,.sl.ov-spar .ov-spot,.sl.ov-spar .sl-ov b,.sl.ov-spar .sl-auto::after{display:none}
+.sl.ov-spar .ov-strahl{animation-duration:20s!important}
+.sl.ov-spar.dreht .sl-w::after{display:none}
+@media (pointer:coarse){.sl-ov b:nth-child(n+14){display:none}.ov-emoji{font-size:1.5em}}
