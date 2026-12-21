@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mertzlab – Verbindungstest</title>
+<style>
+  body{margin:0;font:16px/1.4 -apple-system,system-ui,sans-serif;background:#0f172a;color:#e2e8f0}
+  main{max-width:34em;margin:0 auto;padding:1.2em}
+  h1{font-size:1.5em;margin:.2em 0}
+  p{color:#94a3b8}
+  ul{list-style:none;padding:0;display:grid;gap:.5em}
+  li{display:grid;grid-template-columns:2em 1fr auto;gap:.6em;align-items:center;padding:.7em .9em;border-radius:14px;background:#1e293b}
+  li b{display:block}li small{color:#94a3b8}
+  .z{font-size:1.4em;text-align:center}
+  .ms{font:700 .85em ui-monospace,monospace;color:#94a3b8}
+  button{margin-top:1em;width:100%;min-height:48px;border:0;border-radius:14px;background:#22c55e;color:#052e16;font:800 1em system-ui;cursor:pointer}
+  .info{margin-top:1em;padding:.8em 1em;border-radius:14px;background:#1e3a2f;color:#d1fae5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Verbindungstest</h1>
+  <p>Diese Seite prüft, welche Server dein Gerät erreichen darf. Warte, bis alles fertig ist, und mach dann einen Screenshot.</p>
+  <ul id="liste"></ul>
+  <button id="nochmal">Nochmal testen</button>
+  <div class="info" id="info" hidden></div>
+</main>
+<script>
+// Jeder Test: Name, Beschreibung, Funktion, die mit true/false endet
+const TESTS = [
+  ["PeerJS-Server", "wss://0.peerjs.com (Online-App, Live-Quiz)", () => ws("wss://0.peerjs.com:443/peerjs?key=peerjs&id=mertzlab-test-" + Math.random().toString(36).slice(2) + "&token=t&version=1.5.4", (m) => m.includes("OPEN"))],
+  ["PeerJS-Bibliothek", "unpkg.com", () => hol("https://unpkg.com/peerjs@1.5.4/package.json")],
+  ["PeerJS-Bibliothek (Ersatz)", "cdn.jsdelivr.net", () => hol("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/package.json")],
+  ["ntfy", "ntfy.sh (Nachrichten-Dienst)", () => hol("https://ntfy.sh/v1/health")],
+  ["ntfy WebSocket", "wss://ntfy.sh", () => ws("wss://ntfy.sh/mertzlab-test-" + Math.random().toString(36).slice(2) + "/ws", (m) => m.includes("open"))],
+  ["Firebase", "firebaseio.com (Google)", () => hol("https://mertzlab-test-default-rtdb.firebaseio.com/.json", true)],
+  ["Supabase", "supabase.co", () => hol("https://supabase.co", true)],
+  ["Google", "google.com (zum Vergleich)", () => hol("https://www.google.com/favicon.ico", true)],
+  ["GitHub", "github.io (zum Vergleich)", () => hol(location.origin + location.pathname, true)]
+];
+function zeit(p, ms) { return Promise.race([p, new Promise((r) => setTimeout(() => r(false), ms))]); }
+function hol(url, egal) {
+  // egal: jede Antwort zählt (auch 404), nur „gar nicht erreichbar“ ist ein Fehler
+  return zeit(fetch(url, { mode: egal ? "no-cors" : "cors", cache: "no-store" }).then((r) => egal || r.ok).catch(() => false), 8000);
+}
+function ws(url, ok) {
+  return zeit(new Promise((r) => {
+    let s; try { s = new WebSocket(url); } catch (e) { return r(false); }
+    s.onmessage = (e) => { const g = ok(String(e.data)); try { s.close(); } catch (x) {} r(g); };
+    s.onerror = () => r(false); s.onclose = () => r(false);
+  }), 9000);
+}
+async function los() {
+  const ul = document.getElementById("liste"); ul.innerHTML = "";
+  const zeilen = TESTS.map(([n, b]) => { const li = document.createElement("li"); li.innerHTML = `<span class="z">⏳</span><span><b></b><small></small></span><span class="ms"></span>`; li.querySelector("b").textContent = n; li.querySelector("small").textContent = b; ul.appendChild(li); return li; });
+  const erg = await Promise.all(TESTS.map(async ([, , f], i) => { const t = performance.now(); const ok = await f(); zeilen[i].querySelector(".z").textContent = ok ? "✅" : "❌"; zeilen[i].querySelector(".ms").textContent = ok ? Math.round(performance.now() - t) + " ms" : "gesperrt"; return ok; }));
+  const info = document.getElementById("info"); info.hidden = false;
+  info.textContent = erg[0] ? "Der PeerJS-Server ist erreichbar – die Online-App sollte gehen. Wenn nicht, schick einen Screenshot." : "Der PeerJS-Server ist gesperrt. Schick einen Screenshot dieser Seite, dann suche ich einen Weg, der hier funktioniert.";
+}
+document.getElementById("nochmal").onclick = los;
+los();
+</script>
+</body>
+</html>
