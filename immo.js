@@ -331,5 +331,35 @@ window.Immo = (function () {
     function aus() { removeEventListener("immo", neu); removeEventListener("elektronen", neu); removeEventListener("pointermove", zMove); removeEventListener("pointerup", zUp); }
     addEventListener("immo", neu); addEventListener("elektronen", neu);
   }
-  return { start, wert, kasse, mieteSumme, LOTS, _D: () => D };
+  // Fremde Stadt nur ansehen (Online-App): st = "x,y:stufe;…", zurueck() schließt die Ansicht
+  function ansicht(root, st, titel, zurueck) {
+    const fremd = {};
+    String(st || "").split(";").forEach((s) => { const m = /^(\d{1,2},\d{1,2}):([1-3])$/.exec(s); if (m && LOT[m[1]]) fremd[m[1]] = { s: +m[2], k: 0, t: 0, inv: LOT[m[1]].p }; });
+    const altH = D.hab, altB = D.boom; let svgText, wertF = 0;
+    D.hab = fremd; D.boom = null;
+    try { svgText = karte(); wertF = Object.keys(fremd).reduce((a, id) => a + LOT[id].p, 0); } finally { D.hab = altH; D.boom = altB; }
+    root.innerHTML = `<div class="im ansicht"><header class="im-kopf"><button class="im-zur" aria-label="Zurück">‹</button><b></b><span class="im-geld">${Object.keys(fremd).length} 🏠 · ${kurz(wertF)} e⁻</span></header>
+      <div class="im-welt"><div class="im-scroll">${svgText}</div><div class="im-zoom"><button data-z="1.25" aria-label="Hineinzoomen">＋</button><button data-z="0.8" aria-label="Herauszoomen">－</button></div><section class="im-sheet" hidden></section></div></div>`;
+    root.querySelector(".im-kopf b").textContent = titel;
+    const sc = root.querySelector(".im-scroll"), svg = root.querySelector(".im-map"), blatt = root.querySelector(".im-sheet");
+    let zoom = 1;
+    const setZoom = (z, mx, my) => { const alt = zoom, nz = Math.max(Math.max(0.3, (sc.clientWidth / MAPW) * 0.98), Math.min(2.6, z)), ax = mx ?? sc.clientWidth / 2, ay = my ?? sc.clientHeight / 2, wx = (sc.scrollLeft + ax) / alt, wy = (sc.scrollTop + ay) / alt; zoom = nz; svg.setAttribute("width", MAPW * nz); svg.setAttribute("height", MAPH * nz); sc.scrollLeft = wx * nz - ax; sc.scrollTop = wy * nz - ay; };
+    requestAnimationFrame(() => { setZoom(Math.min(1.35, Math.max((sc.clientWidth / MAPW) * 1.5, 0.75))); const F = fuss(5, 6, 1); sc.scrollLeft = F.cx * zoom - sc.clientWidth / 2; sc.scrollTop = (F.cy - 70) * zoom - sc.clientHeight * 0.38; });
+    root.querySelectorAll("[data-z]").forEach((b) => (b.onclick = () => setZoom(zoom * +b.dataset.z)));
+    let pinch = null;
+    sc.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { const [a, b] = e.touches, r = sc.getBoundingClientRect(); pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: zoom, mx: (a.clientX + b.clientX) / 2 - r.left, my: (a.clientY + b.clientY) / 2 - r.top }; } }, { passive: true });
+    sc.addEventListener("touchmove", (e) => { if (pinch && e.touches.length === 2) { e.preventDefault(); const [a, b] = e.touches; setZoom(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, pinch.mx, pinch.my); } }, { passive: false });
+    sc.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch = null; });
+    sc.addEventListener("click", (e) => {
+      const g = e.target.closest("[data-lot]"); svg.querySelectorAll(".im-lot.sel").forEach((x) => x.classList.remove("sel"));
+      if (!g) { blatt.hidden = true; return; }
+      const l = LOT[g.dataset.lot], x = fremd[l.id], T = TYP[l.typ]; g.classList.add("sel"); blatt.hidden = false;
+      blatt.innerHTML = `<button class="im-x" aria-label="Schließen">✕</button><div class="im-skopf"><span class="im-ic gross">${T.e}</span><div><small class="im-zone ${l.art}">${x ? "gehört diesem Spieler" : "gehört niemandem"}</small><h2></h2><p>${T.n}${x ? ` · Stufe ${x.s}/${MAX_STUFE}` : ""}</p></div></div>
+        <div class="im-kv"><div><small>Miete</small><b>${fmt(l.m * (x ? faktor(x.s) : 1))}/min</b></div><div><small>Preis</small><b>${kurz(l.p)}</b></div><div><small>Pro Stunde</small><b>${kurz(l.m * (x ? faktor(x.s) : 1) * 60)}</b></div></div>`;
+      blatt.querySelector("h2").textContent = l.name;
+      blatt.querySelector(".im-x").onclick = () => { blatt.hidden = true; g.classList.remove("sel"); };
+    });
+    root.querySelector(".im-zur").onclick = zurueck;
+  }
+  return { start, ansicht, wert, kasse, mieteSumme, LOTS, _D: () => D };
 })();

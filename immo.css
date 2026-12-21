@@ -90,3 +90,5 @@ body.ipad .im-sheet{left:auto;right:.8em;bottom:.8em;width:min(30em,calc(100% - 
 body.ipad .im .im-kauf,body.ipad .im .im-ein,body.ipad .im .im-aus,body.ipad .im .im-ver{min-height:68px}
 body.ipad .im .im-idx-k,body.ipad .im .im-liste-k{min-width:64px;min-height:64px}
 body.ipad .im-fly{font-size:34px}
+.im .im-zur{width:40px;height:40px;border:0;border-radius:12px;background:#f1f5f9;font-size:1.4em;cursor:pointer;color:#1f2937;flex:none}
+.im.ansicht .im-kopf{gap:.6em}.im.ansicht .im-kopf>b{flex:1;font-size:1.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
