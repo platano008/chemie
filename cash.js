@@ -281,9 +281,15 @@ window.ECash = (function () {
       const k = Boerse.kurs(sym), d = Boerse.depot()[sym], e = Wallet.e(), ein = Boerse.einstieg(sym), max = Math.max(1, Math.floor(e / k)), g = d ? k * d.n - d.k : 0;
       menge = Math.max(1, menge);
       $(".tv-trade").innerHTML = `${d ? `<div class="tv-pos"><div><small>Position</small><b>${d.n} × ${sym}</b></div><div><small>Einstieg</small><b>${f2(ein)}</b></div><div><small>Wert</small><b>${f2(k * d.n)}</b></div><div><small>G/V</small><b class="${g >= 0 ? "up" : "dn"}">${g >= 0 ? "+" : "−"}${f2(Math.abs(g))}</b></div></div>` : `<div class="tv-pos leer">Keine Position in ${sym} · frei ${f2(e)} e⁻</div>`}
-        <div class="tv-menge" role="group" aria-label="Anzahl">${[1, 5, 10, 50].map((x) => `<button data-m="${x}" class="${menge === x ? "an" : ""}">${x}</button>`).join("")}<button data-m="max" class="${menge === max && max > 50 ? "an" : ""}">Max</button>${d ? `<button data-m="alle" class="alle ${menge === d.n ? "an" : ""}">Alle ${d.n}</button>` : ""}</div>
+        <div class="tv-menge" role="group" aria-label="Anzahl">${[1, 5, 10, 50].map((x) => `<button data-m="${x}" class="${menge === x ? "an" : ""}">${x}</button>`).join("")}<button data-m="max" class="${menge === max && max > 50 ? "an" : ""}">Max</button>${d ? `<button data-m="alle" class="alle ${menge === d.n ? "an" : ""}">Alle ${d.n}</button>` : ""}<button data-eigen class="eigen ${![1, 5, 10, 50, max, d ? d.n : -1].includes(menge) ? "an" : ""}" aria-label="Eigene Anzahl eingeben">✎ ${![1, 5, 10, 50, max, d ? d.n : -1].includes(menge) ? menge : "Eigene"}</button></div>
         <div class="tv-kv2"><button class="tv-kauf" ${Math.ceil(k * menge) > e ? "disabled" : ""}><b>KAUFEN</b><small>${menge} × ${f2(k)} = ${f2(Math.ceil(k * menge))}</small></button><button class="tv-verk" ${!d || d.n < menge ? "disabled" : ""}><b>VERKAUFEN</b><small>${f2(Math.floor(k * menge))} e⁻</small></button></div>`;
       root.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { const dd = Boerse.depot()[sym]; menge = b.dataset.m === "max" ? max : b.dataset.m === "alle" ? (dd ? dd.n : 1) : +b.dataset.m; trade(); }));
+      $("[data-eigen]").onclick = () => {
+        if (!window.AtomSlot || !AtomSlot.eingabe) return;
+        const dd = Boerse.depot()[sym], kk = Boerse.kurs(sym), bis = Math.max(max, dd ? dd.n : 0);
+        AtomSlot.eingabe({ titel: `Wie viele ${sym}?`, info: `Kaufen bis ${max} Stück${dd ? ` · du hast ${dd.n} Stück` : ""}`, label: "Anzahl Aktien", einheit: "Stück", wert: menge, max: bis,
+          vorschau: (n) => `${n} × ${f2(kk)} = ${f2(n * kk)} e⁻`, ok: (n) => { menge = n; trade(); } }, root);
+      };
       $(".tv-kauf").onclick = () => { if (Boerse.kaufen(sym, menge)) blink("up"); };
       $(".tv-verk").onclick = () => { if (Boerse.verkaufen(sym, menge)) blink("dn"); };
     }

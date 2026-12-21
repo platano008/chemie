@@ -155,3 +155,5 @@
 .cs .tv-alles small{font-family:ui-monospace,monospace}.cs .tv-alles.sicher{background:#ef5350;color:#fff}
 @media (prefers-reduced-motion:reduce){.cs-live{animation:none}}
 .tv:not(.breit) .tv-links,.tv:not(.breit) .tv-seite{flex:none}
+.tv .tv-menge button.eigen{flex:1.3;white-space:nowrap}
+.ein-vor{margin:.3em 0 0;font:700 .9em/1.3 ui-monospace,monospace;opacity:.8;min-height:1.3em}

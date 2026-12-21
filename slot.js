@@ -875,14 +875,16 @@ window.AtomSlot = (function () {
     const alt = wo.querySelector(".ein-box"); if (alt) alt.remove();
     const max = Math.max(1, Math.floor(o.max || 1)), el = document.createElement("div");
     el.className = "ein-box"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", o.titel);
-    el.innerHTML = `<form class="ein-karte" novalidate><b>${o.titel}</b><small>Du hast ${max} e⁻</small>
-      <div class="ein-zeile"><button type="button" data-d="-10">−10</button><input type="number" inputmode="numeric" min="1" max="${max}" step="1" value="${Math.min(o.wert || 1, max)}" aria-label="Einsatz in Elektronen"><button type="button" data-d="10">+10</button></div>
+    el.innerHTML = `<form class="ein-karte" novalidate><b>${o.titel}</b><small>${o.info || `Du hast ${max} e⁻`}</small>
+      <div class="ein-zeile"><button type="button" data-d="-10">−10</button><input type="number" inputmode="numeric" min="1" max="${max}" step="1" value="${Math.min(o.wert || 1, max)}" aria-label="${o.label || "Einsatz in Elektronen"}"><button type="button" data-d="10">+10</button></div>
       <div class="ein-schnell">${[["½", 0.5], ["¼", 0.25], ["10 %", 0.1], ["ALL IN", 1]].map(([t, f]) => `<button type="button" data-f="${f}">${t}</button>`).join("")}</div>
-      <p class="ein-fehler" aria-live="polite"></p>
+      <p class="ein-vor" aria-live="polite"></p><p class="ein-fehler" aria-live="polite"></p>
       <div class="ein-k"><button type="button" class="ein-ab">Abbrechen</button><button type="submit" class="ein-ok">OK</button></div></form>`;
     wo.appendChild(el);
     const inp = el.querySelector("input"), fehler = el.querySelector(".ein-fehler");
-    const setz = (n) => { inp.value = Math.max(1, Math.min(max, Math.floor(n) || 1)); fehler.textContent = ""; };
+    const vor = el.querySelector(".ein-vor"), zeigVor = () => { if (o.vorschau) vor.textContent = o.vorschau(Math.floor(+inp.value) || 0); };
+    const setz = (n) => { inp.value = Math.max(1, Math.min(max, Math.floor(n) || 1)); fehler.textContent = ""; zeigVor(); };
+    inp.oninput = zeigVor;
     el.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => setz((+inp.value || 0) + +b.dataset.d)));
     el.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => setz(max * +b.dataset.f)));
     const zu = () => el.remove();
@@ -891,11 +893,11 @@ window.AtomSlot = (function () {
     el.querySelector("form").onsubmit = (e) => {
       e.preventDefault();
       const n = Math.floor(+inp.value);
-      if (!n || n < 1) { fehler.textContent = "Mindestens 1 e⁻."; return; }
-      if (n > max) { fehler.textContent = `So viel hast du nicht (max. ${max} e⁻).`; return; }
+      if (!n || n < 1) { fehler.textContent = `Mindestens 1 ${o.einheit || "e⁻"}.`; return; }
+      if (n > max) { fehler.textContent = `Das geht nicht (max. ${max} ${o.einheit || "e⁻"}).`; return; }
       zu(); o.ok(n);
     };
-    inp.focus(); inp.select();
+    zeigVor(); inp.focus(); inp.select();
   }
   return { start, Ton, regen, eingabe };
 })();
