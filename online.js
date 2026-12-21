@@ -8,6 +8,8 @@
 // Einstellung „für andere sichtbar“ in localStorage „mertzlab-online“.
 window.Online = (function () {
   const KEY = "mertzlab-online";
+  // Adresse der Firebase Realtime Database (leer: PeerJS-Vermittlungsserver benutzen)
+  const DB = "https://mertzlab-default-rtdb.firebaseio.com";
   const LOBBY = (typeof PEER_PREFIX !== "undefined" ? PEER_PREFIX : "mertzlab-pw-") + "online-lobby-2";
   const KANN = typeof ARTEFAKT !== "undefined" && !ARTEFAKT && typeof WebSocket !== "undefined";
   const ich = "u" + Math.random().toString(36).slice(2, 10), seit = Date.now();
@@ -150,16 +152,81 @@ window.Online = (function () {
   }
   // Takt: melden, Liste schicken, Zentrale ersetzen, wenn sie weg ist
   setInterval(() => {
-    if (!KANN || document.hidden) return;
+    if (!KANN || DB || document.hidden) return;
     if (rolle === "hub") zentraleListe();
     else if (rolle === "client") {
       meldeMich(false);
       if (Date.now() - letzteListe > 11000 && Date.now() - letzterVersuch > 8000) { status = "verbinde"; melden(); setTimeout(zentraleVersuchen, Math.random() * 2500); }
     }
   }, 3500);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { abbauen(); status = "pause"; melden(); } else aufbauen(); });
-  addEventListener("pagehide", abbauen);
-  if (KANN) setTimeout(aufbauen, 800);
+  if (!DB) {
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { abbauen(); status = "pause"; melden(); } else aufbauen(); });
+    addEventListener("pagehide", abbauen);
+    if (KANN) setTimeout(aufbauen, 800);
+  }
+
+  // ---------- Firebase (Realtime Database, ohne Bibliothek: REST + EventSource) ----------
+  // Ist DB gesetzt, läuft alles darüber (geht auch auf Schul-iPads, die 0.peerjs.com sperren).
+  // Jeder schreibt online/<id> = { t: Serverzeit, p: Profil als Text, f: kleines Foto } alle 15 s und liest die ganze Liste live mit.
+  let es = null, baum = {}, versatz = 0, schreibT = null, fbFotoV = "";
+  const fbUrl = (pfad) => `${DB}/online${pfad}.json`;
+  function fbSchreiben(mitFoto) {
+    if (!DB || document.hidden) return;
+    if (!E.sichtbar) { fetch(fbUrl("/" + ich), { method: "DELETE", keepalive: true }).catch(() => {}); return; }
+    const pr = profil(), body = { t: { ".sv": "timestamp" }, p: JSON.stringify(pr) };
+    if (fotoKlein && (mitFoto || fbFotoV !== pr.fv)) { body.f = fotoKlein; fbFotoV = pr.fv; }
+    fetch(fbUrl("/" + ich), { method: "PATCH", body: JSON.stringify(body) }).then((r) => { if (!r.ok) throw r.status; }).catch(() => { fehler = "server"; if (status !== "online") { status = "fehler"; melden(); } });
+  }
+  function fbListe() {
+    const jetzt = Date.now() + versatz;
+    liste = Object.keys(baum).map((id) => {
+      const x = baum[id]; if (!x || typeof x.t !== "number" || jetzt - x.t > 45000 || typeof x.p !== "string") return null;
+      let p; try { p = sauber(JSON.parse(x.p)); } catch (e) { return null; }
+      if (!p || p.id !== id) return null;
+      if (fotoOk(x.f)) fotos[id] = { v: String(x.f.length), src: x.f };
+      return p;
+    }).filter(Boolean);
+    melden();
+  }
+  function fbAnwenden(art, d) {
+    if (!d || typeof d.path !== "string") return;
+    const teile = d.path.split("/").filter(Boolean);
+    if (!teile.length) { baum = art === "patch" ? Object.assign(baum, d.data || {}) : (d.data && typeof d.data === "object" ? d.data : {}); }
+    else {
+      const id = teile[0];
+      if (teile.length === 1) { if (art === "patch") baum[id] = Object.assign(baum[id] || {}, d.data); else if (d.data == null) delete baum[id]; else baum[id] = d.data; }
+      else { baum[id] = baum[id] || {}; const k = teile[1]; if (art === "patch") baum[id][k] = Object.assign(baum[id][k] || {}, d.data); else if (d.data == null) delete baum[id][k]; else baum[id][k] = d.data; }
+      if (id === ich && baum[id] && typeof baum[id].t === "number") versatz = baum[id].t - Date.now();
+    }
+    if (status !== "online") { status = "online"; fehler = ""; }
+    fbListe();
+  }
+  function fbAn() {
+    if (!DB || es || document.hidden) return;
+    status = "verbinde"; melden();
+    try { es = new EventSource(fbUrl("")); } catch (e) { status = "fehler"; fehler = "zu"; melden(); return; }
+    const offen = es;
+    const warte = setTimeout(() => { if (es === offen && status !== "online") { fehler = "zeit"; status = "fehler"; melden(); } }, 10000);
+    es.addEventListener("put", (ev) => { clearTimeout(warte); try { fbAnwenden("put", JSON.parse(ev.data)); } catch (e) {} });
+    es.addEventListener("patch", (ev) => { try { fbAnwenden("patch", JSON.parse(ev.data)); } catch (e) {} });
+    es.addEventListener("cancel", () => { fehler = "server"; status = "fehler"; melden(); });
+    es.onerror = () => { if (es !== offen) return; if (offen.readyState === 2) { es = null; if (status !== "online") { fehler = "zu"; status = "fehler"; melden(); } if (!document.hidden) setTimeout(fbAn, 6000); } };
+    fbSchreiben(true);
+    clearInterval(schreibT); schreibT = setInterval(() => { fbSchreiben(false); fbListe(); }, 15000);
+    // Uraltes aufräumen (wer den Tab einfach zugemacht hat)
+    setTimeout(() => { const jetzt = Date.now() + versatz; Object.keys(baum).forEach((id) => { const x = baum[id]; if (id !== ich && (!x || typeof x.t !== "number" || jetzt - x.t > 10 * 60000)) fetch(fbUrl("/" + encodeURIComponent(id)), { method: "DELETE" }).catch(() => {}); }); }, 20000);
+  }
+  function fbAus() {
+    clearInterval(schreibT); schreibT = null;
+    if (es) { try { es.close(); } catch (e) {} es = null; }
+    if (DB) fetch(fbUrl("/" + ich), { method: "DELETE", keepalive: true }).catch(() => {});
+  }
+  const jetztMelden = () => (DB ? fbSchreiben(true) : rolle === "client" && meldeMich(true));
+  if (DB) {
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { fbAus(); status = "pause"; melden(); } else fbAn(); });
+    addEventListener("pagehide", fbAus);
+    if (KANN) setTimeout(fbAn, 800);
+  }
 
   // ---------- App ----------
   const fmt = (n) => Math.round(n).toLocaleString("de-DE");
@@ -179,7 +246,7 @@ window.Online = (function () {
       const l = alle(), andere = l.filter((x) => x.id !== ich).length, pr = typeof loadProfile === "function" ? loadProfile() : null;
       const st = !KANN ? `<p class="ol-info">Online-Spieler gibt es auf der Website: <b>platano008.github.io/chemie</b>. Hier im Vorschau-Fenster geht das leider nicht.</p>`
         : status === "verbinde" ? `<p class="ol-info"><i class="ol-lade"></i> Verbinde mit den anderen …</p>` : status === "pause" ? `<p class="ol-info">Pause – komm zurück in den Tab.</p>`
-        : status === "fehler" ? `<p class="ol-info fehler"><b>Keine Verbindung zum Online-Server.</b> ${fehler === "zeit" || fehler === "zu" || fehler === "ws" ? "Das WLAN hier lässt den Server (0.peerjs.com) wohl nicht durch – in Schul-WLANs ist das oft gesperrt. Probier es mit mobilen Daten oder zu Hause." : "Der Server hat abgelehnt. Ich versuche es gleich nochmal."} <small>Neuer Versuch läuft automatisch …</small></p>` : "";
+        : status === "fehler" ? `<p class="ol-info fehler"><b>Keine Verbindung zum Online-Server.</b> ${fehler === "zeit" || fehler === "zu" || fehler === "ws" ? (DB ? "Der Online-Server ist von hier aus nicht erreichbar." : "Dieses Gerät oder WLAN lässt den Server (0.peerjs.com) nicht durch – auf Schul-iPads ist er oft gesperrt.") : "Der Server hat abgelehnt. Ich versuche es gleich nochmal."} <small>Neuer Versuch läuft automatisch …</small></p>` : "";
       root.innerHTML = `<div class="ol"><header class="ol-kopf"><div><b>Online</b><small><i class="ol-punkt ${status === "online" ? "an" : ""}"></i>${status === "online" ? `${andere} ${andere === 1 ? "anderer Spieler" : "andere Spieler"} online` : status === "fehler" ? "keine Verbindung" : KANN ? "verbinde …" : "nur auf der Website"}</small></div>
           <label class="ol-sicht"><input type="checkbox" ${E.sichtbar ? "checked" : ""}><span>Für andere sichtbar</span></label></header>
         <div class="ol-body">${st}
@@ -188,7 +255,7 @@ window.Online = (function () {
           ${KANN && status === "online" && !andere ? `<p class="ol-info">Gerade ist niemand sonst da. Schick deinen Freunden den Link!</p>` : ""}
         </div></div>`;
       root.querySelector(".ol-body").scrollTop = sc;
-      root.querySelector(".ol-sicht input").onchange = (ev) => { E.sichtbar = ev.target.checked; eSave(); if (rolle === "client") meldeMich(true); zeichnen(); };
+      root.querySelector(".ol-sicht input").onchange = (ev) => { E.sichtbar = ev.target.checked; eSave(); jetztMelden(); zeichnen(); };
       root.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => { auf = b.dataset.id; zeichnen(); }));
       const f = root.querySelector(".ol-name");
       if (f) f.onsubmit = (ev) => { ev.preventDefault(); const n = f.querySelector("input").value.trim().slice(0, 20); if (!n) return; saveProfile(Object.assign({ frame: "schlicht", photo: null, pet: "hoppel" }, JSON.parse(localStorage.getItem("mertzlab-profil") || "{}") || {}, { name: n })); zeichnen(); };
