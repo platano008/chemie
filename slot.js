@@ -34,7 +34,28 @@ window.AtomSlot = (function () {
   // Kirsche + Glocke = „Kirsche“ ×2, Glocke ohne Kirsche = „Fruchtmix“ ×5, Zitrone–Glocke–Zitrone = „Zitronen-Jackpot“ ×25.
   const SOLO = !!window.NUR_HANDY;
   const BILD = { H: "kirsche", "CH₃": "zitrone", "C₂H₅": "traube", "C=O": "glocke", "CH–OH": "niete" };
-  const ico = (tok, kl) => `<span class="sl-ico${kl ? " " + kl : ""}">${window.OBST ? OBST[BILD[tok]] : tok}</span>`;
+  // Jedes Level-Design hat eigene Objekte (Rollen wie oben: klein, Jackpot-Paar, mittel, Schlüssel in der Mitte, Niete)
+  const PACKS = {
+    neon: { H: "💜", "CH₃": "⚡", "C₂H₅": "🎧", "C=O": "💿", "CH–OH": "✖️" },
+    gold: { H: "💍", "CH₃": "👑", "C₂H₅": "💰", "C=O": "💎", "CH–OH": "⚫" },
+    weltraum: { H: "🌍", "CH₃": "🚀", "C₂H₅": "👽", "C=O": "🛸", "CH–OH": "☄️" },
+    regenbogen: { H: "🦄", "CH₃": "🌈", "C₂H₅": "🍭", "C=O": "💖", "CH–OH": "☁️" },
+    lava: { H: "🌶️", "CH₃": "🔥", "C₂H₅": "🐉", "C=O": "🌋", "CH–OH": "🪨" },
+    eis: { H: "🐧", "CH₃": "❄️", "C₂H₅": "⛄", "C=O": "🧊", "CH–OH": "💧" },
+    matrix: { H: "💾", "CH₃": "🤖", "C₂H₅": "👾", "C=O": "🔋", "CH–OH": "❌" },
+    candy: { H: "🍬", "CH₃": "🍩", "C₂H₅": "🧁", "C=O": "🍭", "CH–OH": "🦷" },
+    mertz: { H: "☕", "CH₃": "🎓", "C₂H₅": "📚", "C=O": "🏆", "CH–OH": "💤" }
+  };
+  let PACK = null; // aktuelles Paket (nur im Mertz-Handy ohne Chemie)
+  const ico = (tok, kl) => PACK && PACK[tok] ? `<span class="sl-ico emo${kl ? " " + kl : ""}">${PACK[tok]}</span>` : `<span class="sl-ico${kl ? " " + kl : ""}">${window.OBST ? OBST[BILD[tok]] : tok}</span>`;
+  // Laufschrift pro Design
+  const D_TXT = {
+    neon: ["CYBER JACKPOT", "NEON NIGHTS", "⚡ VOLLE POWER ⚡"], gold: ["👑 KÖNIGSKLASSE 👑", "PURES GOLD", "💎 LUXUS 💎"],
+    weltraum: ["🚀 ZUM MOND 🚀", "HOUSTON, GEWINN!", "👽 ALIEN-BONUS"], regenbogen: ["🌈 MAGIE 🌈", "EINHORN-POWER", "💖 ZAUBERDREH"],
+    lava: ["🔥 HEISS HEISS HEISS", "🌋 AUSBRUCH!", "DRACHEN-JACKPOT"], eis: ["❄️ EISKALT ❄️", "FROSTIGER GEWINN", "🐧 PINGU-BONUS"],
+    matrix: ["SYSTEM.HACK()", "01001010 JACKPOT", "👾 GLITCH-BONUS"], candy: ["🍭 ZUCKERSCHOCK", "SÜSSER GEWINN", "🍩 DONUT-TIME"],
+    mertz: ["🎓 MERTZ-EDITION", "PRÜFUNG BESTANDEN", "🏆 KLASSENBESTER"]
+  };
   const DN = SOLO ? { Alkohol: "Niete", Aldehyd: "Kirsche", Keton: "Fruchtmix", Aceton: "Zitronen-Jackpot", Bonus: "Bonus", Stern: "Stern", Mertz: "Mertz" } : null;
   const dn = (k) => (DN ? DN[k] || k : k);
   if (SOLO) Object.assign(SPRUCH, {
@@ -218,6 +239,18 @@ window.AtomSlot = (function () {
       $(".sl-lvl b").textContent = "Lv " + B.lvl; $(".sl-lvl small").textContent = `${B.xp}/${need} XP`; $(".sl-bar i").style.width = Math.min(100, (B.xp / need) * 100) + "%";
       $(".sl-design").hidden = designs().length < 2;
       DESIGNS.forEach(([d]) => box.classList.toggle("design-" + d, d === B.design && d !== "std"));
+      objekteSetzen();
+    }
+    // Objekte zum Design: Walzen-Streifen und Gewinntabelle neu zeichnen (nur wenn gerade nicht gedreht wird)
+    let packFuer = null;
+    function objekteSetzen() {
+      if (!SOLO) return;
+      const ziel = PACKS[B.design] ? B.design : "std";
+      if (ziel === packFuer) return;
+      if (laeuft) return setTimeout(objekteSetzen, 400);
+      packFuer = ziel; PACK = PACKS[ziel] || null;
+      s.forEach((x, i) => (x.innerHTML = streifen(i === 1 ? MITTE : REST)));
+      try { plan(); } catch (e) {}
     }
     function xpPlus() {
       if (demo) return;
@@ -389,7 +422,7 @@ window.AtomSlot = (function () {
       const blitzEl = document.createElement("i"); blitzEl.className = "ov-blitz"; blitzEl.setAttribute("aria-hidden", "true"); box.appendChild(blitzEl);
       const TXT = ["★ MEGA JACKPOT ★", "FREISPIELE ×2", "HEUTE HEISS 🔥", "3× MERTZ = ×200", "💰💰💰", "LUCKY DAY", "BONUS · BONUS · BONUS", "DREH DREH DREH"];
       const ticker = document.createElement("div"); ticker.className = "sl-ticker"; ticker.setAttribute("aria-hidden", "true");
-      const tickerText = (extra) => { ticker.innerHTML = `<span>${((extra ? [extra, extra] : []).concat(TXT).join("  ✦  ") + "  ✦  ").repeat(3)}</span>`; };
+      const tickerText = (extra) => { ticker.innerHTML = `<span>${((extra ? [extra, extra] : []).concat(D_TXT[B.design] || [], TXT).join("  ✦  ") + "  ✦  ").repeat(3)}</span>`; };
       tickerText(); $(".sl-auto").prepend(ticker);
       const aus = () => CALM() || !!mini || !da();
       // Touch-Geräte (iPad, Handy) bekommen weniger Teilchen; wird es ruckelig, schaltet der Leistungswächter auf Sparmodus

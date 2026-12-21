@@ -428,3 +428,147 @@
   .ov-strahl.b,.ov-spot{display:none}
   .sl::before{display:none}
 }
+/* ================= VERRÜCKTE LEVEL-DESIGNS =================
+   Jedes Design ändert alles: Hintergrund mit eigenen schwebenden Objekten, Automaten-Form, Walzen, Gewinnlinie,
+   Lampen, Knöpfe, Schrift – und im Mertz-Handy auch die Symbole auf den Walzen (PACKS in slot.js). */
+.sl-ico.emo{width:auto!important;height:auto!important;font-size:calc(var(--zh) * .56);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.sl-ico.emo.pi{font-size:1.15em;vertical-align:-.15em!important}
+.sl-drei .sl-ico.emo{font-size:52px}
+.sl[class*="design-"] .sl-ov b{background:none;width:auto;aspect-ratio:auto}
+.sl[class*="design-"] .sl-ov b::after{display:block;font-size:calc(20px * var(--s));line-height:1}
+.sl.design-neon .sl-ov b::after{content:"⚡"}.sl.design-gold .sl-ov b::after{content:"💰"}.sl.design-weltraum .sl-ov b::after{content:"✦";color:#fff}
+.sl.design-regenbogen .sl-ov b::after{content:"✨"}.sl.design-lava .sl-ov b::after{content:"🔥"}.sl.design-eis .sl-ov b::after{content:"❄";color:#fff}
+.sl.design-matrix .sl-ov b::after{content:"1";color:#00ff66;font-family:var(--mono);font-weight:800}.sl.design-matrix .sl-ov b:nth-child(2n)::after{content:"0"}
+.sl.design-candy .sl-ov b::after{content:"🍬"}.sl.design-candy .sl-ov b:nth-child(3n)::after{content:"🍭"}.sl.design-mertz .sl-ov b::after{content:"🎓"}.sl.design-mertz .sl-ov b:nth-child(2n)::after{content:"☕"}
+.sl.design-lava .sl-ov b,.sl.design-candy .sl-ov b,.sl.design-eis .sl-ov b{animation-name:ovfallen}
+@keyframes ovfallen{0%{opacity:0;transform:translateY(-40px) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translateY(60px) rotate(180deg)}}
+.sl.design-lava .sl-ov b{animation-name:ovsteigen}@keyframes ovsteigen{0%{opacity:0;transform:translateY(40px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.2)}}
+
+/* ---- NEON: Cyber-Nacht, Laserlinien, eckige Glüh-Knöpfe ---- */
+.sl.design-neon{background:linear-gradient(180deg,#0b0420 0%,#1b0638 55%,#3a0b5e 100%)}
+.sl.design-neon::after{background:repeating-linear-gradient(90deg,rgba(37,244,238,.12) 0 2px,transparent 2px 46px),repeating-linear-gradient(0deg,rgba(254,44,85,.12) 0 2px,transparent 2px 46px)!important;opacity:1!important;animation:none!important}
+.sl.design-neon .sl-auto{border-radius:6px;background:#0d0620;box-shadow:inset 0 0 0 2px #25f4ee,0 0 0 2px #fe2c55,0 0 28px rgba(37,244,238,.7),0 0 50px rgba(254,44,85,.45)!important}
+.sl.design-neon .sl-walzen{border-radius:2px;box-shadow:0 0 0 2px #fe2c55}
+.sl.design-neon .sl-w{background:linear-gradient(180deg,#1a0d33,#2b1150 50%,#1a0d33)!important}
+.sl.design-neon .sl-linie{border-width:2px;box-shadow:0 0 10px #fe2c55,inset 0 0 10px #fe2c55}
+.sl.design-neon .sl-lampen i{border-radius:2px;width:1.2em;height:.35em}
+.sl.design-neon .sl-einsatz button,.sl.design-neon .sl-autok,.sl.design-neon .sl-dreh{border-radius:4px!important;text-transform:uppercase;letter-spacing:.08em}
+.sl.design-neon .sl-dreh{box-shadow:0 0 0 2px #fff,0 0 22px #fe2c55,0 0 40px #25f4ee!important}
+.sl.design-neon .sl-kopf b{font-family:var(--mono);letter-spacing:.12em;color:#25f4ee;text-shadow:0 0 6px #25f4ee,0 0 18px #fe2c55!important}
+.sl.design-neon .sl-ticker{background:#000;color:#fe2c55;box-shadow:inset 0 0 0 1px #fe2c55,0 0 12px #fe2c55;font-family:var(--mono)}
+.sl.design-neon .sl-plan span{border-radius:3px!important;box-shadow:0 0 8px currentColor}
+
+/* ---- GOLD: Königspalast, Ornament-Rahmen, Samt ---- */
+.sl.design-gold{background:radial-gradient(circle at 50% 30%,#5a0f2e,#24030f 70%)}
+.sl.design-gold::after{background:radial-gradient(circle,rgba(255,213,74,.35) 0 2px,transparent 3px) 0 0/34px 34px!important;opacity:1!important}
+.sl.design-gold .sl-auto{border-radius:42px 42px 16px 16px;padding-top:1.6em!important;background:linear-gradient(135deg,#fff3c4,#e9b52f 25%,#8a5a00 50%,#ffd54a 70%,#fff3c4)!important;box-shadow:inset 0 0 0 4px #3d2a05,inset 0 0 0 9px #fff3c4,inset 0 0 0 12px #8a5a00,0 8px 0 #3d2a05,0 0 30px rgba(255,213,74,.5)!important}
+.sl.design-gold .sl-auto::before{content:"👑";position:absolute;left:50%;top:-.95em;transform:translateX(-50%);font-size:2.2em;filter:drop-shadow(0 3px 0 #3d2a05);z-index:6}
+.sl.design-gold .sl-walzen{border-radius:14px;box-shadow:0 0 0 4px #8a5a00,0 0 0 7px #fff3c4}
+.sl.design-gold .sl-w{background:linear-gradient(180deg,#fff8e0,#fff 50%,#f5e3a8)!important}
+.sl.design-gold .sl-linie{border-style:double;border-width:6px;border-color:#b8860b}
+.sl.design-gold .sl-lampen i{border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffd54a 50%,#b8860b)!important}
+.sl.design-gold .sl-einsatz button{border-radius:999px!important;font-family:var(--display)!important}
+.sl.design-gold .sl-dreh{border-radius:999px!important;font-family:var(--display)!important;text-transform:uppercase;letter-spacing:.06em;box-shadow:inset 0 0 0 3px #3d2a05,inset 0 0 0 6px #fff3c4,0 6px 0 #3d2a05!important}
+.sl.design-gold .sl-kopf b{font-style:italic;background:linear-gradient(180deg,#fff3c4,#ffd54a 50%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 3px 0 #3d2a05)}
+.sl.design-gold .sl-hebel span::before{background:radial-gradient(circle at 35% 35%,#fff,#ffd54a 50%,#b8860b)}
+
+/* ---- WELTRAUM: Raumschiff-Konsole, Nieten, Sterne ---- */
+.sl.design-weltraum{background:radial-gradient(circle at 80% 15%,#ffefc2 0 3%,#ff9f1c 4%,transparent 9%),radial-gradient(circle at 15% 85%,rgba(162,89,255,.55),transparent 40%),radial-gradient(circle at 70% 70%,rgba(44,177,255,.35),transparent 40%),#050817}
+.sl.design-weltraum .sl-auto{border-radius:60px;background:linear-gradient(160deg,#e8eef9,#9aa9c9 45%,#5a6b8f 70%,#c9d3e6)!important;box-shadow:inset 0 0 0 4px #1d2440,inset 0 -10px 0 rgba(0,0,0,.15),0 8px 0 #1d2440,0 0 40px rgba(44,177,255,.45)!important}
+.sl.design-weltraum .sl-walzen{border-radius:40px;padding:6px!important;box-shadow:inset 0 0 0 3px #2cb1ff,0 0 16px #2cb1ff}
+.sl.design-weltraum .sl-w{background:radial-gradient(circle at 50% 50%,#1b2350,#090d24)!important}.sl.design-weltraum .sl-w:first-child{border-radius:34px 0 0 34px}.sl.design-weltraum .sl-w:last-child{border-radius:0 34px 34px 0}
+.sl.design-weltraum .sl-linie{border-color:#2cb1ff;border-style:dashed;box-shadow:0 0 14px #2cb1ff}
+.sl.design-weltraum .sl-lampen i{border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:1.1em;height:1.1em;box-shadow:none!important}
+.sl.design-weltraum .sl-einsatz button,.sl.design-weltraum .sl-dreh,.sl.design-weltraum .sl-autok{border-radius:20px 4px 20px 4px!important}
+.sl.design-weltraum .sl-kopf b{letter-spacing:.2em;text-transform:uppercase;color:#9be7ff;text-shadow:0 0 12px #2cb1ff,0 3px 0 #050817!important}
+.sl.design-weltraum .sl-ticker{background:#090d24;color:#9be7ff;box-shadow:inset 0 0 0 2px #2cb1ff}
+
+/* ---- REGENBOGEN: Bonbon-Wolken, kurvige Knöpfe ---- */
+.sl.design-regenbogen{background:linear-gradient(180deg,#ff9ad5,#c39bff 35%,#8fd3ff 70%,#b8ffd9)}
+.sl.design-regenbogen .sl-auto{border-radius:48px!important;box-shadow:inset 0 0 0 4px #fff,0 8px 0 #c45bff,0 0 0 8px #fff,0 0 30px #fff!important}
+.sl.design-regenbogen .sl-walzen{border-radius:30px;box-shadow:0 0 0 5px #fff}
+.sl.design-regenbogen .sl-w{background:linear-gradient(180deg,#fff,#fff0fb)!important}
+.sl.design-regenbogen .sl-linie{border-image:linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#2fd56b,#25c6f4,#5b6bff,#c45bff) 1;border-width:5px}
+.sl.design-regenbogen .sl-lampen i{border-radius:50%;box-shadow:none!important}
+.sl.design-regenbogen .sl-lampen i:nth-child(7n+1){background:#ff3b3b}.sl.design-regenbogen .sl-lampen i:nth-child(7n+2){background:#ff9f1c}.sl.design-regenbogen .sl-lampen i:nth-child(7n+3){background:#ffe14d}.sl.design-regenbogen .sl-lampen i:nth-child(7n+4){background:#2fd56b}.sl.design-regenbogen .sl-lampen i:nth-child(7n+5){background:#25c6f4}.sl.design-regenbogen .sl-lampen i:nth-child(7n+6){background:#5b6bff}.sl.design-regenbogen .sl-lampen i:nth-child(7n){background:#c45bff}
+.sl.design-regenbogen .sl-einsatz button,.sl.design-regenbogen .sl-dreh,.sl.design-regenbogen .sl-autok{border-radius:30px 30px 30px 8px!important}
+.sl.design-regenbogen .sl-kopf b{color:#fff!important;-webkit-text-stroke:2px #c45bff;text-shadow:0 4px 0 #ff4fa3!important}
+.sl.design-regenbogen .sl-ticker{background:#fff;color:#c45bff;box-shadow:inset 0 0 0 3px #ff9ad5;text-shadow:none}
+.sl.design-regenbogen .sl-kopf,.sl.design-regenbogen .sl-lvl{color:#5b2a86}
+
+/* ---- LAVA: Vulkan, gezackter Steinrahmen, glühende Risse ---- */
+.sl.design-lava{background:radial-gradient(ellipse at 50% 110%,#ff5a1f,#9c1d00 30%,#2a0700 65%,#120300)}
+.sl.design-lava::after{background:linear-gradient(115deg,transparent 46%,rgba(255,138,31,.55) 47%,transparent 48%) 0 0/120px 90px,linear-gradient(65deg,transparent 46%,rgba(255,90,31,.45) 47%,transparent 48%) 30px 20px/150px 110px!important;opacity:1!important;animation:none!important}
+.sl.design-lava .sl-auto{border-radius:14px 34px 10px 28px / 26px 12px 30px 14px;background:linear-gradient(135deg,#4a2a1c,#22120a 55%,#4a2a1c)!important;box-shadow:inset 0 0 0 5px #ff5a1f,inset 0 0 30px rgba(255,90,31,.6)!important}
+.sl.design-lava .sl-w{background:linear-gradient(180deg,#ffe0c2,#fff4e8 50%,#ffd0a8)!important}
+.sl.design-lava .sl-linie{border-color:#ffd600;box-shadow:0 0 16px #ff5a1f,inset 0 0 12px #ff5a1f;animation:lavalinie .8s ease-in-out infinite alternate}@keyframes lavalinie{to{border-color:#ff3d00}}
+.sl.design-lava .sl-lampen i{border-radius:40% 60% 50% 50%;background:#ff7a1a!important;box-shadow:0 0 10px #ff5a1f!important}
+.sl.design-lava .sl-einsatz button,.sl.design-lava .sl-autok{border-radius:4px!important;clip-path:polygon(4% 0,100% 6%,96% 100%,0 92%)}
+.sl.design-lava .sl-dreh{clip-path:polygon(2% 8%,100% 0,98% 92%,0 100%);border-radius:0!important;text-transform:uppercase;font-family:var(--display)!important}
+.sl.design-lava .sl-kopf b{color:#ffd600!important;text-shadow:0 0 10px #ff3d00,0 3px 0 #2a0700!important;transform:skew(-8deg)}
+.sl.design-lava .sl-ticker{background:#2a0700;color:#ffd600;box-shadow:inset 0 0 0 2px #ff5a1f}
+
+/* ---- EIS: Frost-Glas, Eiszapfen, kühle Knöpfe ---- */
+.sl.design-eis{background:linear-gradient(180deg,#e9f6ff,#bfe6ff 50%,#7cc4f5)}
+.sl.design-eis .sl-kopf,.sl.design-eis .sl-lvl{color:#0b3a66}
+.sl.design-eis .sl-auto{border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(205,234,255,.85) 50%,rgba(159,211,255,.9))!important;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #6bb8ec,0 8px 0 #0b3a66,0 0 30px rgba(255,255,255,.9)!important}
+.sl.design-eis .sl-auto::before{content:"";position:absolute;left:8%;right:8%;bottom:-16px;height:18px;z-index:6;background:linear-gradient(135deg,transparent 33%,#dff3ff 34% 66%,transparent 67%) 0 0/22px 18px,linear-gradient(225deg,transparent 33%,#dff3ff 34% 66%,transparent 67%) 0 0/22px 18px;filter:drop-shadow(0 2px 0 #6bb8ec)}
+.sl.design-eis .sl-walzen{background:#0b3a66!important;border-radius:16px}
+.sl.design-eis .sl-w{background:linear-gradient(180deg,#f4fbff,#fff 50%,#e3f4ff)!important}
+.sl.design-eis .sl-linie{border-color:#3d8bff;box-shadow:0 0 12px #9fd3ff}
+.sl.design-eis .sl-lampen i{background:#fff!important;box-shadow:0 0 10px #9fd3ff!important;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);border-radius:0;width:1em;height:1em}
+.sl.design-eis .sl-einsatz button,.sl.design-eis .sl-dreh,.sl.design-eis .sl-autok{border-radius:16px 16px 6px 6px!important}
+.sl.design-eis .sl-kopf b{color:#fff!important;-webkit-text-stroke:2px #0b3a66;text-shadow:0 4px 0 #6bb8ec!important}
+.sl.design-eis .sl-ticker{background:#0b3a66;color:#dff3ff}
+.sl.design-eis .sl-sag{background:#0b3a66;color:#fff}
+
+/* ---- MATRIX: Terminal, Pixel-Kanten, alles grün ---- */
+.sl.design-matrix{background:#000}
+.sl.design-matrix::after{background:repeating-linear-gradient(0deg,rgba(0,255,102,.07) 0 1px,transparent 1px 3px)!important;opacity:1!important;animation:none!important}
+.sl.design-matrix .sl-auto{border-radius:0;background:#001a08!important;box-shadow:0 0 0 3px #00ff66,6px 6px 0 #003d14,0 0 26px rgba(0,255,102,.5)!important}
+.sl.design-matrix .sl-walzen{border-radius:0;box-shadow:0 0 0 2px #00ff66}
+.sl.design-matrix .sl-w{background:#000!important;box-shadow:inset 0 0 0 1px #003d14}
+.sl.design-matrix .sl-linie{border-style:dashed;border-color:#00ff66}
+.sl.design-matrix .sl-lampen i{border-radius:0;width:.6em;height:.6em;background:#00ff66!important}
+.sl.design-matrix *{border-radius:0!important}
+.sl.design-matrix .sl-einsatz button,.sl.design-matrix .sl-dreh,.sl.design-matrix .sl-autok,.sl.design-matrix .sl-plan span{font-family:var(--mono)!important;box-shadow:inset 0 0 0 2px #00ff66,4px 4px 0 #003d14!important}
+.sl.design-matrix .sl-dreh::before{content:"> "}
+.sl.design-matrix .sl-kopf b,.sl.design-matrix .sl-lvl,.sl.design-matrix .sl-e{font-family:var(--mono)!important;color:#00ff66!important;text-shadow:0 0 8px #00ff66!important}
+.sl.design-matrix .sl-kopf b::after{content:"_";animation:mxcursor .8s steps(1) infinite}@keyframes mxcursor{50%{opacity:0}}
+.sl.design-matrix .sl-ticker{background:#000;color:#00ff66;font-family:var(--mono);box-shadow:inset 0 0 0 1px #00ff66}
+.sl.design-matrix .sl-ico.emo{filter:grayscale(1) brightness(1.2) sepia(1) hue-rotate(70deg) saturate(6)}
+.sl.design-matrix .sl-sag{background:#001a08;color:#00ff66;font-family:var(--mono);box-shadow:inset 0 0 0 2px #00ff66}
+
+/* ---- CANDY: Zuckerstange, Streusel, Gummi-Knöpfe ---- */
+.sl.design-candy{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/26px 26px,radial-gradient(circle,#ff9ad5 0 2px,transparent 3px) 13px 13px/26px 26px,linear-gradient(180deg,#ffd6ec,#ffb3dc)}
+.sl.design-candy .sl-kopf,.sl.design-candy .sl-lvl{color:#8a1550}
+.sl.design-candy .sl-auto{border-radius:40px;background:repeating-linear-gradient(45deg,#fff 0 14px,#ff4fa3 14px 28px)!important;box-shadow:inset 0 0 0 5px #8a1550,0 8px 0 #8a1550,0 0 0 6px #fff!important}
+.sl.design-candy .sl-walzen{border-radius:26px;background:#8a1550!important}
+.sl.design-candy .sl-w{background:linear-gradient(180deg,#fff,#fff5fb)!important}.sl.design-candy .sl-w:first-child{border-radius:20px 0 0 20px}.sl.design-candy .sl-w:last-child{border-radius:0 20px 20px 0}
+.sl.design-candy .sl-linie{border-style:dotted;border-width:5px;border-color:#ff4fa3}
+.sl.design-candy .sl-lampen i{border-radius:50%;background:#fff!important;box-shadow:inset 0 0 0 3px #ff4fa3!important;width:1em;height:1em}
+.sl.design-candy .sl-einsatz button,.sl.design-candy .sl-autok{border-radius:999px!important;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15),inset 0 0 0 3px #ff4fa3!important}
+.sl.design-candy .sl-dreh{border-radius:999px!important;box-shadow:inset 0 -7px 0 rgba(0,0,0,.18),inset 0 0 0 3px #8a1550,0 6px 0 #8a1550!important}
+.sl.design-candy .sl-kopf b{color:#fff!important;-webkit-text-stroke:2px #8a1550;text-shadow:0 4px 0 #ff4fa3!important;font-style:italic}
+.sl.design-candy .sl-ticker{background:#fff;color:#ff4fa3;box-shadow:inset 0 0 0 3px #ff4fa3;text-shadow:none}
+
+/* ---- MERTZ-EDITION: Klassenzimmer, Tafel, Holz und Kreide ---- */
+.sl.design-mertz{background:linear-gradient(180deg,#e8d5b0 0,#e8d5b0 12%,#2f5d3a 12%,#244a2e 88%,#7a4a24 88%)}
+.sl.design-mertz::after{background:radial-gradient(circle,rgba(255,255,255,.12) 0 1px,transparent 2px) 0 0/9px 9px!important;opacity:1!important;animation:none!important}
+.sl.design-mertz .sl-auto{border-radius:6px;background:linear-gradient(90deg,#8a5a2b,#b07a3f 20%,#8a5a2b 40%,#b07a3f 60%,#8a5a2b 80%,#b07a3f)!important;box-shadow:inset 0 0 0 4px #4a2c10,inset 0 0 0 8px #c99a5b,0 8px 0 #4a2c10!important}
+.sl.design-mertz .sl-walzen{background:#1e3d26!important;border-radius:4px;box-shadow:inset 0 0 0 3px #4a2c10}
+.sl.design-mertz .sl-w{background:#2f5d3a!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.sl.design-mertz .sl-linie{border-color:#fff;border-style:dashed;opacity:.8}
+.sl.design-mertz .sl-lampen i{border-radius:2px;width:1.4em;height:.45em;background:#fff!important;box-shadow:none!important;opacity:.85}
+.sl.design-mertz .sl-einsatz button,.sl.design-mertz .sl-autok{border-radius:6px!important;background:#2f5d3a!important;color:#fff!important;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #4a2c10!important;font-family:"Comic Sans MS","Chalkboard SE",cursive!important}
+.sl.design-mertz .sl-einsatz button.an{background:#fff!important;color:#2f5d3a!important}
+.sl.design-mertz .sl-dreh{border-radius:6px!important;background:linear-gradient(180deg,#ffd54a,#e07a2b)!important;font-family:"Chalkboard SE","Comic Sans MS",cursive!important;box-shadow:inset 0 0 0 3px #4a2c10,0 5px 0 #4a2c10!important}
+.sl.design-mertz .sl-kopf b{font-family:"Chalkboard SE","Comic Sans MS",cursive!important;color:#4a2c10!important;text-shadow:none!important;transform:rotate(-2deg)}
+.sl.design-mertz .sl-kopf b::before{content:"🎓 "}
+.sl.design-mertz .sl-lvl{color:#4a2c10}
+.sl.design-mertz .sl-ticker{background:#2f5d3a;color:#fff;font-family:"Chalkboard SE","Comic Sans MS",cursive;box-shadow:inset 0 0 0 2px #fff;text-shadow:none}
+.sl.design-mertz .sl-plan span{font-family:"Chalkboard SE","Comic Sans MS",cursive!important}
+/* Formeln (Mertzlab) auf dunklen Walzen gut lesbar */
+.sl.design-neon .sl-z .a-c,.sl.design-weltraum .sl-z .a-c,.sl.design-mertz .sl-z .a-c,.sl.design-neon .sl-z .a-b,.sl.design-weltraum .sl-z .a-b,.sl.design-mertz .sl-z .a-b{color:#fff}
+.sl.design-neon .sl-z .a-h,.sl.design-weltraum .sl-z .a-h,.sl.design-mertz .sl-z .a-h{color:#8fd3ff}
+.sl.design-neon .sl-z .a-o,.sl.design-weltraum .sl-z .a-o,.sl.design-mertz .sl-z .a-o{color:#ff8a9a}
