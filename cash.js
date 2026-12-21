@@ -59,22 +59,39 @@ window.Boerse = (function () {
     for (let i = 0; i < nach; i++) step(true);
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+  const EIMER = 10, LANG_MAX = 1600;
+  function langPlus(s, p) {
+    D.lang = D.lang || {}; D.cur = D.cur || {};
+    const c = D.cur[s] || (D.cur[s] = { o: p, h: p, l: p, c: p, n: 0, t: Date.now() });
+    c.h = Math.max(c.h, p); c.l = Math.min(c.l, p); c.c = p; c.n++;
+    if (c.n >= EIMER) {
+      const L = D.lang[s] || (D.lang[s] = []); L.push([+c.o.toFixed(4), +c.h.toFixed(4), +c.l.toFixed(4), +c.c.toFixed(4), c.t]);
+      if (L.length > LANG_MAX) { const neu = []; for (let i = 0; i + 1 < L.length; i += 2) { const x = L[i], y = L[i + 1]; neu.push([x[0], Math.max(x[1], y[1]), Math.min(x[2], y[2]), y[3], x[4]]); } if (L.length % 2) neu.push(L[L.length - 1]); D.lang[s] = neu; }
+      D.cur[s] = { o: p, h: p, l: p, c: p, n: 0, t: Date.now() };
+    }
+  }
   function step(still) {
     AKTIEN.forEach((a) => {
       D.b = D.b || {}; D.b[a.s] = (D.b[a.s] || a.p) * Math.exp(a.mu); // der Grundpreis steigt jeden Schritt ein kleines Stück
       const L = D.k[a.s], p = L[L.length - 1], zurueck = 0.02 * Math.log(D.b[a.s] / p); // Kurs pendelt um den Grundpreis
       L.push(Math.max(0.5, p * Math.exp(a.mu + zurueck + a.sig * gauss()))); if (L.length > N) L.shift();
+      langPlus(a.s, L[L.length - 1]);
     });
     if (Math.random() < 0.025) { let [s, f, text] = NEWS[Math.floor(Math.random() * NEWS.length)]; schub(s, f, true); D.news.unshift({ s, f, text, t: Date.now() }); D.news.length = Math.min(D.news.length, 15); }
     D.t = Date.now(); D.z = (D.z || 0) + 1; // Zähler für feste Kerzen/Volumen (wechselt nicht beim Neuzeichnen)
     if (!still) { save(); dispatchEvent(new Event("boerse")); }
   }
   function schub(s, f, still) { const L = D.k[s]; if (!L) return; L[L.length - 1] *= 1 + f; if (!still) { save(); dispatchEvent(new Event("boerse")); } }
-  load(); save();
+  load();
+  // ältere Spielstände: Langzeit-Verlauf aus den letzten Kursen anlegen
+  if (!D.lang) { D.lang = {}; AKTIEN.forEach((a) => { const L = D.k[a.s], arr = []; for (let i = 0; i + EIMER <= L.length; i += EIMER) { const sg = L.slice(i, i + EIMER); arr.push([sg[0], Math.max(...sg), Math.min(...sg), sg[sg.length - 1], Date.now() - (L.length - i) * TAKT]); } D.lang[a.s] = arr; }); }
+  save();
   setInterval(() => { if (!document.hidden) step(); }, TAKT);
   const kurs = (s) => { const L = D.k[s]; return L[L.length - 1]; };
   return {
-    AKTIEN, TAKT, kurs, zaehler: () => D.z || 0, verlauf: (s) => D.k[s].slice(), news: () => D.news.slice(), depot: () => D.depot,
+    AKTIEN, TAKT, kurs, zaehler: () => D.z || 0,
+    // ganzer Verlauf seit Beginn: [offen, hoch, tief, schluss, zeit] pro 10 Kurs-Schritte, dazu der laufende Eimer
+    lang(s) { const L = (D.lang && D.lang[s]) || [], c = D.cur && D.cur[s]; return c && c.n ? L.concat([[c.o, c.h, c.l, c.c, c.t]]) : L.slice(); }, verlauf: (s) => D.k[s].slice(), news: () => D.news.slice(), depot: () => D.depot,
     aenderung(s, n) { const L = D.k[s], a = L[Math.max(0, L.length - (n || 40))]; return kurs(s) / a - 1; },
     einstieg(s) { const d = D.depot[s]; return d && d.n ? d.k / d.n : null; },
     kaufen(s, n) { const preis = Math.ceil(kurs(s) * n); if (n < 1 || !Wallet.sub(preis, `Aktie ${s} gekauft (${n}×)`)) return false; const d = D.depot[s] || (D.depot[s] = { n: 0, k: 0 }); d.n += n; d.k += preis; save(); dispatchEvent(new Event("boerse")); return true; },
@@ -92,183 +109,203 @@ window.Boerse = (function () {
 })();
 
 
-// MertzCash / e⁻Cash: Trading-Terminal im Stil großer Chart-Programme (dunkel, Kerzen, Indikatoren, Watchlist).
-// Konto und Buchungen sind jetzt in der Bank-App; hier wird nur gehandelt.
+// MertzCash / e⁻Cash: Startseite mit Portfolio und allen Aktien, dazu ein Trading-Terminal pro Aktie
+// (dunkel, Kerzen, Volumen, Durchschnitte; darunter Kaufen/Verkaufen). Konto und Buchungen sind in der Bank-App.
 window.ECash = (function () {
   const f2 = (x) => (Math.abs(x) >= 1000 ? Math.round(x).toLocaleString("de-DE") : x.toFixed(2).replace(".", ","));
   const pz = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(2).replace(".", ",")}%`;
   const kurz = (x) => (x >= 1e6 ? (x / 1e6).toFixed(2).replace(".", ",") + "M" : x >= 1e3 ? (x / 1e3).toFixed(1).replace(".", ",") + "K" : Math.round(x) + "");
-  const RAUM = [["1m", "1m", 60, 1], ["5m", "5m", 160, 4], ["alles", "Alles", 240, 5]]; // [id, Text, Schritte, Schritte pro Kerze]
+  // [id, Text, Schritte, Schritte pro Kerze]; „Alles“ nimmt den ganzen Verlauf seit Beginn
+  const RAUM = [["1m", "1m", 60, 1], ["5m", "5m", 160, 4], ["alles", "Alles", 0, 0]];
   const PERF = [["1W", 10], ["1M", 30], ["3M", 60], ["6M", 120], ["YTD", 180], ["1J", 239]];
   const UP = "#26a69a", DN = "#ef5350";
   const hash = (i, s) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
   const sKey = (s) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
-  // Kerzen aus der Kursreihe; Hoch/Tief/Volumen hängen am festen Zähler, damit nichts flackert
-  function kerzen(sym, schritte, g) {
-    const L = Boerse.verlauf(sym), z = Boerse.zaehler(), a = Boerse.AKTIEN.find((x) => x.s === sym), k = sKey(sym);
-    const absI = (j) => z - (L.length - 1 - j);
+  const AK = (s) => Boerse.AKTIEN.find((a) => a.s === s);
+  // Kerzen aus den letzten Kursen; Hoch/Tief/Volumen hängen am festen Zähler, damit nichts flackert
+  function kerzenKurz(sym, schritte, g) {
+    const L = Boerse.verlauf(sym), z = Boerse.zaehler(), a = AK(sym), k = sKey(sym), absI = (j) => z - (L.length - 1 - j);
     const vol = (j) => { const r = j > 0 ? Math.abs(L[j] / L[j - 1] - 1) : 0; return (40000 + 160000 * hash(absI(j), k)) * (1 + 30 * r) * (a.p < 20 ? 6 : 1); };
-    const start = Math.max(1, L.length - schritte), out = [];
-    // Gruppen fest am Zähler ausrichten
-    let j0 = start; while (absI(j0) % g !== 0 && j0 < L.length) j0++;
+    let j0 = Math.max(1, L.length - schritte); while (absI(j0) % g !== 0 && j0 < L.length) j0++;
+    const out = [];
     for (let j = j0; j < L.length; j += g) {
       const bis = Math.min(L.length - 1, j + g - 1), seg = L.slice(j, bis + 1), o = L[j - 1], c = L[bis];
-      const hi = Math.max(o, ...seg) * (1 + a.sig * 0.35 * hash(absI(j) + 7, k)), lo = Math.min(o, ...seg) * (1 - a.sig * 0.35 * hash(absI(j) + 13, k));
       let v = 0; for (let q = j; q <= bis; q++) v += vol(q);
-      out.push({ o, c, h: hi, l: lo, v, t: Date.now() - (L.length - 1 - bis) * Boerse.TAKT });
+      out.push({ o, c, h: Math.max(o, ...seg) * (1 + a.sig * 0.35 * hash(absI(j) + 7, k)), l: Math.min(o, ...seg) * (1 - a.sig * 0.35 * hash(absI(j) + 13, k)), v, t: Date.now() - (L.length - 1 - bis) * Boerse.TAKT });
     }
     return out;
   }
-  const ma = (C, n) => C.map((_, i) => (i + 1 < n ? null : C.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n));
-  function rsi(C, n) {
-    const out = C.map(() => null); let g = 0, l = 0;
-    for (let i = 1; i < C.length; i++) { const d = C[i] - C[i - 1]; if (i <= n) { g += Math.max(0, d); l += Math.max(0, -d); if (i === n) out[i] = 100 - 100 / (1 + g / (l || 1e-9)); } else { g = (g * (n - 1) + Math.max(0, d)) / n; l = (l * (n - 1) + Math.max(0, -d)) / n; out[i] = 100 - 100 / (1 + g / (l || 1e-9)); } }
+  // Kerzen über den ganzen Verlauf: so zusammengefasst, dass etwa 70 Kerzen entstehen
+  function kerzenLang(sym) {
+    const L = Boerse.lang(sym), a = AK(sym), k = sKey(sym);
+    if (L.length < 3) return kerzenKurz(sym, 240, 5);
+    const gg = Math.max(1, Math.ceil(L.length / 70)), out = [];
+    for (let i = 0; i < L.length; i += gg) {
+      const seg = L.slice(i, i + gg), o = seg[0][0], c = seg[seg.length - 1][3], h = Math.max(...seg.map((x) => x[1])), l = Math.min(...seg.map((x) => x[2]));
+      out.push({ o, c, h, l, v: (60000 + 200000 * hash(i, k)) * gg * 10 * (1 + 8 * ((h - l) / c)) * (a.p < 20 ? 6 : 1), t: seg[seg.length - 1][4] });
+    }
     return out;
   }
-  function stoch(K, n) { // K: Kerzen
-    const k = K.map((_, i) => { if (i + 1 < n) return null; const s = K.slice(i + 1 - n, i + 1), hi = Math.max(...s.map((x) => x.h)), lo = Math.min(...s.map((x) => x.l)); return ((K[i].c - lo) / (hi - lo || 1)) * 100; });
-    const d = k.map((_, i) => (i < 2 || k[i - 2] == null ? null : (k[i] + k[i - 1] + k[i - 2]) / 3));
-    return [k, d];
-  }
-  // Ganzes Chart auf eine Leinwand: Kerzen + Volumen + MAs + Preisachse, darunter RSI und Stochastik
+  const kerzen = (sym, raum) => { const R = RAUM.find((x) => x[0] === raum); return raum === "alles" ? kerzenLang(sym) : kerzenKurz(sym, R[2], R[3]); };
+  const ma = (C, n) => C.map((_, i) => (i + 1 < n ? null : C.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n));
+  const zeitTxt = (t, raum, spanne) => { const d = new Date(t); return raum === "1m" ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : spanne > 86400000 ? d.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) : d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); };
+  // Chart: Kerzen + Volumen + gleitende Durchschnitte + Preisachse + Zeitachse
   function zeichnen(cv, sym, raum, ein) {
     const box = cv.parentNode, W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
     const dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const [, , schritte, gr] = RAUM.find((x) => x[0] === raum);
-    const alleK = kerzen(sym, 240, gr), K = alleK.slice(-Math.ceil(schritte / gr)), C = alleK.map((x) => x.c), off = alleK.length - K.length;
-    const m9 = ma(C, 9).slice(off), m21 = ma(C, 21).slice(off), R = rsi(C, 14).slice(off), [sk, sd] = stoch(alleK, 14).map((a) => a.slice(off));
-    const AX = 58, TX = 18, cw = W - AX, hMain = (H - TX) * 0.62, hR = (H - TX) * 0.19, hS = (H - TX) * 0.19, yR0 = hMain, yS0 = hMain + hR;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const K = kerzen(sym, raum), C = K.map((x) => x.c), m9 = ma(C, 9), m21 = ma(C, 21), n = K.length;
+    const AX = 58, TX = 18, cw = W - AX, hMain = H - TX;
     g.fillStyle = "#131722"; g.fillRect(0, 0, W, H);
-    // Rasterlinien
     g.strokeStyle = "#1e222d"; g.lineWidth = 1;
-    for (let i = 1; i < 6; i++) { const x = Math.round((cw * i) / 6) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H - TX); g.stroke(); }
+    for (let i = 1; i < 6; i++) { const x = Math.round((cw * i) / 6) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, hMain); g.stroke(); }
+    if (!n) return;
     const werte = K.flatMap((x) => [x.h, x.l]).concat(ein ? [ein] : []);
-    let lo = Math.min(...werte), hi = Math.max(...werte); const sp = (hi - lo) || 1; lo -= sp * 0.08; hi += sp * 0.08;
-    const y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (hMain - 16);
-    for (let i = 0; i <= 5; i++) { const v = lo + ((hi - lo) * i) / 5, yy = Math.round(y(v)) + 0.5; g.strokeStyle = "#1e222d"; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.fillStyle = "#787b86"; g.font = "10px ui-monospace,monospace"; g.textAlign = "left"; g.fillText(f2(v), cw + 6, yy + 3); }
-    const n = K.length, bw = cw / Math.max(n, 1), x = (i) => i * bw + bw / 2;
-    // Positions-Box wie beim Long-Werkzeug: grün über dem Einstieg, rot darunter
-    if (ein) {
-      const x0 = cw * 0.62, ye = y(ein), last = K[n - 1].c;
-      g.fillStyle = "rgba(38,166,154,.22)"; g.fillRect(x0, Math.min(ye, y(Math.max(last, ein) + sp * 0.25)), cw - x0, Math.abs(ye - y(Math.max(last, ein) + sp * 0.25)));
-      g.fillStyle = "rgba(239,83,80,.22)"; g.fillRect(x0, ye, cw - x0, Math.abs(y(Math.min(last, ein) - sp * 0.18) - ye));
+    let lo = Math.min(...werte), hi = Math.max(...werte); const sp = (hi - lo) || 1; lo -= sp * 0.1; hi += sp * 0.08;
+    const y = (v) => 10 + (1 - (v - lo) / (hi - lo)) * (hMain * 0.8 - 14);
+    g.font = "10px ui-monospace,monospace";
+    for (let i = 0; i <= 5; i++) { const v = lo + ((hi - lo) * i) / 5, yy = Math.round(y(v)) + 0.5; g.strokeStyle = "#1e222d"; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.fillStyle = "#787b86"; g.textAlign = "left"; g.fillText(f2(v), cw + 6, yy + 3); }
+    const bw = cw / Math.max(n, 1), x = (i) => i * bw + bw / 2;
+    if (ein) { // Positions-Box: grün über dem Einstieg, rot darunter
+      const x0 = cw * 0.62, ye = y(ein), last = K[n - 1].c, oben = y(Math.max(last, ein) + sp * 0.25), unten = y(Math.min(last, ein) - sp * 0.18);
+      g.fillStyle = "rgba(38,166,154,.2)"; g.fillRect(x0, oben, cw - x0, ye - oben);
+      g.fillStyle = "rgba(239,83,80,.2)"; g.fillRect(x0, ye, cw - x0, unten - ye);
     }
-    // Volumen unten im Hauptfenster
-    const vMax = Math.max(...K.map((k) => k.v)) || 1;
-    K.forEach((k, i) => { const h = (k.v / vMax) * hMain * 0.18; g.fillStyle = k.c >= k.o ? "rgba(38,166,154,.45)" : "rgba(239,83,80,.45)"; g.fillRect(x(i) - bw * 0.35, hMain - h, Math.max(1, bw * 0.7), h); });
-    // Kerzen
+    const vMax = Math.max(...K.map((k) => k.v)) || 1, vH = hMain * 0.2;
+    K.forEach((k, i) => { const h = (k.v / vMax) * vH; g.fillStyle = k.c >= k.o ? "rgba(38,166,154,.42)" : "rgba(239,83,80,.42)"; g.fillRect(x(i) - bw * 0.35, hMain - h, Math.max(1, bw * 0.7), h); });
     K.forEach((k, i) => {
-      const up = k.c >= k.o, col = up ? UP : DN, xx = Math.round(x(i)) + 0.5;
+      const col = k.c >= k.o ? UP : DN, xx = Math.round(x(i)) + 0.5;
       g.strokeStyle = col; g.beginPath(); g.moveTo(xx, y(k.h)); g.lineTo(xx, y(k.l)); g.stroke();
       const top = y(Math.max(k.o, k.c)), bot = y(Math.min(k.o, k.c)); g.fillStyle = col; g.fillRect(xx - Math.max(1, bw * 0.32), top, Math.max(2, bw * 0.64), Math.max(1, bot - top));
     });
-    // Gleitende Durchschnitte
-    const linie = (A, farbe, yf, breite) => { g.strokeStyle = farbe; g.lineWidth = breite || 1.3; g.beginPath(); let an = false; A.forEach((v, i) => { if (v == null) return; const yy = yf(v); if (!an) { g.moveTo(x(i), yy); an = true; } else g.lineTo(x(i), yy); }); g.stroke(); g.lineWidth = 1; };
-    linie(m9, "#f7f7f7", y); linie(m21, "#ff9800", y);
-    // Einstieg und aktueller Kurs als waagerechte Linien mit Preisschild
+    const linie = (A, farbe) => { g.strokeStyle = farbe; g.lineWidth = 1.4; g.beginPath(); let an = false; A.forEach((v, i) => { if (v == null) return; if (!an) { g.moveTo(x(i), y(v)); an = true; } else g.lineTo(x(i), y(v)); }); g.stroke(); g.lineWidth = 1; };
+    linie(m9, "#f7f7f7"); linie(m21, "#ff9800");
     const schild = (v, farbe, text, dunkel) => { const yy = Math.round(y(v)) + 0.5; g.setLineDash([4, 3]); g.strokeStyle = farbe; g.beginPath(); g.moveTo(0, yy); g.lineTo(cw, yy); g.stroke(); g.setLineDash([]); g.fillStyle = farbe; g.fillRect(cw, yy - 8, AX, 16); g.fillStyle = dunkel ? "#131722" : "#fff"; g.font = "bold 10px ui-monospace,monospace"; g.fillText(text, cw + 5, yy + 3.5); };
     if (ein) schild(ein, "#ffd54a", f2(ein), true);
     const last = K[n - 1]; schild(last.c, last.c >= last.o ? UP : DN, f2(last.c));
-    // RSI
-    g.fillStyle = "#131722"; g.strokeStyle = "#2a2e39"; g.beginPath(); g.moveTo(0, yR0 + 0.5); g.lineTo(W, yR0 + 0.5); g.stroke();
-    const yr = (v) => yR0 + 4 + (1 - v / 100) * (hR - 8);
-    g.fillStyle = "rgba(126,87,194,.12)"; g.fillRect(0, yr(70), cw, yr(30) - yr(70));
-    g.setLineDash([3, 3]); g.strokeStyle = "#787b86"; [70, 30].forEach((v) => { g.beginPath(); g.moveTo(0, yr(v)); g.lineTo(cw, yr(v)); g.stroke(); }); g.setLineDash([]);
-    linie(R, "#7e57c2", yr, 1.5);
-    g.fillStyle = "#787b86"; g.font = "9px ui-monospace,monospace"; g.fillText("RSI 14", 6, yR0 + 12); g.fillText("70", cw + 6, yr(70) + 3); g.fillText("30", cw + 6, yr(30) + 3);
-    const rl = R[R.length - 1]; if (rl != null) { g.fillStyle = "#7e57c2"; g.fillRect(cw, yr(rl) - 7, AX, 14); g.fillStyle = "#fff"; g.fillText(rl.toFixed(1), cw + 5, yr(rl) + 3); }
-    // Stochastik
-    g.strokeStyle = "#2a2e39"; g.beginPath(); g.moveTo(0, yS0 + 0.5); g.lineTo(W, yS0 + 0.5); g.stroke();
-    const ys = (v) => yS0 + 4 + (1 - v / 100) * (hS - 8);
-    g.fillStyle = "rgba(33,150,243,.1)"; g.fillRect(0, ys(80), cw, ys(20) - ys(80));
-    linie(sk, "#2962ff", ys, 1.4); linie(sd, "#ff6d00", ys, 1.2);
-    g.fillStyle = "#787b86"; g.fillText("Stoch 14 3", 6, yS0 + 12);
-    // Zeitachse
-    g.fillStyle = "#131722"; g.fillRect(0, H - TX, W, TX); g.strokeStyle = "#2a2e39"; g.beginPath(); g.moveTo(0, H - TX + 0.5); g.lineTo(W, H - TX + 0.5); g.stroke();
+    g.fillStyle = "#131722"; g.fillRect(0, hMain, W, TX); g.strokeStyle = "#2a2e39"; g.beginPath(); g.moveTo(0, hMain + 0.5); g.lineTo(W, hMain + 0.5); g.stroke();
     g.fillStyle = "#787b86"; g.font = "9px ui-monospace,monospace"; g.textAlign = "center";
-    for (let i = 0; i < n; i += Math.max(1, Math.round(n / 6))) g.fillText(new Date(K[i].t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: raum === "1m" ? "2-digit" : undefined }), x(i), H - 5);
+    const spanne = K[n - 1].t - K[0].t;
+    for (let i = 0; i < n; i += Math.max(1, Math.round(n / 6))) g.fillText(zeitTxt(K[i].t, raum, spanne), x(i), H - 5);
     g.textAlign = "left";
+  }
+  // kleine Kurslinie für die Startseite
+  function mini(s) {
+    const L = Boerse.verlauf(s).slice(-60), lo = Math.min(...L), hi = Math.max(...L), sp = hi - lo || 1, up = L[L.length - 1] >= L[0];
+    return `<svg viewBox="0 0 80 26" preserveAspectRatio="none" class="cs-mini" aria-hidden="true"><polyline points="${L.map((v, i) => `${((i / (L.length - 1)) * 80).toFixed(1)},${(24 - ((v - lo) / sp) * 22).toFixed(1)}`).join(" ")}" stroke="${up ? UP : DN}"/></svg>`;
   }
 
   function start(root) {
-    let sym = (Boerse.AKTIEN.find((a) => Boerse.depot()[a.s]) || Boerse.AKTIEN[0]).s, raum = "5m", menge = 1, sicher = 0;
+    let sicht = "start", sym = Boerse.AKTIEN[0].s, raum = "5m", menge = 1, sicher = 0, sort = "name";
     const ich = String(Math.random()); root.dataset.ecash = ich;
-    root.innerHTML = `<div class="tv">
-      <header class="tv-top"><div class="tv-sym" aria-live="polite"></div>
-        <div class="tv-raum" role="group" aria-label="Zeitraum">${RAUM.map(([id, txt]) => `<button data-raum="${id}">${txt}</button>`).join("")}</div>
-        <span class="tv-ind">ƒx Indikatoren</span><span class="tv-depot"></span></header>
-      <div class="tv-haupt">
-        <div class="tv-chart"><canvas class="tv-cv" aria-label="Kurs-Chart"></canvas><div class="tv-legende"></div></div>
-        <aside class="tv-seite">
-          <section class="tv-trade"></section>
-          <section class="tv-watch"><div class="tv-wkopf"><span>Symbol</span><span>Kurs</span><span>%</span><span>Vol</span></div><div class="tv-wliste" role="listbox" aria-label="Watchlist"></div></section>
-          <section class="tv-detail"></section>
-        </aside>
-      </div></div>`;
-    const $ = (q) => root.querySelector(q), cv = $(".tv-cv");
-    const A = () => Boerse.AKTIEN.find((a) => a.s === sym);
+    const $ = (q) => root.querySelector(q);
+    let cv = null, ro = null;
+    // ---------- Startseite ----------
+    function startseite() {
+      const dep = Boerse.depot(), pos = Object.entries(dep), wert = Boerse.wert(), einsatz = Boerse.einsatz(), gv = wert - einsatz, e = Wallet.e();
+      let liste = Boerse.AKTIEN.slice();
+      if (sort === "auf") liste.sort((a, b) => Boerse.aenderung(b.s, 40) - Boerse.aenderung(a.s, 40));
+      if (sort === "ab") liste.sort((a, b) => Boerse.aenderung(a.s, 40) - Boerse.aenderung(b.s, 40));
+      const top = Boerse.AKTIEN.slice().sort((a, b) => Boerse.aenderung(b.s, 40) - Boerse.aenderung(a.s, 40));
+      const sc = $(".cs") ? $(".cs").scrollTop : 0;
+      root.innerHTML = `<div class="cs">
+        <header class="cs-kopf"><b>e⁻Cash</b><small>MertzExchange · <i class="cs-live"></i>live</small></header>
+        <section class="cs-port"><small>Mein Portfolio</small><b>${f2(wert)} <i>e⁻</i></b>
+          <span class="${gv >= 0 ? "up" : "dn"}">${einsatz ? `${gv >= 0 ? "+" : "−"}${f2(Math.abs(gv))} e⁻ (${pz(einsatz ? gv / einsatz : 0)}) seit Kauf` : "Noch keine Aktien – such dir unten eine aus!"}</span>
+          <div class="cs-zeile2"><div><small>Frei</small><b>${f2(e)}</b></div><div><small>Gesamt</small><b>${f2(e + wert)}</b></div><div><small>Positionen</small><b>${pos.length}</b></div></div>
+          ${pos.length ? `<div class="cs-anteil" aria-hidden="true">${pos.map(([s, d]) => `<i style="flex:${Boerse.kurs(s) * d.n};background:${AK(s).f}"></i>`).join("")}</div>` : ""}</section>
+        ${pos.length ? `<section class="cs-karte"><h3>Meine Aktien</h3>${pos.map(([s, d]) => { const a = AK(s), k = Boerse.kurs(s), g = k * d.n - d.k; return `<button class="cs-pos" data-s="${s}"><i class="tv-logo" style="--f:${a.f}">${s.slice(0, 2)}</i><span><b>${s}</b><small>${d.n} Stück · Einstieg ${f2(d.k / d.n)}</small></span><span class="r"><b>${f2(k * d.n)}</b><small class="${g >= 0 ? "up" : "dn"}">${g >= 0 ? "+" : "−"}${f2(Math.abs(g))} (${pz(d.k ? g / d.k : 0)})</small></span></button>`; }).join("")}
+          <button class="tv-alles ${Date.now() < sicher ? "sicher" : ""}" data-alles>${Date.now() < sicher ? "Wirklich? Nochmal tippen" : "Ganzes Depot verkaufen"}<small>${f2(wert)} e⁻</small></button></section>` : ""}
+        <section class="cs-movers"><div class="cs-mv"><small>Top heute</small>${top.slice(0, 3).map((a) => `<button data-s="${a.s}" class="up"><b>${a.s}</b>${pz(Boerse.aenderung(a.s, 40))}</button>`).join("")}</div>
+          <div class="cs-mv"><small>Flop heute</small>${top.slice(-3).reverse().map((a) => `<button data-s="${a.s}" class="dn"><b>${a.s}</b>${pz(Boerse.aenderung(a.s, 40))}</button>`).join("")}</div></section>
+        <section class="cs-karte"><div class="cs-h"><h3>Alle Aktien</h3><div class="cs-sort" role="group" aria-label="Sortieren">${[["name", "A–Z"], ["auf", "▲ Gewinner"], ["ab", "▼ Verlierer"]].map(([id, txt]) => `<button data-sort="${id}" class="${sort === id ? "an" : ""}">${txt}</button>`).join("")}</div></div>
+          ${liste.map((a) => { const k = Boerse.kurs(a.s), ch = Boerse.aenderung(a.s, 40), d = dep[a.s]; return `<button class="cs-akt" data-s="${a.s}"><i class="tv-logo" style="--f:${a.f}">${a.s.slice(0, 2)}</i><span><b>${a.s}${d ? ` <sup>${d.n}</sup>` : ""}</b><small>${a.n}</small></span>${mini(a.s)}<span class="r"><b>${f2(k)}</b><small class="cs-ch ${ch >= 0 ? "up" : "dn"}">${pz(ch)}</small></span></button>`; }).join("")}</section>
+        ${Boerse.news().length ? `<section class="cs-karte"><h3>News</h3>${Boerse.news().slice(0, 5).map((x) => `<button class="cs-news" data-s="${x.s}"><b class="${x.f >= 0 ? "up" : "dn"}">${x.s} ${x.f >= 0 ? "▲" : "▼"}</b><span>${String(x.text).replace(/[<>&]/g, "")}</span></button>`).join("")}</section>` : ""}
+      </div>`;
+      $(".cs").scrollTop = sc;
+      root.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { sym = b.dataset.s; menge = 1; sicht = "chart"; aufbauen(); }));
+      root.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { sort = b.dataset.sort; startseite(); }));
+      const ab = $("[data-alles]"); if (ab) ab.onclick = () => {
+        if (Date.now() >= sicher) { sicher = Date.now() + 3000; startseite(); setTimeout(() => { if (sicht === "start" && $("[data-alles].sicher")) startseite(); }, 3050); return; }
+        sicher = 0; Boerse.alleVerkaufen(); if (window.AtomSlot && AtomSlot.Ton) AtomSlot.Ton.gewinn(1); startseite();
+      };
+    }
+    // ---------- Terminal einer Aktie ----------
+    function terminal() {
+      root.innerHTML = `<div class="tv">
+        <header class="tv-top"><button class="tv-zur" aria-label="Zur Übersicht">‹</button><div class="tv-sym" aria-live="polite"></div>
+          <div class="tv-raum" role="group" aria-label="Zeitraum">${RAUM.map(([id, txt]) => `<button data-raum="${id}">${txt}</button>`).join("")}</div>
+          <span class="tv-depot"></span></header>
+        <div class="tv-haupt">
+          <div class="tv-links"><div class="tv-chart"><canvas class="tv-cv" aria-label="Kurs-Chart"></canvas><div class="tv-legende"></div></div><section class="tv-trade"></section></div>
+          <aside class="tv-seite"><section class="tv-watch"><div class="tv-wkopf"><span>Symbol</span><span>Kurs</span><span>%</span><span>Vol</span></div><div class="tv-wliste" role="listbox" aria-label="Watchlist"></div></section><section class="tv-detail"></section></aside>
+        </div></div>`;
+      cv = $(".tv-cv");
+      $(".tv-zur").onclick = () => { sicht = "start"; aufbauen(); };
+      root.querySelectorAll("[data-raum]").forEach((b) => (b.onclick = () => { raum = b.dataset.raum; oben(); chart(); }));
+      const breite = () => { const tv = $(".tv"); if (tv) tv.classList.toggle("breit", tv.clientWidth >= 700); };
+      if (ro) ro.disconnect();
+      ro = window.ResizeObserver ? new ResizeObserver(() => { breite(); chart(); }) : null; if (ro) { ro.observe($(".tv-chart")); ro.observe($(".tv")); }
+      breite(); terminalFuellen();
+    }
     function oben() {
-      const a = A(), k = Boerse.kurs(sym), ch = Boerse.aenderung(sym, 40);
+      const a = AK(sym), k = Boerse.kurs(sym), ch = Boerse.aenderung(sym, 40);
       $(".tv-sym").innerHTML = `<i class="tv-logo" style="--f:${a.f}">${a.s.slice(0, 2)}</i><b>${a.s}</b><small>${a.n}</small><strong class="${ch >= 0 ? "up" : "dn"}">${f2(k)}</strong><em class="${ch >= 0 ? "up" : "dn"}">${pz(ch)}</em>`;
       root.querySelectorAll("[data-raum]").forEach((b) => b.classList.toggle("an", b.dataset.raum === raum));
       const w = Boerse.wert(), gv = w - Boerse.einsatz();
       $(".tv-depot").innerHTML = Object.keys(Boerse.depot()).length ? `Depot <b>${f2(w)} e⁻</b> <span class="${gv >= 0 ? "up" : "dn"}">${gv >= 0 ? "+" : "−"}${f2(Math.abs(gv))}</span>` : `Frei <b>${f2(Wallet.e())} e⁻</b>`;
-      const L = Boerse.verlauf(sym), C = kerzen(sym, 240, RAUM.find((x) => x[0] === raum)[3]).map((x) => x.c), m9 = ma(C, 9), m21 = ma(C, 21);
-      $(".tv-legende").innerHTML = `<span>${a.s} · ${RAUM.find((x) => x[0] === raum)[1]} · MertzExchange</span><span><i style="color:#f7f7f7">MA 9 ${f2(m9[m9.length - 1] || L[L.length - 1])}</i> <i style="color:#ff9800">MA 21 ${f2(m21[m21.length - 1] || L[L.length - 1])}</i></span>`;
+      const K = kerzen(sym, raum), C = K.map((x) => x.c), m9 = ma(C, 9), m21 = ma(C, 21), L = Boerse.lang(sym);
+      const seit = raum === "alles" && L.length ? ` · seit ${new Date(L[0][4]).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}` : "";
+      $(".tv-legende").innerHTML = `<span>${a.s} · ${RAUM.find((x) => x[0] === raum)[1]}${seit} · MertzExchange</span><span><i style="color:#f7f7f7">MA 9 ${m9[m9.length - 1] != null ? f2(m9[m9.length - 1]) : "–"}</i> <i style="color:#ff9800">MA 21 ${m21[m21.length - 1] != null ? f2(m21[m21.length - 1]) : "–"}</i></span>`;
     }
     function watch() {
       $(".tv-wliste").innerHTML = Boerse.AKTIEN.map((a) => {
-        const k = Boerse.kurs(a.s), ch = Boerse.aenderung(a.s, 40), v = kerzen(a.s, 40, 1).reduce((x, c) => x + c.v, 0), d = Boerse.depot()[a.s];
+        const k = Boerse.kurs(a.s), ch = Boerse.aenderung(a.s, 40), v = kerzenKurz(a.s, 40, 1).reduce((x, c) => x + c.v, 0), d = Boerse.depot()[a.s];
         return `<button class="tv-w ${a.s === sym ? "an" : ""}" data-s="${a.s}" role="option" aria-selected="${a.s === sym}"><span><i class="tv-mk ${ch >= 0 ? "up" : "dn"}"></i><b>${a.s}</b>${d ? `<sup>${d.n}</sup>` : ""}</span><span>${f2(k)}</span><span class="${ch >= 0 ? "up" : "dn"}">${pz(ch)}</span><span>${kurz(v)}</span></button>`;
       }).join("");
-      root.querySelectorAll(".tv-w").forEach((b) => (b.onclick = () => { sym = b.dataset.s; menge = 1; alles(); }));
+      root.querySelectorAll(".tv-w").forEach((b) => (b.onclick = () => { sym = b.dataset.s; menge = 1; terminalFuellen(); }));
     }
     function detail() {
-      const a = A(), k = Boerse.kurs(sym), L = Boerse.verlauf(sym), ch = Boerse.aenderung(sym, 40), abs = k - L[Math.max(0, L.length - 40)];
-      const news = Boerse.news().find((x) => x.s === sym), K = kerzen(sym, 240, 1), v = K.slice(-40).reduce((x, c) => x + c.v, 0), vAvg = K.reduce((x, c) => x + c.v, 0) / Math.max(1, K.length) * 40;
+      const a = AK(sym), k = Boerse.kurs(sym), L = Boerse.verlauf(sym), ch = Boerse.aenderung(sym, 40), abs = k - L[Math.max(0, L.length - 40)];
+      const news = Boerse.news().find((x) => x.s === sym), K = kerzenKurz(sym, 240, 1), v = K.slice(-40).reduce((x, c) => x + c.v, 0), vAvg = (K.reduce((x, c) => x + c.v, 0) / Math.max(1, K.length)) * 40;
+      const LL = Boerse.lang(sym), gesamt = LL.length ? k / LL[0][0] - 1 : 0;
       $(".tv-detail").innerHTML = `<div class="tv-dkopf"><i class="tv-logo" style="--f:${a.f}">${a.s.slice(0, 2)}</i><div><b>${a.s} / e⁻</b><small>${a.n} · MertzExchange</small></div></div>
         <div class="tv-gross"><b>${f2(k)}</b><small>e⁻</small><span class="${ch >= 0 ? "up" : "dn"}">${abs >= 0 ? "+" : "−"}${f2(Math.abs(abs))} ${pz(ch)}</span></div>
         <p class="tv-offen"><i></i>Markt offen</p>
         ${news ? `<p class="tv-news"><small>${Math.max(1, Math.round((Date.now() - news.t) / 60000))} Min · ${a.s}</small>${String(news.text).replace(/[<>&]/g, "")}</p>` : ""}
-        <h4>Kennzahlen</h4><div class="tv-kv"><span>Volumen</span><b>${kurz(v)}</b><span>Ø Volumen</span><b>${kurz(vAvg)}</b><span>Tageshoch</span><b>${f2(Math.max(...L.slice(-40)))}</b><span>Tagestief</span><b>${f2(Math.min(...L.slice(-40)))}</b></div>
-        <h4>Performance</h4><div class="tv-perf">${PERF.map(([lbl, n]) => { const p = Boerse.aenderung(sym, n); return `<div class="${p >= 0 ? "up" : "dn"}"><b>${pz(p)}</b><small>${lbl}</small></div>`; }).join("")}</div>`;
+        <h4>Kennzahlen</h4><div class="tv-kv"><span>Volumen</span><b>${kurz(v)}</b><span>Ø Volumen</span><b>${kurz(vAvg)}</b><span>Tageshoch</span><b>${f2(Math.max(...L.slice(-40)))}</b><span>Tagestief</span><b>${f2(Math.min(...L.slice(-40)))}</b><span>Allzeithoch</span><b>${f2(Math.max(k, ...LL.map((x) => x[1])))}</b></div>
+        <h4>Performance</h4><div class="tv-perf">${PERF.map(([lbl, n]) => { const p = Boerse.aenderung(sym, n); return `<div class="${p >= 0 ? "up" : "dn"}"><b>${pz(p)}</b><small>${lbl}</small></div>`; }).join("")}<div class="${gesamt >= 0 ? "up" : "dn"} ges"><b>${pz(gesamt)}</b><small>Alles</small></div></div>`;
     }
     function trade() {
-      const k = Boerse.kurs(sym), d = Boerse.depot()[sym], e = Wallet.e(), ein = Boerse.einstieg(sym), max = Math.max(1, Math.floor(e / k));
-      const g = d ? k * d.n - d.k : 0, alleWert = Boerse.wert();
+      const k = Boerse.kurs(sym), d = Boerse.depot()[sym], e = Wallet.e(), ein = Boerse.einstieg(sym), max = Math.max(1, Math.floor(e / k)), g = d ? k * d.n - d.k : 0;
       menge = Math.max(1, menge);
-      $(".tv-trade").innerHTML = `${d ? `<div class="tv-pos"><div><small>Position</small><b>${d.n} × ${sym}</b></div><div><small>Einstieg</small><b>${f2(ein)}</b></div><div><small>G/V</small><b class="${g >= 0 ? "up" : "dn"}">${g >= 0 ? "+" : "−"}${f2(Math.abs(g))}</b></div></div>` : `<div class="tv-pos leer">Keine Position in ${sym} · frei ${f2(e)} e⁻</div>`}
+      $(".tv-trade").innerHTML = `${d ? `<div class="tv-pos"><div><small>Position</small><b>${d.n} × ${sym}</b></div><div><small>Einstieg</small><b>${f2(ein)}</b></div><div><small>Wert</small><b>${f2(k * d.n)}</b></div><div><small>G/V</small><b class="${g >= 0 ? "up" : "dn"}">${g >= 0 ? "+" : "−"}${f2(Math.abs(g))}</b></div></div>` : `<div class="tv-pos leer">Keine Position in ${sym} · frei ${f2(e)} e⁻</div>`}
         <div class="tv-menge" role="group" aria-label="Anzahl">${[1, 5, 10, 50].map((x) => `<button data-m="${x}" class="${menge === x ? "an" : ""}">${x}</button>`).join("")}<button data-m="max" class="${menge === max && max > 50 ? "an" : ""}">Max</button>${d ? `<button data-m="alle" class="alle ${menge === d.n ? "an" : ""}">Alle ${d.n}</button>` : ""}</div>
-        <div class="tv-kv2"><button class="tv-kauf" ${Math.ceil(k * menge) > e ? "disabled" : ""}><b>KAUFEN</b><small>${menge} × ${f2(k)} = ${f2(Math.ceil(k * menge))}</small></button><button class="tv-verk" ${!d || d.n < menge ? "disabled" : ""}><b>VERKAUFEN</b><small>${f2(Math.floor(k * menge))} e⁻</small></button></div>
-        ${Object.keys(Boerse.depot()).length ? `<button class="tv-alles ${Date.now() < sicher ? "sicher" : ""}" data-alles>${Date.now() < sicher ? "Wirklich? Nochmal tippen" : "Ganzes Depot verkaufen"}<small>${f2(alleWert)} e⁻</small></button>` : ""}`;
+        <div class="tv-kv2"><button class="tv-kauf" ${Math.ceil(k * menge) > e ? "disabled" : ""}><b>KAUFEN</b><small>${menge} × ${f2(k)} = ${f2(Math.ceil(k * menge))}</small></button><button class="tv-verk" ${!d || d.n < menge ? "disabled" : ""}><b>VERKAUFEN</b><small>${f2(Math.floor(k * menge))} e⁻</small></button></div>`;
       root.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { const dd = Boerse.depot()[sym]; menge = b.dataset.m === "max" ? max : b.dataset.m === "alle" ? (dd ? dd.n : 1) : +b.dataset.m; trade(); }));
-      const kb = $(".tv-kauf"), vb = $(".tv-verk"), ab = $("[data-alles]");
-      kb.onclick = () => { if (Boerse.kaufen(sym, menge)) blink("up"); };
-      vb.onclick = () => { if (Boerse.verkaufen(sym, menge)) blink("dn"); };
-      if (ab) ab.onclick = () => {
-        if (Date.now() >= sicher) { sicher = Date.now() + 3000; trade(); setTimeout(() => { if (root.querySelector("[data-alles].sicher")) trade(); }, 3050); return; }
-        sicher = 0; Boerse.alleVerkaufen(); blink("dn"); if (window.AtomSlot && AtomSlot.Ton) AtomSlot.Ton.gewinn(1);
-      };
+      $(".tv-kauf").onclick = () => { if (Boerse.kaufen(sym, menge)) blink("up"); };
+      $(".tv-verk").onclick = () => { if (Boerse.verkaufen(sym, menge)) blink("dn"); };
     }
-    function blink(art) { const t = $(".tv-trade"); t.classList.remove("ok-up", "ok-dn"); void t.offsetWidth; t.classList.add("ok-" + art); try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} }
-    function chart() { zeichnen(cv, sym, raum, Boerse.einstieg(sym)); }
-    function alles() { oben(); watch(); detail(); trade(); chart(); }
-    root.querySelectorAll("[data-raum]").forEach((b) => (b.onclick = () => { raum = b.dataset.raum; oben(); chart(); }));
+    function blink(art) { const t = $(".tv-trade"); if (!t) return; t.classList.remove("ok-up", "ok-dn"); void t.offsetWidth; t.classList.add("ok-" + art); try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} }
+    function chart() { if (cv && cv.isConnected) zeichnen(cv, sym, raum, Boerse.einstieg(sym)); }
+    function terminalFuellen() { oben(); watch(); detail(); trade(); chart(); }
+    function aufbauen() { if (sicht === "start") { if (ro) { ro.disconnect(); ro = null; } cv = null; startseite(); } else terminal(); }
     // Neuzeichnen bei jedem Kurs-Tick; solange ein Finger drauf ist, warten (sonst geht der Tipp verloren)
     let druck = false, spaeter = false;
     root.addEventListener("pointerdown", () => (druck = true));
     const los = () => { druck = false; if (spaeter) { spaeter = false; setTimeout(neu, 0); } };
     root.addEventListener("pointerup", los); root.addEventListener("pointercancel", los);
-    const neu = () => { if (!root.querySelector(".tv") || root.dataset.ecash !== ich) return aus(); if (druck) { spaeter = true; chart(); return; } if (!root.querySelector(".ein-box")) alles(); };
-    const breite = () => { const tv = $(".tv"); if (tv) tv.classList.toggle("breit", tv.clientWidth >= 700); };
-    const ro = window.ResizeObserver ? new ResizeObserver(() => { breite(); chart(); }) : null; if (ro) { ro.observe($(".tv-chart")); ro.observe($(".tv")); }
-    breite();
+    const neu = () => {
+      if (root.dataset.ecash !== ich || !root.querySelector(".tv, .cs")) return aus();
+      if (druck) { spaeter = true; if (sicht === "chart") chart(); return; }
+      if (root.querySelector(".ein-box")) return;
+      if (sicht === "start") startseite(); else terminalFuellen();
+    };
     function aus() { removeEventListener("boerse", neu); removeEventListener("elektronen", neu); if (ro) ro.disconnect(); }
     addEventListener("boerse", neu); addEventListener("elektronen", neu);
-    alles();
-    return { sym: (s) => { sym = s; alles(); } };
+    aufbauen();
+    return { zeige: (s) => { sym = s; sicht = "chart"; aufbauen(); } };
   }
   return { start };
 })();
