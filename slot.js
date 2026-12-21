@@ -146,10 +146,11 @@ window.AtomSlot = (function () {
     function passen() {
       if (!da() || mini) return;
       const setze = (h) => { ZH = h; box.style.setProperty("--zh", h + "px"); };
-      setze(108);
+      const GROSS = box.clientWidth > 600 ? 170 : 108; // Tablet: größere Walzen
+      setze(GROSS);
       // gebraucht = Oberkante bis Unterkante des Drehen-Knopfs (absolut liegende Effekte zählen nicht mit)
       const h = (q) => $(q).getBoundingClientRect().height, frei = box.clientHeight - (h(".sl-kopf") + h(".sl-lvl") + h(".sl-auto") + h(".sl-unten") + 44);
-      if (frei < 0) setze(Math.max(44, 108 - Math.ceil(-frei / 3)));
+      if (frei < 0) setze(Math.max(44, GROSS - Math.ceil(-frei / 3)));
       [0, 1, 2].forEach((i) => { s[i].style.transition = "none"; s[i].style.transform = `translateY(${-(((i === 1 ? MITTE : REST).length * 9 + pos[i]) * ZH - ZH)}px)`; });
     }
     const ro = window.ResizeObserver ? new ResizeObserver(() => { if (!da()) return ro.disconnect(); if (!laeuft && !mini) passen(); }) : null;

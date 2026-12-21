@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
 <title>Mertz-Handy</title>
-<link rel="stylesheet" href="../style.css?v=1797626418">
-<link rel="stylesheet" href="../struktur.css?v=1797626418">
-<link rel="stylesheet" href="../finish.css?v=1797626418">
-<link rel="stylesheet" href="../feier.css?v=1797626418">
-<link rel="stylesheet" href="../lernzettel.css?v=1797626418">
-<link rel="stylesheet" href="../labor.css?v=1797626418">
-<link rel="stylesheet" href="../handy.css?v=1797626418">
-<link rel="stylesheet" href="../tikstoff.css?v=1797626418">
-<link rel="stylesheet" href="../cbahn.css?v=1797626418">
-<link rel="stylesheet" href="../katapult.css?v=1797626418">
-<link rel="stylesheet" href="../slot.css?v=1797626418">
-<link rel="stylesheet" href="../cash.css?v=1797626418">
-<link rel="stylesheet" href="../store.css?v=1797626418">
-<link rel="stylesheet" href="../ninja.css?v=1797626418">
-<link rel="stylesheet" href="../roulette.css?v=1797626418">
+<link rel="stylesheet" href="../style.css?v=1797854727">
+<link rel="stylesheet" href="../struktur.css?v=1797854727">
+<link rel="stylesheet" href="../finish.css?v=1797854727">
+<link rel="stylesheet" href="../feier.css?v=1797854727">
+<link rel="stylesheet" href="../lernzettel.css?v=1797854727">
+<link rel="stylesheet" href="../labor.css?v=1797854727">
+<link rel="stylesheet" href="../handy.css?v=1797854727">
+<link rel="stylesheet" href="../tikstoff.css?v=1797854727">
+<link rel="stylesheet" href="../cbahn.css?v=1797854727">
+<link rel="stylesheet" href="../katapult.css?v=1797854727">
+<link rel="stylesheet" href="../slot.css?v=1797854727">
+<link rel="stylesheet" href="../cash.css?v=1797854727">
+<link rel="stylesheet" href="../store.css?v=1797854727">
+<link rel="stylesheet" href="../ninja.css?v=1797854727">
+<link rel="stylesheet" href="../roulette.css?v=1797854727">
 <style>
   /* Eigenes Spiel: nur das Handy, immer offen, kein Weglegen */
   html,body{margin:0;height:100%;overflow:hidden;background:#0d111c}
@@ -31,33 +31,67 @@
   .nh-logo small{display:block;font:700 .9rem/1.3 "IBM Plex Mono",monospace;color:#9aa8c7;-webkit-text-stroke:0;text-shadow:none;margin-top:.6em}
   @media (max-width:1000px){.nh-logo{display:none}}
   @media (max-width:560px){.nur-handy .hy{padding:0}.nur-handy .hy-phone{width:100%;height:100dvh}}
+  /* iPad: aus dem Handy wird ein Tablet – ganzer Bildschirm, Uhr-Widget, großes App-Raster */
+  body.nur-handy.ipad .hy{padding:0;font-size:19px}
+  body.nur-handy.ipad .hy-phone{width:100vw;height:100dvh;border:0;border-radius:0;animation:none}
+  body.ipad .nh-logo{display:none}
+  body.ipad .hy-status{padding:.45em 1.7em 0;font-size:.85em}
+  body.ipad .hy-home{height:30px}.ipad .hy-home i{width:13em}
+  body.ipad .v-home{background:radial-gradient(70% 60% at 15% 0,#5b8fd6 0,transparent 70%),radial-gradient(60% 60% at 100% 100%,#6a3fb3 0,transparent 70%),linear-gradient(160deg,#2c4f86,#15203a)}
+  body.ipad .v-home .hy-screen{display:grid;grid-template-columns:minmax(15em,21em) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;justify-items:stretch;gap:2.2em 3.5em;padding:2.2em 3.2em 2em}
+  body.ipad .hy-clock{grid-row:1;grid-column:1;margin:0;text-align:left;color:var(--ink);background:rgba(255,255,255,.82);border-radius:30px;padding:1.1em 1.4em 1.3em;box-shadow:inset 0 0 0 3px var(--ink),0 6px 0 var(--ink)}
+  body.ipad .hy-clock b{font-size:4.6em}
+  body.ipad .hy-apps{grid-row:1/span 2;grid-column:2;max-width:none;grid-template-columns:repeat(auto-fill,minmax(6.4em,1fr));row-gap:2em;align-content:start}
+  body.ipad .hy-apps i{width:96px;height:96px;border-radius:26px}
+  body.ipad .hy-apps svg{width:70px;height:70px}
+  body.ipad .hy-apps em{right:calc(50% - 60px)}
+  @media (orientation:portrait){
+    body.ipad .v-home .hy-screen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;padding:2.4em 2.4em 2em}
+    body.ipad .hy-clock{justify-self:start;min-width:15em}
+    body.ipad .hy-apps{grid-row:2;grid-column:1}
+  }
+  /* Apps: mittig in einer breiten Spalte, Ninja über den ganzen Bildschirm */
+  body.ipad .hy-phone:not(.v-home):not(.v-ninja) .hy-screen{justify-self:center;width:min(100%,46em)}
+  body.ipad .rt-radbox{width:min(56%,24em)}body.ipad .rt-f{min-height:40px;font-size:.85em!important}body.ipad .rt-chip{width:56px;height:56px}body.ipad .rt{gap:.8em;justify-content:center}
+  @media (orientation:landscape){body.ipad .rt-radbox{width:auto;height:min(34vh,20em)}body.ipad .rt-f{min-height:32px}}
 </style>
 </head>
 <body class="nur-handy">
 <div class="nh-logo" aria-hidden="true">MERTZ<br>HANDY<small>Spielen · Zocken · Sammeln</small></div>
-<script>window.NUR_HANDY = true;</script>
-<script src="../net.js?v=1797626418"></script>
-<script src="../wallet.js?v=1797626418"></script>
-<script src="../lernzettel.js?v=1797626418"></script>
-<script src="../teacher.js?v=1797626418"></script>
-<script src="../snow.js?v=1797626418" defer></script>
-<script src="../avatar.js?v=1797626418"></script>
-<script src="../struktur.js?v=1797626418"></script>
-<script src="../builder.js?v=1797626418"></script>
-<script src="../games.js?v=1797626418"></script>
-<script src="../uebungen.js?v=1797626418"></script>
-<script src="../dev.js?v=1797626418"></script>
-<script src="../finish.js?v=1797626418"></script>
-<script src="../feier.js?v=1797626418"></script>
-<script src="../labor.js?v=1797626418"></script>
-<script src="../tikstoff.js?v=1797626418"></script>
-<script src="../cbahn.js?v=1797626418"></script>
-<script src="../katapult.js?v=1797626418"></script>
-<script src="../slot.js?v=1797626418"></script>
-<script src="../cash.js?v=1797626418"></script>
-<script src="../store.js?v=1797626418"></script>
-<script src="../ninja.js?v=1797626418"></script>
-<script src="../roulette.js?v=1797626418"></script>
-<script src="../handy.js?v=1797626418"></script>
+<script>
+  window.NUR_HANDY = true;
+  // iPad erkennen (auch iPadOS, das sich als Mac ausgibt) oder große Touch-Bildschirme; ?ipad erzwingt, ?handy schaltet aus
+  (function () {
+    const q = new URLSearchParams(location.search);
+    const pruefen = () => {
+      const tablet = /iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || (matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) >= 700);
+      document.body.classList.toggle("ipad", q.has("ipad") || (!q.has("handy") && tablet));
+    };
+    pruefen(); addEventListener("resize", pruefen);
+  })();
+</script>
+<script src="../net.js?v=1797854727"></script>
+<script src="../wallet.js?v=1797854727"></script>
+<script src="../lernzettel.js?v=1797854727"></script>
+<script src="../teacher.js?v=1797854727"></script>
+<script src="../snow.js?v=1797854727" defer></script>
+<script src="../avatar.js?v=1797854727"></script>
+<script src="../struktur.js?v=1797854727"></script>
+<script src="../builder.js?v=1797854727"></script>
+<script src="../games.js?v=1797854727"></script>
+<script src="../uebungen.js?v=1797854727"></script>
+<script src="../dev.js?v=1797854727"></script>
+<script src="../finish.js?v=1797854727"></script>
+<script src="../feier.js?v=1797854727"></script>
+<script src="../labor.js?v=1797854727"></script>
+<script src="../tikstoff.js?v=1797854727"></script>
+<script src="../cbahn.js?v=1797854727"></script>
+<script src="../katapult.js?v=1797854727"></script>
+<script src="../slot.js?v=1797854727"></script>
+<script src="../cash.js?v=1797854727"></script>
+<script src="../store.js?v=1797854727"></script>
+<script src="../ninja.js?v=1797854727"></script>
+<script src="../roulette.js?v=1797854727"></script>
+<script src="../handy.js?v=1797854727"></script>
 </body>
 </html>
