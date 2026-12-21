@@ -165,7 +165,7 @@ window.AtomSlot = (function () {
     B.xp = B.xp || 0; B.lvl = B.lvl || 1; B.design = B.design || "std";
     const streifen = (L) => { let h = ""; for (let i = 0; i < 12; i++) h += L.map(zelle).join(""); return h; };
     root.innerHTML = `<div class="sl"><div class="sl-kopf"><b>Atom-Slot</b><button class="sl-ton" aria-label="Ton an oder aus"></button><span class="sl-e" aria-live="polite"></span></div>
-      <div class="sl-lvl"><b></b><span class="sl-bar"><i></i></span><small></small><button class="sl-design" aria-label="Automaten-Design wechseln" hidden>🎨</button></div>
+      <div class="sl-lvl"><b></b><span class="sl-bar"><i></i></span><small></small><button class="sl-design" aria-label="Automaten-Design wechseln" hidden>🎨</button><button class="sl-alle" aria-label="Alle Designs anschauen">👀</button></div>
       <div class="sl-auto"><span class="sl-serie" aria-live="polite" hidden></span><span class="sl-fs" aria-live="polite" hidden></span><div class="sl-lampen" aria-hidden="true">${"<i></i>".repeat(9)}</div>
         <div class="sl-walzen" aria-label="Walzen">${[REST, MITTE, REST].map((L, i) => `<div class="sl-w"><div class="sl-s" data-w="${i}">${streifen(L)}</div></div>`).join("")}<div class="sl-linie" aria-hidden="true"></div></div>
         <button class="sl-hebel" aria-label="Hebel ziehen"><span></span></button></div>
@@ -238,14 +238,37 @@ window.AtomSlot = (function () {
       const need = XP_FUER(B.lvl);
       $(".sl-lvl b").textContent = "Lv " + B.lvl; $(".sl-lvl small").textContent = `${B.xp}/${need} XP`; $(".sl-bar i").style.width = Math.min(100, (B.xp / need) * 100) + "%";
       $(".sl-design").hidden = designs().length < 2;
-      DESIGNS.forEach(([d]) => box.classList.toggle("design-" + d, d === B.design && d !== "std"));
+      const zeigD = ansicht || B.design;
+      DESIGNS.forEach(([d]) => box.classList.toggle("design-" + d, d === zeigD && d !== "std"));
       objekteSetzen();
     }
     // Objekte zum Design: Walzen-Streifen und Gewinntabelle neu zeichnen (nur wenn gerade nicht gedreht wird)
-    let packFuer = null;
+    let packFuer = null, ansicht = null; // ansicht: Design, das gerade nur zur Vorschau gezeigt wird
+    // „Alle Designs anschauen“: Vorschau-Leiste mit Pfeilen, auch für noch gesperrte Designs
+    function vorschau(i) {
+      if (laeuft || show || fs) return;
+      if (auto) autoSetzen(false);
+      const n = DESIGNS.length; i = ((i % n) + n) % n;
+      const [id, name, lv] = DESIGNS[i], frei = B.lvl >= lv;
+      ansicht = id; box.classList.add("vorschau"); levelZeigen(); zeig();
+      let bar = $(".sl-vbar");
+      if (!bar) { bar = document.createElement("div"); bar.className = "sl-vbar"; bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Designs anschauen"); box.appendChild(bar); }
+      bar.innerHTML = `<button class="vb-pf" data-d="-1" aria-label="Vorheriges Design">◀</button>
+        <div class="vb-mitte"><small>DESIGN ${i + 1}/${n}</small><b>${name}</b><em class="${frei ? "frei" : "zu"}">${frei ? (B.design === id ? "✓ Aktiv" : "✓ Freigeschaltet") : `🔒 ab Level ${lv}`}</em></div>
+        <button class="vb-pf" data-d="1" aria-label="Nächstes Design">▶</button>
+        <div class="vb-k">${frei && B.design !== id ? `<button class="vb-nimm">Benutzen</button>` : ""}<button class="vb-zu">Fertig</button></div>`;
+      bar.querySelectorAll(".vb-pf").forEach((b) => (b.onclick = () => vorschau(i + +b.dataset.d)));
+      const nimm = bar.querySelector(".vb-nimm"); if (nimm) nimm.onclick = () => { B.design = id; save(); vorschau(i); mertz(`${name}! Schick.`, "jubel", 1800); };
+      bar.querySelector(".vb-zu").onclick = vorschauEnde;
+      if (!CALM()) bar.querySelector(".vb-mitte").animate([{ transform: "scale(.85)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.2,1.5,.4,1)" });
+    }
+    function vorschauEnde() {
+      ansicht = null; box.classList.remove("vorschau"); const bar = $(".sl-vbar"); if (bar) bar.remove();
+      levelZeigen(); zeig(); fokus(dreh);
+    }
     function objekteSetzen() {
       if (!SOLO) return;
-      const ziel = PACKS[B.design] ? B.design : "std";
+      const dd = ansicht || B.design, ziel = PACKS[dd] ? dd : "std";
       if (ziel === packFuer) return;
       if (laeuft) return setTimeout(objekteSetzen, 400);
       packFuer = ziel; PACK = PACKS[ziel] || null;
@@ -267,6 +290,7 @@ window.AtomSlot = (function () {
       setTimeout(() => { mertz(`Level ${B.lvl}! Stark.`, "jubel"); mertzFx("ring"); }, 300);
       if (!CALM() && !mini) { regen($(".sl-lvl"), 1, 600); $(".sl-lvl").animate([{ transform: "scale(1.15)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,1.8,.4,1)" }); }
     }
+    $(".sl-alle").onclick = () => (ansicht ? vorschauEnde() : vorschau(Math.max(0, DESIGNS.findIndex(([d]) => d === B.design))));
     $(".sl-design").onclick = () => { const L = designs().map(([d]) => d); B.design = L[(L.indexOf(B.design) + 1) % L.length]; save(); levelZeigen(); };
     // Banner mitten über dem Automaten (Level-Up, Freispiele)
     function banner(titel, sub, cls, ms) {
@@ -396,7 +420,8 @@ window.AtomSlot = (function () {
       box.querySelectorAll("[data-n]").forEach((b) => { b.classList.toggle("an", +b.dataset.n === B.einsatz); b.disabled = laeuft; });
       const eg = $(".sl-eigen"), eigen = !EINSATZ.includes(B.einsatz);
       eg.classList.toggle("an", eigen); eg.textContent = eigen ? (B.einsatz >= 10000 ? Math.round(B.einsatz / 1000) + "k" : B.einsatz) + " ✎" : "✎"; eg.disabled = laeuft || !!fs;
-      dreh.textContent = fs ? `Freispiel läuft …` : auto ? `Auto läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = laeuft || !!fs || auto || Wallet.e() < B.einsatz;
+      dreh.textContent = ansicht ? "Vorschau" : fs ? `Freispiel läuft …` : auto ? `Auto läuft …` : `Drehen · ${B.einsatz} e⁻`; dreh.disabled = !!ansicht || laeuft || !!fs || auto || Wallet.e() < B.einsatz;
+      $(".sl-autok").disabled = !!ansicht;
       if (fs) box.querySelectorAll("[data-n]").forEach((b) => (b.disabled = true));
       const pleite = !laeuft && !show && !fs && Wallet.e() < EINSATZ[0];
       $(".sl-pleite").hidden = !pleite;
