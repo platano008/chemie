@@ -236,3 +236,7 @@
 .rl-plan b{white-space:nowrap}.los-mertz .rl-plan{font-size:.62em}
 @media (prefers-reduced-motion:reduce){.rl-show *{animation:none!important}}
 .rl-o{display:block;width:72%;aspect-ratio:1}.rl-o svg{display:block;width:100%;height:100%}.rl-plan .rl-o{width:1.5em}
+/* Absturzschutz: Strahlen nur so groß wie nötig und nur, wenn sie zu sehen sind */
+.mb-rays{width:calc(max(100%, 100dvh) * 1.25);height:auto;aspect-ratio:1;margin:0;translate:-50% -50%;animation:none}
+.mb-show.offen .mb-rays{animation:swdreh 7s linear infinite}
+.rl-show.gewonnen .mb-rays{animation:swdreh 7s linear infinite}

@@ -418,3 +418,13 @@
 .sl .rad-los{width:min(100%,16em);min-height:56px;font-size:1.15em!important;color:#111827!important;background:#ffd54a!important}
 .sl.mini .sl-rad{display:none}
 @media (prefers-reduced-motion:reduce){.rad-titel,.rad-l,.rad-zeiger{animation:none!important}}
+/* ===== Absturzschutz 2: keine riesigen Ebenen mehr =====
+   Die drehenden Strahlen waren 150–220 % der Bildschirmdiagonale groß und liefen auch unsichtbar weiter.
+   Auf dem iPad sind das pro Ebene über 100 MB Grafikspeicher – das hat Safari bei Gewinnen abstürzen lassen. */
+.sw-rays,.ov-strahl,.sl::before{width:calc(max(100%, 100dvh) * 1.25);height:auto;aspect-ratio:1;margin:0;translate:-50% -50%;will-change:auto}
+.sw-rays{animation:none}
+.st2 .sw-rays,.st4 .sw-rays{animation:swdreh 6s linear infinite}.st4 .sw-rays{animation-duration:3.5s}
+@media (pointer:coarse){
+  .ov-strahl.b,.ov-spot{display:none}
+  .sl::before{display:none}
+}
