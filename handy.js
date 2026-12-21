@@ -140,6 +140,22 @@
   box.querySelector(".hy-home").onclick = () => (phone.classList.contains("v-home") ? close() : home());
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
 
+  // App „Mertz-Handy“ (nur im Mertzlab): führt zum eigenen Handy-Spiel ohne Chemie. Kontostand bleibt gleich (gleiche Seite).
+  IC.portal = `<svg viewBox="0 0 60 60"><defs><linearGradient id="pg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#a259ff"/><stop offset="1" stop-color="#25c6f4"/></linearGradient></defs>
+    <rect x="17" y="7" width="26" height="46" rx="7" fill="#111827" stroke="#fff" stroke-width="2.5"/><rect x="20" y="12" width="20" height="34" rx="3" fill="url(#pg1)"/>
+    <rect x="22.5" y="15" width="6" height="6" rx="1.8" fill="#ffd54a"/><rect x="31.5" y="15" width="6" height="6" rx="1.8" fill="#2fbf6b"/><rect x="22.5" y="24" width="6" height="6" rx="1.8" fill="#fff"/><rect x="31.5" y="24" width="6" height="6" rx="1.8" fill="#ff8a1f"/>
+    <text x="30" y="42" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="7" fill="#fff">$$$</text><rect x="26" y="48.5" width="8" height="1.8" rx=".9" fill="#fff"/>
+    <path d="M9 18l3 3M51 18l-3 3M8 40l4-1M52 40l-4-1" stroke="#ffd54a" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  function portal() {
+    const ziel = (typeof ARTEFAKT !== "undefined" && ARTEFAKT) ? "handy.html?von=mertzlab" : "handy/?von=mertzlab";
+    const b = scr.querySelector('[data-app="portal"] i');
+    if (b && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const r = b.getBoundingClientRect(), f = document.createElement("div"); f.className = "hy-portal-flug";
+      f.style.left = r.left + "px"; f.style.top = r.top + "px"; f.style.width = r.width + "px"; f.style.height = r.height + "px"; document.body.appendChild(f);
+      f.animate([{ transform: "none", borderRadius: "16px" }, { transform: `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${innerHeight / 2 - r.top - r.height / 2}px) scale(${Math.max(innerWidth, innerHeight) / r.width * 1.6})`, borderRadius: "0" }], { duration: 650, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+      setTimeout(() => (location.href = ziel), 620);
+    } else location.href = ziel;
+  }
   // Mertz-Handy ohne Chemie: Symbole ohne Formeln
   if (SOLO) {
     IC.slot = IC.slot.replace(">C<", ">7<").replace(">=<", ">7<").replace(">O<", ">7<");
@@ -148,6 +164,7 @@
   }
   // Apps auf dem Startbildschirm. chemie: im Mertz-Handy ohne Chemie (handy.html) ausgeblendet; solo: anderer Name dort
   const APPS = [
+    { id: "portal", k: "app-portal", ic: "portal", n: "Mertz-Handy", chemie: 1 },
     { id: "oxidr", k: "app-ox", ic: "oxidr", n: "Oxidr", chemie: 1 }, { id: "mol", k: "app-mol", ic: "molApp", n: "Molgramm", chemie: 1 },
     { id: "tik", k: "app-tik", ic: "tikApp", n: "TikStoff", chemie: 1 }, { id: "tresor", k: "gold", ic: "tresor", n: "Tresor", chemie: 1 },
     { id: "bank", k: "app-bank", ic: "bank", n: "Bank" },
@@ -159,8 +176,8 @@
   function home() {
     const now = new Date(), u = unread();
     view("home", `<div class="hy-clock"><b>${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b><span>${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</span></div>
-      <div class="hy-apps">${APPS.filter((a) => !SOLO || !a.chemie).map((a) => `<button data-app="${a.id}"><i class="${a.k}">${IC[a.ic]}</i>${a.id === "mol" && u ? `<em>${u}</em>` : a.id === "bank" && window.Bank && Bank.ueberfaellig() ? "<em>!</em>" : ""}${SOLO && a.solo ? a.solo : a.n}</button>`).join("")}</div>`);
-    const A = { oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); }, kat: () => { view("kat", ""); Katapult.start(scr, S, save); }, slot: () => { view("slot", ""); AtomSlot.start(scr, S, save); }, cash: () => { view("cash", ""); ECash.start(scr); }, ninja: () => { view("ninja", ""); Ninja.start(scr, S, save); }, roulette: () => { view("roulette", ""); Roulette.start(scr, S, save); }, bank: () => { view("bank", ""); Bank.start(scr); }, store: () => { view("store", ""); MertzStore.start(scr, { zumSlot: () => A.slot() }); } };
+      <div class="hy-apps">${APPS.filter((a) => !SOLO || !a.chemie).map((a) => `<button data-app="${a.id}"><i class="${a.k}">${IC[a.ic]}</i>${a.id === "portal" ? `<em class="neu">NEU</em>` : a.id === "mol" && u ? `<em>${u}</em>` : a.id === "bank" && window.Bank && Bank.ueberfaellig() ? "<em>!</em>" : ""}${SOLO && a.solo ? a.solo : a.n}</button>`).join("")}</div>`);
+    const A = { portal: portal, oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); }, kat: () => { view("kat", ""); Katapult.start(scr, S, save); }, slot: () => { view("slot", ""); AtomSlot.start(scr, S, save); }, cash: () => { view("cash", ""); ECash.start(scr); }, ninja: () => { view("ninja", ""); Ninja.start(scr, S, save); }, roulette: () => { view("roulette", ""); Roulette.start(scr, S, save); }, bank: () => { view("bank", ""); Bank.start(scr); }, store: () => { view("store", ""); MertzStore.start(scr, { zumSlot: () => A.slot() }); } };
     $$("[data-app]").forEach((b) => (b.onclick = A[b.dataset.app]));
   }
 
@@ -309,4 +326,9 @@
   function app(n) { open(); const b = scr.querySelector(`[data-app="${n}"]`); if (b) b.click(); }
   window.Handy = { open, close, app, solo: SOLO };
   if (SOLO) open();
+  if (SOLO && new URLSearchParams(location.search).get("von") === "mertzlab") {
+    const z = document.createElement("a"); z.className = "hy-zurueck"; z.textContent = "‹ Mertzlab";
+    z.href = (typeof ARTEFAKT !== "undefined" && ARTEFAKT) ? "index.html" : "../"; z.setAttribute("aria-label", "Zurück zum Mertzlab");
+    document.body.appendChild(z);
+  }
 })();
