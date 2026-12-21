@@ -18,6 +18,17 @@ window.Boerse = (function () {
     ["ACE", 0.25, "Nagellack-Saison startet"], ["ACE", -0.22, "Aceton verdampft aus dem Lager"],
     ["DACH", 0.35, "Kürbisse im Anflug!"], ["DACH", -0.2, "Halloween vorbei, keine Kürbisse"]
   ];
+  // Mertz-Handy ohne Chemie: gleiche Kürzel, normale Firmen und Nachrichten
+  if (window.NUR_HANDY) {
+    const N = { MRZ: "Mertz AG", CUO: "Cuore Pizza", ETL: "Eteltech", ACE: "Ace Gaming", DACH: "Dachdecker Müller" };
+    AKTIEN.forEach((a) => (a.n = N[a.s] || a.n));
+    NEWS.splice(0, NEWS.length,
+      ["MRZ", 0.12, "Herr Mertz eröffnet eigenes Café"], ["MRZ", -0.1, "Herr Mertz vergisst seinen Schlüssel"],
+      ["CUO", 0.15, "Neue Pizza mit extra Käse wird zum Hit"], ["CUO", -0.14, "Pizzaofen kaputt – alle Filialen zu"],
+      ["ETL", 0.18, "Eteltech bringt faltbares Handy"], ["ETL", -0.16, "Akku-Probleme: Rückruf gestartet"],
+      ["ACE", 0.25, "Neues Spiel von Ace Gaming bricht Rekorde"], ["ACE", -0.22, "Server-Ausfall: Spieler wütend"],
+      ["DACH", 0.35, "Sturm angekündigt – alle wollen neue Dächer"], ["DACH", -0.2, "Sonne pur, keiner braucht ein Dach"]);
+  }
   const gauss = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random());
   let D;
   function load() {

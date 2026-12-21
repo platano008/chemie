@@ -14,6 +14,24 @@ window.CBahn = (function () {
     { f: "Sitzt immer am Kettenende:", a: ["Aldehyd", "Keton", "Alkan"] }, { f: "Cu²⁺ bekommt 2 Elektronen. Das ist eine …", a: ["Reduktion", "Oxidation", "Lösung"] },
     { f: "Wer siedet zuerst?", a: ["Propan", "Propanal", "Propanon"] }
   ];
+  // Mertz-Handy ohne Chemie: Allgemeinwissen statt Chemie (auch für das Katapult)
+  if (window.NUR_HANDY) FRAGEN.splice(0, FRAGEN.length,
+    { f: "Wie viele Beine hat eine Spinne?", a: ["8", "6", "10"] }, { f: "Hauptstadt von Spanien?", a: ["Madrid", "Barcelona", "Lissabon"] },
+    { f: "7 × 8 = ?", a: ["56", "54", "64"] }, { f: "Größter Planet?", a: ["Jupiter", "Saturn", "Erde"] },
+    { f: "Wie viele Minuten hat eine Stunde?", a: ["60", "100", "30"] }, { f: "Welches Tier ist am schnellsten?", a: ["Gepard", "Löwe", "Pferd"] },
+    { f: "Hauptstadt von Frankreich?", a: ["Paris", "Lyon", "Brüssel"] }, { f: "12 + 19 = ?", a: ["31", "29", "33"] },
+    { f: "Wie viele Spieler hat ein Fußballteam auf dem Feld?", a: ["11", "10", "12"] }, { f: "Welche Farbe hat eine Banane, wenn sie reif ist?", a: ["Gelb", "Blau", "Lila"] },
+    { f: "Wie viele Tage hat ein Schaltjahr?", a: ["366", "365", "364"] }, { f: "Höchster Berg der Welt?", a: ["Mount Everest", "Zugspitze", "Kilimandscharo"] },
+    { f: "100 − 37 = ?", a: ["63", "73", "67"] }, { f: "Wie viele Kontinente gibt es?", a: ["7", "5", "9"] },
+    { f: "Welches Tier legt Eier?", a: ["Huhn", "Hund", "Katze"] }, { f: "Hauptstadt von Italien?", a: ["Rom", "Mailand", "Neapel"] },
+    { f: "Wie viele Seiten hat ein Würfel?", a: ["6", "8", "4"] }, { f: "9 × 9 = ?", a: ["81", "72", "99"] },
+    { f: "Welcher Monat hat 28 oder 29 Tage?", a: ["Februar", "April", "Juni"] }, { f: "Größtes Meer der Erde?", a: ["Pazifik", "Atlantik", "Ostsee"] },
+    { f: "Wie viele Farben hat ein Regenbogen?", a: ["7", "5", "9"] }, { f: "Wer wohnt in einem Iglu?", a: ["Inuit", "Wikinger", "Römer"] },
+    { f: "Wie viele Stunden hat ein Tag?", a: ["24", "12", "20"] }, { f: "Welches Instrument hat Tasten?", a: ["Klavier", "Geige", "Trommel"] },
+    { f: "15 × 4 = ?", a: ["60", "45", "50"] }, { f: "Längster Fluss in Deutschland?", a: ["Rhein", "Elbe", "Main"] },
+    { f: "Was ist gefrorenes Wasser?", a: ["Eis", "Dampf", "Nebel"] }, { f: "Hauptstadt von Österreich?", a: ["Wien", "Graz", "Salzburg"] },
+    { f: "Wie viele Zähne hat ein Erwachsener meist?", a: ["32", "28", "40"] }, { f: "Welches Tier ist das größte?", a: ["Blauwal", "Elefant", "Giraffe"] }
+  );
   const HERZ = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 C4 15 2.5 11 2.5 8.4 A4.9 4.9 0 0 1 12 6.6 A4.9 4.9 0 0 1 21.5 8.4 C21.5 11 20 15 12 20.5Z"/></svg>`;
   const INK = "#111827", GOLD = "#e9c46a", BLAU = "#2f5d9e", ROT = "#c0392b", HELL = "#c9d9f0";
   const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -96,10 +114,10 @@ window.CBahn = (function () {
     }
     function ding(o) {
       const s = sk(Math.max(o.z, -4)), u = K * s, X = (o.s - 1) * 2;
-      if (o.k === "e") { const y = py(o.y, o.z), r = 0.36 * u; if (o.z < -2) return; c.beginPath(); c.ellipse(px(X, o.z), y, r * Math.abs(Math.cos(G.t * 4 + o.z * 0.3)) * 0.35 + r * 0.65, r, 0, 0, 7); c.fillStyle = GOLD; c.fill(); c.lineWidth = Math.max(1, 2.6 * s); c.strokeStyle = INK; c.stroke(); if (r > 5) { c.fillStyle = INK; c.font = `800 ${r * 1.05}px "Inter Tight",sans-serif`; c.fillText("e⁻", px(X, o.z), y + r * 0.06); } return; }
+      if (o.k === "e") { const y = py(o.y, o.z), r = 0.36 * u; if (o.z < -2) return; c.beginPath(); c.ellipse(px(X, o.z), y, r * Math.abs(Math.cos(G.t * 4 + o.z * 0.3)) * 0.35 + r * 0.65, r, 0, 0, 7); c.fillStyle = GOLD; c.fill(); c.lineWidth = Math.max(1, 2.6 * s); c.strokeStyle = INK; c.stroke(); if (r > 5) { c.fillStyle = INK; c.font = `800 ${r * 1.05}px "Inter Tight",sans-serif`; c.fillText(window.EINH || "e⁻", px(X, o.z), y + r * 0.06); } return; }
       if (o.k === "zug") {
         kasten(X - 0.88, X + 0.88, 2.7, o.z, o.z + o.len, o.f, o.f === BLAU ? "#24497d" : "#93291e", "#dfe5ee");
-        if (o.z > -2) { const x = px(X, o.z), w = 1.76 * u; rr(x - w * 0.38, py(2.35, o.z), w * 0.76, 0.85 * u, 0.12 * u, HELL, 2.4 * s); for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * w * 0.32, py(0.55, o.z), 0.16 * u, 0, 7); c.fillStyle = GOLD; c.fill(); c.stroke(); } if (u > 9) { c.fillStyle = "#fff"; c.font = `${0.5 * u}px "Archivo Black",sans-serif`; c.fillText("C", x, py(0.95, o.z)); } }
+        if (o.z > -2) { const x = px(X, o.z), w = 1.76 * u; rr(x - w * 0.38, py(2.35, o.z), w * 0.76, 0.85 * u, 0.12 * u, HELL, 2.4 * s); for (const k of [-1, 1]) { c.beginPath(); c.arc(x + k * w * 0.32, py(0.55, o.z), 0.16 * u, 0, 7); c.fillStyle = GOLD; c.fill(); c.stroke(); } if (u > 9) { c.fillStyle = "#fff"; c.font = `${0.5 * u}px "Archivo Black",sans-serif`; c.fillText(window.NUR_HANDY ? "M" : "C", x, py(0.95, o.z)); } }
         return;
       }
       if (o.z < -2.5) return; const l = Math.max(1, 3 * s), x0 = px(X - 0.85, o.z), w = 1.7 * u;
@@ -121,7 +139,7 @@ window.CBahn = (function () {
       bein(-1, s1); bein(1, luft ? 0.15 : -s1);
       const arm = (k, s) => { strich([[k * 0.5, -1.42], [k * 0.66, -1.05 - s * 0.1], [k * 0.56, -0.86 - Math.max(0, s) * 0.42]], 0.17, "#f0c8ab"); }; arm(-1, luft ? 1 : -s1); arm(1, luft ? 1 : s1);
       rr(-0.52 * u, -1.62 * u, 1.04 * u, 0.95 * u, 0.24 * u, "#2b2e34", L); for (const k of [-1, 1]) rr((k * 0.53 - 0.15) * u, -1.6 * u, 0.3 * u, 0.36 * u, 0.12 * u, "#2b2e34", L);
-      c.fillStyle = "#fff"; c.font = `${0.32 * u}px "Archivo Black",sans-serif`; c.fillText("C=O", 0, -1.18 * u);
+      c.fillStyle = "#fff"; c.font = `${0.32 * u}px "Archivo Black",sans-serif`; c.fillText(window.NUR_HANDY ? "M" : "C=O", 0, -1.18 * u);
       for (const k of [-1, 1]) { c.beginPath(); c.ellipse(k * 0.4 * u, -1.98 * u, 0.1 * u, 0.13 * u, 0, 0, 7); c.fillStyle = "#f0c8ab"; c.fill(); c.lineWidth = L; c.strokeStyle = INK; c.stroke(); }
       rr(-0.4 * u, -2.42 * u, 0.8 * u, 0.86 * u, 0.36 * u, "#f0c8ab", L); c.save(); c.beginPath(); c.rect(-u, -2.5 * u, 2 * u, 0.68 * u); c.clip(); rr(-0.4 * u, -2.42 * u, 0.8 * u, 0.86 * u, 0.36 * u, "#9a7a58", L); c.restore();
       c.restore();

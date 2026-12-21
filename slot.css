@@ -311,3 +311,9 @@
 .ein-fehler{margin:0;min-height:1em;color:#c0392b;font-weight:700;font-size:.85em}
 .ein-k{display:grid;grid-template-columns:1fr 1.4fr;gap:.5em}.ein-box .ein-ok{background:#ffd54a;box-shadow:inset 0 0 0 3px #111827,0 4px 0 #111827;font:400 1.1em/1 var(--display)}
 @media (prefers-reduced-motion:reduce){.ein-karte{animation:none}}
+/* Mertz-Handy ohne Chemie: Obst-Symbole (obst.js) */
+.sl-ico{display:inline-block;line-height:0}.sl-ico svg{width:100%;height:100%;display:block}
+.sl-z .sl-ico{width:calc(var(--zh) * .78);height:calc(var(--zh) * .78)}
+.sl-ico.pi{width:1.45em;height:1.45em;vertical-align:-.45em;margin:0 -.05em}
+.sl-drei{display:flex;justify-content:center;gap:.3em}.sl-drei .sl-ico{width:64px;height:64px}
+.sl-plan .sl-ico.pi{width:1.9em;height:1.9em;vertical-align:-.65em}

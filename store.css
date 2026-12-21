@@ -235,3 +235,4 @@
 .rl-k .rl-alles{background:#fff;color:#111827}.rl-k .rl-nochmal{background:#a259ff;color:#fff}.rl-k .rl-nochmal:disabled{opacity:.5}.rl-k .rl-zu{background:rgba(17,24,39,.55);color:#fff}
 .rl-plan b{white-space:nowrap}.los-mertz .rl-plan{font-size:.62em}
 @media (prefers-reduced-motion:reduce){.rl-show *{animation:none!important}}
+.rl-o{display:block;width:72%;aspect-ratio:1}.rl-o svg{display:block;width:100%;height:100%}.rl-plan .rl-o{width:1.5em}

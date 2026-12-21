@@ -117,7 +117,7 @@ window.Katapult = (function () {
         if (window.Wallet) Wallet.add(e, "Katapult: " + Z.n.replace(/!.*/, "!"));
         if (window.Boerse) Boerse.schub("DACH", zone === "glocke" ? 0.12 : 0.06);
         sag(`${Z.n}${g.combo >= 2 ? `\nCombo ${g.combo}` : ""}`, zone === "glocke" || g.gold ? 2 : 1);
-        text(x, y + 3, `+${p}`, g.gold ? "#ffd54a" : "#fff"); text(x, y + 7, `+${e} e⁻`, "#00d632");
+        text(x, y + 3, `+${p}`, g.gold ? "#ffd54a" : "#fff"); text(x, y + 7, `+${e} ${window.EINH || "e⁻"}`, "#00d632");
         g.flecken.push({ dx: x - g.schule, dy: y, r: 2 + Math.random() * 1.4, gold: g.gold });
         zerplatzen(x, y, zone === "glocke" ? 70 : 45, g.gold);
         g.beben = zone === "glocke" ? 1 : 0.6; g.wackel = 0.6; g.frost = 0.12;

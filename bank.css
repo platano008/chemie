@@ -1,0 +1,47 @@
+/* Mertz Bank (bank.js) */
+.v-bank{background:#0f2554}.v-bank .hy-screen{overflow:hidden}.v-bank .hy-status,.v-bank .hy-home{color:#fff}.v-bank .hy-home{background:#f3f6fb;color:#0f2554}
+.hy-apps .app-bank{background:linear-gradient(150deg,#2a5bd7,#0f2554)}
+.bk{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#f3f6fb;color:#111827}
+.bk-top{display:flex;align-items:center;gap:.5em;padding:.6em 1em .9em;background:linear-gradient(150deg,#2a5bd7,#0f2554);color:#fff}
+.bk-logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center}.bk-logo svg{width:26px;height:26px}
+.bk-top b{font:400 1.25em/1 var(--display)}
+.bk-zur{margin-left:auto;border:0;background:rgba(255,255,255,.16);color:#fff!important;border-radius:1em;min-height:36px;padding:0 .8em;font-weight:700!important;font-size:.85em!important}
+.bk-body{overflow:auto;padding:.8em .8em 1em;display:grid;gap:.7em;align-content:start}
+.bk-karte{background:#fff;border-radius:20px;padding:1em;box-shadow:0 2px 0 #d8e0ec,0 6px 18px rgba(15,37,84,.08)}
+.bk-haupt{background:linear-gradient(150deg,#1d3f94,#0f2554);color:#fff;margin-top:-.2em}
+.bk-haupt>small,.bk-spar>small{display:block;opacity:.75;font-weight:700}
+.bk-haupt>b,.bk-spar>b{display:block;font:400 2.4em/1.1 var(--display);margin:.1em 0 .4em}.bk-haupt>b i,.bk-spar>b i{font-style:normal;font-size:.5em;opacity:.8}
+.bk-zeile{display:flex;justify-content:space-between;padding:.45em 0;border-top:1px solid rgba(255,255,255,.15);font-weight:600}.bk-zeile b{font-family:var(--mono)}
+.bk-zeile.gesamt{font-weight:800}.bk-haupt .minus{color:#ff8a9a}
+.bk-kopf{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5em}.bk-kopf b{font-size:1.05em}.bk-kopf span{font-weight:800}
+.bk-score{height:12px;border-radius:6px;background:#e4e9f2;overflow:hidden}.bk-score i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.bk-klein{margin:.4em .2em 0;color:#5b6575;font-size:.8em;line-height:1.35}
+.bk-schnell{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.bk-schnell button{border:0;background:#fff;border-radius:18px;min-height:78px;display:grid;place-items:center;gap:.15em;font-weight:800!important;color:#0f2554!important;box-shadow:0 2px 0 #d8e0ec}
+.bk-schnell span{font-size:1.6em}
+.bk-warn{background:#ffe1e4;color:#9b1c2b;border-radius:16px;padding:.8em 1em;box-shadow:inset 0 0 0 2px #e5383b;line-height:1.35;animation:bkwarn 1s ease-in-out infinite alternate}@keyframes bkwarn{to{box-shadow:inset 0 0 0 2px #e5383b,0 0 14px rgba(229,56,59,.5)}}
+.bk-kredit{display:grid;grid-template-columns:1fr auto;gap:.3em .6em;align-items:center;padding:.7em 0;border-top:1px solid #e4e9f2}
+.bk-kredit small{display:block;color:#5b6575;font-weight:600}.bk-kredit em{color:#e5383b;font-style:normal;font-weight:800}
+.bk-kredit strong{font:700 1.05em/1 var(--mono);color:#c0392b}.bk-kredit.mahn{background:#fff3f4;margin:0 -.5em;padding:.7em .5em;border-radius:12px}
+.bk-k2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+.bk-k2 button,.bk-angebot button{min-height:44px;border:0;border-radius:12px;font-weight:800!important;background:#e4e9f2;color:#0f2554!important}
+.bk-k2 .voll{background:#2a5bd7;color:#fff!important}.bk-k2 button:disabled,.bk-angebot button:disabled{opacity:.5}
+.bk-k2.gross button{min-height:54px;font-size:1.05em!important;background:#2a5bd7;color:#fff!important}.bk-k2.gross button+button{background:#fff;color:#0f2554!important;box-shadow:inset 0 0 0 2px #2a5bd7}
+.bk-leer{margin:.3em 0 0;color:#5b6575;text-align:center}
+.bk-h{margin:.4em .2em 0;font:400 1.1em/1 var(--display);color:#0f2554}
+.bk-angebote{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.bk-angebot{display:grid;gap:.25em;background:#fff;border-radius:18px;padding:.8em;box-shadow:inset 0 4px 0 var(--f),0 2px 0 #d8e0ec}
+.bk-angebot small{font-weight:800;color:#5b6575}.bk-angebot b{font:400 1.35em/1 var(--display)}.bk-angebot span{font-size:.75em;color:#5b6575;font-weight:600}
+.bk-angebot button{margin-top:.3em;background:var(--f);color:#111827!important}.bk-angebot.zu{opacity:.75}.bk-angebot.zu button{background:#e4e9f2}
+.bk-spar{text-align:center;position:relative;overflow:hidden}.bk-spar p{margin:0;color:#5b6575;font-weight:600;font-size:.85em}
+.bk-schwein{font-size:3em;display:block;animation:bksau 2.5s ease-in-out infinite}@keyframes bksau{50%{transform:translateY(-5px) rotate(-5deg)}}
+.bk-log{display:flex;justify-content:space-between;gap:.6em;padding:.55em 0;border-top:1px solid #e4e9f2;font-weight:600}.bk-log small{display:block;color:#5b6575;font-weight:500;font-size:.8em}
+.bk-log b{font-family:var(--mono);white-space:nowrap}.bk .plus{color:#1f9a52}.bk .minus{color:#c0392b}
+.bk-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #e4e9f2}
+.bk-nav button{border:0;background:none;min-height:56px;display:grid;place-items:center;font-size:.75em!important;font-weight:700!important;color:#5b6575!important}.bk-nav span{font-size:1.4em}
+.bk-nav .an{color:#2a5bd7!important}
+.bk-meldung{position:absolute;left:50%;bottom:5em;transform:translateX(-50%);z-index:40;width:max-content;max-width:88%;padding:.75em 1em;border-radius:14px;background:#111827;color:#fff;font-weight:700;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:bkmeld .3s cubic-bezier(.2,1.5,.4,1)}
+body>.bk-meldung{position:fixed;z-index:90}
+.bk-meldung.rot{background:#c0392b}.bk-meldung.gruen{background:#1f9a52}
+@keyframes bkmeld{from{transform:translate(-50%,30%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bk-warn,.bk-schwein,.bk-meldung{animation:none}}

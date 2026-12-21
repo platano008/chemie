@@ -134,7 +134,11 @@ window.MertzStore = (function () {
     for (let i = zell.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [zell[i], zell[j]] = [zell[j], zell[i]]; }
     return { w, zell, knapp: knapp && w < 0 };
   }
-  const symHTML = (i) => SYM[i].id === "mz" ? `<span class="rl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>` : `<span class="rl-t">${SYM[i].t}</span>`;
+  if (window.NUR_HANDY) { // Mertz-Handy ohne Chemie: Obst statt Formeln
+    Object.assign(SYM[0], { o: "kirsche", n: "Kirsche" }); Object.assign(SYM[1], { o: "zitrone", n: "Zitrone" });
+    Object.assign(SYM[2], { o: "traube", n: "Traube" }); Object.assign(SYM[3], { o: "glocke", n: "Glocke" });
+  }
+  const symHTML = (i) => SYM[i].o && window.OBST ? `<span class="rl-o">${OBST[SYM[i].o]}</span>` : SYM[i].id === "mz" ? `<span class="rl-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : "MZ"}</span>` : `<span class="rl-t">${SYM[i].t}</span>`;
   const LOS_SVG = (l) => `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 6 h104 v20 a8 8 0 0 0 0 16 v32 h-104 v-32 a8 8 0 0 0 0 -16z" fill="${l.c}" stroke="#111827" stroke-width="4" stroke-linejoin="round"/><rect x="24" y="14" width="72" height="44" rx="6" fill="#d5dae3" stroke="#111827" stroke-width="3"/><path d="M30 26 q8 -6 16 0 t16 0 t16 0 M30 40 q8 -6 16 0 t16 0" stroke="#9aa3b2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 36 l18 -14 l6 6 l-18 14z" fill="#ffd54a" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><text x="60" y="72" font-size="9" font-family="Archivo Black,sans-serif" fill="#111827" text-anchor="middle">${l.p} e⁻</text></svg>`;
   const rLabel = (r) => `<em class="ms-r" style="--rc:${Deko.R[r].c}">${Deko.R[r].n}</em>`;
   // Vorschau-Bildchen für alles, was der Store anbietet
@@ -351,7 +355,7 @@ window.MertzStore = (function () {
       verlauf.addColorStop(0, "#c9ced8"); verlauf.addColorStop(0.45, "#f4f6fa"); verlauf.addColorStop(0.55, "#b4bac6"); verlauf.addColorStop(1, "#e3e7ee");
       g.fillStyle = verlauf; g.fillRect(0, 0, W, H);
       g.fillStyle = "rgba(17,24,39,.13)"; g.font = "700 13px ui-monospace,monospace"; g.textAlign = "center"; g.textBaseline = "middle";
-      for (let y = 12; y < H; y += 26) for (let x = (y / 26) % 2 ? 26 : 10; x < W; x += 34) g.fillText("e⁻", x, y);
+      for (let y = 12; y < H; y += 26) for (let x = (y / 26) % 2 ? 26 : 10; x < W; x += 34) g.fillText(window.EINH || "e⁻", x, y);
       g.fillStyle = "rgba(17,24,39,.55)"; g.font = `400 ${Math.round(W / 9)}px "Archivo Black",sans-serif`; g.fillText("RUBBELN", W / 2, H / 2);
       // pro Feld ein grobes Raster, um zu messen, wie viel frei ist
       const N = 6, frei = Z.map(() => new Uint8Array(N * N)), offen = Z.map(() => false);

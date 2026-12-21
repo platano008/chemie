@@ -8,6 +8,15 @@ window.Ninja = (function () {
     Keton: { n: "Ketone", c: "#9b6bff", mol: ["Propanon", "Butanon", "Pentan-2-on", "Pentan-3-on"] },
     Alkohol: { n: "Alkohole", c: "#4fb3ff", mol: ["Methanol", "Ethanol", "Propan-1-ol", "Propan-2-ol", "Butan-1-ol", "Butan-2-ol", "Pentan-3-ol", "2-Methylpropan-2-ol"] }
   };
+  // Mertz-Handy ohne Chemie: Obst-Ninja. Rot und Gelb wechseln sich als Mission ab, Bomben nie schneiden.
+  const SOLO = !!window.NUR_HANDY;
+  if (SOLO) {
+    ART.Aldehyd = { n: "roten Früchte", c: "#e5383b", mol: ["Apfel", "Erdbeere", "Kirsche", "Tomate"] };
+    ART.Keton = { n: "gelben Früchte", c: "#ffc43d", mol: ["Banane", "Zitrone", "Ananas", "Mango"] };
+    ART.Alkohol = { n: "Bomben", c: "#4fb3ff", mol: ["Bombe"] };
+  }
+  const OBST_BILD = { Apfel: "apfel", Erdbeere: "erdbeere", Kirsche: "kirsche", Tomate: "tomate", Banane: "banane", Zitrone: "zitrone", Ananas: "ananas", Mango: "mango", Bombe: "bombe" };
+  const objBild = (name) => (SOLO && window.OBST ? OBST[OBST_BILD[name]] : STRUKTUR.svg(name, { still: 1 }));
   const KLASSE = {}; Object.entries(ART).forEach(([k, a]) => a.mol.forEach((m) => (KLASSE[m] = k)));
   const LEBEN = 3, PRO_MISSION = 6, ZIELE = ["Aldehyd", "Keton"]; // Alkohole sind nie die Mission
   const CALM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -19,7 +28,7 @@ window.Ninja = (function () {
     root.innerHTML = `<div class="nj"><canvas aria-hidden="true"></canvas><div class="nj-welt"></div>
       <div class="nj-hud"><span class="nj-leben" aria-label="Leben"></span><b class="nj-pkt">0</b></div>
       <div class="nj-mission" aria-live="polite"></div>
-      <div class="nj-menu"><div class="nj-logo">MOLEKÜL<span>NINJA</span></div><p class="nj-info">Wisch nur durch die gesuchten Aldehyde oder Ketone.<br><b class="nj-alk">Alkohole niemals schneiden!</b><br>Falsch geschnitten oder fallen gelassen = Leben weg.<br><b>Herrn Mertz niemals schneiden!</b></p><p class="nj-erg"></p><button class="hy-cta">Los</button></div></div>`;
+      <div class="nj-menu">${SOLO ? `<div class="nj-logo">OBST<span>NINJA</span></div><p class="nj-info">Wisch nur durch die gesuchten roten oder gelben Früchte.<br><b class="nj-alk">Bomben niemals schneiden!</b><br>Falsche Frucht oder fallen gelassen = Leben weg.<br><b>Herrn Mertz niemals schneiden!</b></p>` : `<div class="nj-logo">MOLEKÜL<span>NINJA</span></div><p class="nj-info">Wisch nur durch die gesuchten Aldehyde oder Ketone.<br><b class="nj-alk">Alkohole niemals schneiden!</b><br>Falsch geschnitten oder fallen gelassen = Leben weg.<br><b>Herrn Mertz niemals schneiden!</b></p>`}<p class="nj-erg"></p><button class="hy-cta">Los</button></div></div>`;
     const $ = (s) => root.querySelector(s), box = $(".nj"), welt = $(".nj-welt"), cv = $("canvas"), c = cv.getContext("2d"), menu = $(".nj-menu"), mission = $(".nj-mission");
     let W = 0, H = 0, D = 1, last = 0;
     const g = { phase: "menu", leben: LEBEN, pkt: 0, richtig: 0, falsch: 0, ziel: "Keton", seitMission: 0, objs: [], teile: [], spur: [], texte: [], naechste: 0, welle: 0, t: 0, beben: 0, bestCombo: 0, wisch: null };
@@ -49,10 +58,10 @@ window.Ninja = (function () {
       const gold = typ === "mol" && klasse === g.ziel && Math.random() < 0.08;
       const el = document.createElement("div");
       el.className = "nj-o" + (typ === "mertz" ? " mertz" : "") + (gold ? " gold" : "");
-      el.innerHTML = typ === "mertz" ? `<div class="teacher-fig t-idle">${Teacher.svg(null, { kopf: 1 })}</div>` : STRUKTUR.svg(name, { still: 1 });
+      el.innerHTML = typ === "mertz" ? `<div class="teacher-fig t-idle">${Teacher.svg(null, { kopf: 1 })}</div>` : objBild(name);
       welt.appendChild(el);
       // Größe nach Länge des Moleküls: kurze klein, lange breiter – Schrift bleibt gleich groß
-      if (typ === "mol") { const vb = el.querySelector("svg").viewBox.baseVal; el.style.width = Math.min(W * 0.5, vb.width * 0.55) + "px"; }
+      if (typ === "mol") { const vb = el.querySelector("svg").viewBox.baseVal; el.style.width = (SOLO ? Math.min(W * 0.26, 96) : Math.min(W * 0.5, vb.width * 0.55)) + "px"; }
       const tempo = 1 + Math.min(0.45, g.welle * 0.02), hoehe = H * (0.5 + Math.random() * 0.3), gr = H * 0.7 * tempo * tempo; // wenig Schwerkraft: lange Flugzeit
       const breite = anzahl > 1 ? 1 / 3 : 0.7, mitte = anzahl > 1 ? (spur + 0.5) / 3 : 0.5;
       const x = W * (mitte + (Math.random() - 0.5) * breite * 0.5), ziel = x + W * (Math.random() - 0.5) * 0.12;
@@ -87,7 +96,8 @@ window.Ninja = (function () {
         return "richtig";
       }
       g.falsch++; g.leben--; leben(); g.beben = 0.6; blitz("#e5383b");
-      text(o.x, o.y - 10, "✗ " + o.name, "#ff6b6b"); text(o.x, o.y + 22, `ist ein ${o.klasse === "Alkohol" ? "Alkohol" : o.klasse}`, "#ffb3b3", true);
+      text(o.x, o.y - 10, "✗ " + o.name, "#ff6b6b"); text(o.x, o.y + 22, SOLO ? (o.klasse === "Alkohol" ? "BUMM! Bombe!" : `ist ${o.klasse === "Keton" ? "gelb" : "rot"}`) : `ist ein ${o.klasse === "Alkohol" ? "Alkohol" : o.klasse}`, "#ffb3b3", true);
+        if (SOLO && o.klasse === "Alkohol" && T) T.boom();
       if (T) T.verlust();
       if (g.leben <= 0) setTimeout(ende, 300);
       return "falsch";

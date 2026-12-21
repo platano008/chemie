@@ -97,7 +97,7 @@ const AV_DECO = {
     front: stern(-6, 8, 4, 0) + stern(104, 20, 3, 0.7) + stern(96, 96, 3.6, 1.3) + stern(2, 92, 2.6, 0.4) + stern(50, -14, 3.2, 1)
   };
   AV_DECO.orbit = {
-    front: [[-25, 0], [35, -2], [90, -4]].map(([w, b]) => `<g transform="rotate(${w} 50 50)"><ellipse cx="50" cy="50" rx="64" ry="18" fill="none" stroke="#9fb8de" stroke-width="1.2" stroke-dasharray="2 4"/><g><animateMotion dur="${6 + (w % 3)}s" begin="${b}s" repeatCount="indefinite" path="M-14 50 a64 18 0 1 1 128 0 a64 18 0 1 1 -128 0"/><g transform="rotate(${-w})"><rect x="-11" y="-6.5" width="22" height="13" rx="6.5" fill="#fff" stroke="#1f2937" stroke-width="1.5"/><text x="0" y="0.5" font-size="8" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" fill="#c0392b">C=O</text></g></g></g>`).join("")
+    front: [[-25, 0], [35, -2], [90, -4]].map(([w, b]) => `<g transform="rotate(${w} 50 50)"><ellipse cx="50" cy="50" rx="64" ry="18" fill="none" stroke="#9fb8de" stroke-width="1.2" stroke-dasharray="2 4"/><g><animateMotion dur="${6 + (w % 3)}s" begin="${b}s" repeatCount="indefinite" path="M-14 50 a64 18 0 1 1 128 0 a64 18 0 1 1 -128 0"/><g transform="rotate(${-w})"><rect x="-11" y="-6.5" width="22" height="13" rx="6.5" fill="#fff" stroke="#1f2937" stroke-width="1.5"/><text x="0" y="0.5" font-size="8" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" fill="#c0392b">${window.NUR_HANDY ? "★" : "C=O"}</text></g></g></g>`).join("")
   };
   AV_DECO.portal = {
     back: `<circle cx="50" cy="50" r="58" fill="none" stroke="#c45bff" stroke-width="10" opacity=".25" class="dk-puls"/>`,
