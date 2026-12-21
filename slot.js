@@ -10,6 +10,7 @@ window.AtomSlot = (function () {
   const MZ = "MZ", STERN = "STERN", REST = ["H", "CH₃", "C₂H₅", MZ, STERN], MITTE = ["C=O", "CH–OH", MZ];
   // Level: Erfahrung pro Dreh, neue Automaten-Designs
   const XP_FUER = (l) => 20 + l * 10;
+  const LVL_FS = 5; // Freispiele bei jedem Level-Up (dazu das Glücksrad)
   const DESIGNS = [["std", "Klassik", 1], ["neon", "Neon", 3], ["gold", "Gold", 6], ["weltraum", "Weltraum", 10], ["regenbogen", "Regenbogen", 15],
     ["lava", "Lava", 20], ["eis", "Eis", 25], ["matrix", "Matrix", 30], ["candy", "Candy", 35], ["mertz", "Mertz-Edition", 40]];
   const SPRUCH = {
@@ -225,10 +226,11 @@ window.AtomSlot = (function () {
       while (B.xp >= XP_FUER(B.lvl)) { B.xp -= XP_FUER(B.lvl); B.lvl++; auf = true; }
       levelZeigen(); save();
       if (!auf) return;
-      const bonus = 20 * B.lvl, neu = DESIGNS.find(([, , l]) => l === B.lvl);
-      Wallet.add(bonus, "Atom-Slot: Level " + B.lvl);
-      if (neu) { B.design = neu[0]; save(); levelZeigen(); }
-      banner(`LEVEL ${B.lvl}!`, `+${bonus} e⁻${neu ? ` · Neues Design: ${neu[1]}` : ""}`, "lvl", 2400);
+      const neu = DESIGNS.find(([, , l]) => l === B.lvl);
+      B.rad = (B.rad || 0) + 1; // Glücksrad + Level-Freispiele warten, bis die Runde fertig ist
+      if (neu) B.design = neu[0];
+      save(); levelZeigen();
+      banner(`LEVEL ${B.lvl}!`, `Glücksrad + ${LVL_FS} Freispiele!${neu ? ` · Neues Design: ${neu[1]}` : ""}`, "lvl", 2400);
       setTimeout(() => { mertz(`Level ${B.lvl}! Stark.`, "jubel"); mertzFx("ring"); }, 300);
       if (!CALM() && !mini) { regen($(".sl-lvl"), 1, 600); $(".sl-lvl").animate([{ transform: "scale(1.15)" }, { transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,1.8,.4,1)" }); }
     }
@@ -241,11 +243,11 @@ window.AtomSlot = (function () {
       setTimeout(() => d.remove(), ms || 2200);
     }
     // ---------- Freispiele ----------
-    function fsZeigen() { const el = $(".sl-fs"); el.hidden = !fs; box.classList.toggle("freispiel", !!fs); if (fs) el.innerHTML = `⭐ FREISPIEL <b>${FREI - fs.rest + fs.extra}/${FREI + fs.extra}</b> · ×2`; }
+    function fsZeigen() { const el = $(".sl-fs"); el.hidden = !fs; box.classList.toggle("freispiel", !!fs); if (fs) { const n = (fs.start || FREI) + fs.extra; el.innerHTML = `⭐ FREISPIEL <b>${n - fs.rest}/${n}</b> · ×2`; } }
     function bonusStart() { OV.bonus();
       if (!da()) return;
       if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); mertz("Noch mehr Freispiele!", "jubel", 2200); fsZeigen(); setTimeout(naechste, 2100); return; }
-      fs = { rest: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
+      fs = { rest: FREI, start: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
       banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); mertzFx("party", 14); mertzFx("ring");
       Ton.gewinn(3); if (!CALM() && !mini) regen(box, 2, 1500);
       if (window.HandyFX && !mini) HandyFX.aura("#a259ff", 2400, true);
@@ -259,6 +261,72 @@ window.AtomSlot = (function () {
       if (g > 0 && !CALM() && !mini) regen(box, 1, 800);
       zeig(); setTimeout(naechste, 3000);
     }
+    // ---------- Glücksrad beim Level-Up ----------
+    // Preise wachsen mit dem Level. Danach starten die Level-Freispiele (plus Freispiele vom Rad).
+    function radPreise() {
+      const L = B.lvl;
+      return [
+        { t: `${30 * L}`, e: 1, n: 30 * L, w: 20, f: "#ffd54a" }, { t: "+5", fs: 5, w: 15, f: "#a259ff" },
+        { t: `${60 * L}`, e: 1, n: 60 * L, w: 12, f: "#2fbf6b" }, { t: "+3", fs: 3, w: 15, f: "#4fb3ff" },
+        { t: `${20 * L}`, e: 1, n: 20 * L, w: 20, f: "#ff8a1f" }, { t: "+10", fs: 10, w: 6, f: "#ff4d6d" },
+        { t: `${40 * L}`, e: 1, n: 40 * L, w: 10, f: "#2fbf6b" }, { t: "JACKPOT", e: 1, n: 250 * L, w: 2, f: "#111827", jp: 1 }
+      ];
+    }
+    function gluecksrad(testIdx) {
+      if (!da() || laeuft || show || fs || mini || box.querySelector(".sl-rad")) return;
+      const P = radPreise(), N = P.length, SEG = 360 / N;
+      const ov = document.createElement("div"); ov.className = "sl-rad"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Glücksrad");
+      const pt = (r, a) => [100 + r * Math.sin((a * Math.PI) / 180), 100 - r * Math.cos((a * Math.PI) / 180)];
+      const stuecke = P.map((p, i) => {
+        const a0 = i * SEG - SEG / 2, a1 = a0 + SEG, [x0, y0] = pt(94, a0), [x1, y1] = pt(94, a1), [tx, ty] = pt(62, i * SEG);
+        return `<path d="M100 100 L${x0} ${y0} A94 94 0 0 1 ${x1} ${y1}Z" fill="${p.f}" stroke="#111827" stroke-width="2.5"/>
+          <g transform="rotate(${i * SEG} ${tx} ${ty})"><text x="${tx}" y="${ty - 5}" class="rad-t${p.jp ? " jp" : ""}">${p.t}</text><text x="${tx}" y="${ty + 11}" class="rad-u">${p.fs ? "FREISPIELE" : p.jp ? `${p.n}` : "e⁻"}</text></g>`;
+      }).join("");
+      const lampen = Array.from({ length: 24 }, (_, k) => { const [x, y] = pt(97, k * 15); return `<circle cx="${x}" cy="${y}" r="3" class="rad-l" style="--k:${k % 3}"/>`; }).join("");
+      ov.innerHTML = `<div class="rad-karte"><b class="rad-titel">LEVEL ${B.lvl}</b><small>Dreh am Glücksrad! Danach: ${LVL_FS} Freispiele</small>
+        <div class="rad-box"><svg viewBox="0 0 200 200" class="rad-svg" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#ffd54a" stroke="#111827" stroke-width="3"/><g class="rad-dreh">${stuecke}</g>${lampen}<circle cx="100" cy="100" r="18" fill="#fff" stroke="#111827" stroke-width="3"/></svg>
+          <span class="rad-mz">${window.Teacher ? Teacher.svg(null, { kopf: 1 }) : ""}</span><i class="rad-zeiger" aria-hidden="true"></i></div>
+        <p class="rad-erg" aria-live="polite"></p><button class="hy-cta rad-los">DREHEN!</button></div>`;
+      box.appendChild(ov); fokus(ov.querySelector(".rad-los"));
+      mertz("Glücksrad! Dreh!", "jubel", 2200); Ton.gewinn(1);
+      let gedreht = false;
+      const los = () => {
+        if (gedreht || !da()) return; gedreht = true;
+        const knopf = ov.querySelector(".rad-los"); knopf.disabled = true; knopf.textContent = "…";
+        let z = Math.random() * P.reduce((a, p) => a + p.w, 0), idx = 0;
+        for (; idx < N - 1; idx++) { if ((z -= P[idx].w) < 0) break; }
+        if (typeof testIdx === "number") idx = testIdx;
+        const p = P[idx], ende = 360 * 6 + (360 - idx * SEG) + (Math.random() - 0.5) * SEG * 0.6, dauer = CALM() ? 300 : 5200;
+        const rad = ov.querySelector(".rad-dreh");
+        rad.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${ende}deg)` }], { duration: dauer, easing: "cubic-bezier(.12,.7,.15,1)", fill: "forwards" });
+        ov.classList.add("dreht"); OV.start();
+        // Klicken an jedem Feld, immer langsamer
+        if (!CALM()) { let tt = 0, d = 45; const klack = () => { if (!da() || tt > dauer - 250) return; Ton.tick(); tt += d; d *= 1.075; setTimeout(klack, d); }; klack(); }
+        setTimeout(() => {
+          if (!da()) return;
+          ov.classList.remove("dreht"); ov.classList.add("fertig");
+          B.rad = Math.max(0, (B.rad || 1) - 1); save();
+          const erg = ov.querySelector(".rad-erg");
+          let fsN = LVL_FS;
+          if (p.fs) { fsN += p.fs; erg.innerHTML = `<b>+${p.fs} FREISPIELE!</b> Zusammen ${fsN} Freispiele`; }
+          else { Wallet.add(p.n, `Atom-Slot: Glücksrad Level ${B.lvl}`); erg.innerHTML = `<b>${p.jp ? "JACKPOT! " : ""}+${p.n} e⁻</b> und ${fsN} Freispiele`; }
+          Ton.gewinn(p.jp ? 3 : 2); OV.gewinn(p.jp ? 4 : 2); mertz(p.jp ? "JACKPOT am Rad!" : "Sauber gedreht!", p.jp ? "dance" : "jubel", 2400);
+          knopf.disabled = false; knopf.textContent = `${fsN} FREISPIELE STARTEN`;
+          const weiter = () => { if (!ov.isConnected) return; ov.remove(); freispieleStart(fsN); };
+          knopf.onclick = weiter; setTimeout(weiter, auto ? 2600 : 6000);
+        }, dauer + 100);
+      };
+      ov.querySelector(".rad-los").onclick = los;
+      if (auto) setTimeout(los, 1800); // bei Auto-Dreh dreht das Rad von selbst
+      if (!CALM()) ov.querySelector(".rad-karte").animate([{ transform: "scale(.3) rotate(-10deg)", opacity: 0 }, { transform: "scale(1.06) rotate(2deg)", opacity: 1, offset: 0.7 }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,1.3,.4,1)" });
+    }
+    function freispieleStart(n) {
+      if (!da()) return;
+      if (fs) { fs.rest += n; fs.extra += n; fsZeigen(); return; }
+      fs = { rest: n, start: n, extra: 0, gesamt: 0 }; fsZeigen();
+      banner(`${n} FREISPIELE!`, "Level-Bonus · Alle Gewinne ×2", "bonus", 2200); OV.bonus();
+      setTimeout(() => { if (da()) naechste(); }, 2300);
+    }
     // nach jeder Runde: im Bonus automatisch weiterdrehen
     // Auto-Dreh: dreht nach jeder Runde von selbst weiter, bis man STOP drückt oder die Elektronen nicht reichen
     let auto = false;
@@ -270,6 +338,7 @@ window.AtomSlot = (function () {
     }
     function naechste() {
       if (demo || !da()) return;
+      if (B.rad > 0 && !fs && !laeuft && !show && !mini && !box.querySelector(".sl-rad")) return setTimeout(gluecksrad, 700);
       if (fs) {
         if (fs.rest <= 0) return setTimeout(bonusEnde, 700);
         return setTimeout(() => { if (fs && !laeuft && !show && da()) drehen(); }, 1000);
@@ -636,8 +705,39 @@ window.AtomSlot = (function () {
       MINI = { zurueck };
       groesseMini(); ausCheck();
       const auf = () => { if (window.Handy && Handy.app) Handy.app("slot"); };
-      wrap.onclick = auf; wrap.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auf(); } };
+      ziehbar(wrap, auf); wrap.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auf(); } };
       if (!CALM()) wrap.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.2,1.4,.4,1)" });
+    }
+    // Mini-Slot mit dem Finger verschieben; kurzes Tippen öffnet ihn groß. Er rastet am linken oder rechten Rand ein, die Stelle wird gemerkt.
+    const POSKEY = "mertzlab-mini-pos";
+    function posSetzen(wrap, p) {
+      const w = wrap.offsetWidth || 140, h = wrap.offsetHeight || 140, m = 10;
+      const x = p.seite === "r" ? innerWidth - w - m : m, y = Math.max(m, Math.min(innerHeight - h - m, p.y * innerHeight));
+      wrap.style.left = x + "px"; wrap.style.top = y + "px";
+    }
+    function ziehbar(wrap, auf) {
+      let p = null; try { p = JSON.parse(localStorage.getItem(POSKEY)); } catch (e) {}
+      if (p && (p.seite === "l" || p.seite === "r") && typeof p.y === "number") requestAnimationFrame(() => posSetzen(wrap, p));
+      let start = null, zieht = false;
+      wrap.addEventListener("pointerdown", (e) => { start = { x: e.clientX, y: e.clientY, l: wrap.offsetLeft, t: wrap.offsetTop }; zieht = false; try { wrap.setPointerCapture(e.pointerId); } catch (x) {} });
+      wrap.addEventListener("pointermove", (e) => {
+        if (!start) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (!zieht && Math.hypot(dx, dy) < 8) return;
+        zieht = true; wrap.classList.add("zieht");
+        wrap.style.left = Math.max(0, Math.min(innerWidth - wrap.offsetWidth, start.l + dx)) + "px";
+        wrap.style.top = Math.max(0, Math.min(innerHeight - wrap.offsetHeight, start.t + dy)) + "px";
+      });
+      const los = () => {
+        if (!start) return; start = null;
+        if (!zieht) return auf();
+        wrap.classList.remove("zieht");
+        const pos = { seite: wrap.offsetLeft + wrap.offsetWidth / 2 > innerWidth / 2 ? "r" : "l", y: wrap.offsetTop / innerHeight };
+        try { localStorage.setItem(POSKEY, JSON.stringify(pos)); } catch (e) {}
+        wrap.classList.add("rastet"); posSetzen(wrap, pos); setTimeout(() => wrap.classList.remove("rastet"), 300);
+      };
+      wrap.addEventListener("pointerup", los); wrap.addEventListener("pointercancel", () => { start = null; wrap.classList.remove("zieht"); });
+      addEventListener("resize", () => { if (wrap.isConnected && wrap.style.left) { const q = { seite: wrap.offsetLeft + wrap.offsetWidth / 2 > innerWidth / 2 ? "r" : "l", y: wrap.offsetTop / innerHeight }; posSetzen(wrap, q); } });
     }
     function groesseMini() { // Automat auf feste Breite bringen und verkleinern; das Fenster bekommt die verkleinerte Größe
       if (!mini) return;
@@ -673,6 +773,7 @@ window.AtomSlot = (function () {
       root = r2; beobachten();
       if (!laeuft) passen(); zeig(); fokus(dreh);
       if (ro) ro.observe(box);
+      if (B.rad > 0 && !laeuft && !show && !fs) setTimeout(() => da() && !mini && gluecksrad(), 600);
       return api;
     }
     // Fragen in den Spielen (C-Bahn, Katapult …) dürfen nie verdeckt sein: liegt eine unter dem Mini, blendet er sich aus
@@ -706,8 +807,9 @@ window.AtomSlot = (function () {
     addEventListener("resize", () => groesseMini());
 
     levelZeigen(); zeig(); passen(); if (ro) ro.observe(box);
+    if (B.rad > 0) setTimeout(() => { if (da() && !mini) gluecksrad(); }, 900); // offenes Glücksrad vom letzten Mal
     setTimeout(() => box.isConnected && mertz(B.lvl > 1 ? `Willkommen zurück! Level ${B.lvl}.` : "Na, ein Dreh?", "tip", 2200), 600);
-    const api = { drehen, demo: demoMenue, auto: autoSetzen, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, get mini() { return !!mini; }, B };
+    const api = { drehen, demo: demoMenue, auto: autoSetzen, rad: gluecksrad, get wurf() { return wurf; }, get show() { return show; }, get fs() { return fs; }, get mini() { return !!mini; }, B };
     return api;
   }
   // Zahlenfeld für eigene Einsätze (Slot und Roulette). o: { titel, wert, max, ok(n) }
