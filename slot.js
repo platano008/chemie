@@ -442,7 +442,7 @@ window.AtomSlot = (function () {
     // Alles läuft über eine Obergrenze an gleichzeitigen Teilchen, damit nichts abstürzt; aus bei „Bewegung reduzieren“ und im Mini-Slot.
     const OV = (() => {
       const lagen = document.createElement("div"); lagen.className = "sl-ov"; lagen.setAttribute("aria-hidden", "true");
-      lagen.innerHTML = `<i class="ov-strahl"></i><i class="ov-strahl b"></i><i class="ov-puls"></i><i class="ov-spot"></i><i class="ov-spot b"></i><i class="ov-vign"></i>${Array.from({ length: 18 }, (_, k) => `<b style="--x:${(k * 37) % 100}%;--y:${(k * 53) % 100}%;--d:${(k % 6) * 0.7}s;--s:${0.6 + (k % 4) * 0.35}"></b>`).join("")}`;
+      lagen.innerHTML = `<i class="ov-szene"></i><i class="ov-strahl"></i><i class="ov-strahl b"></i><i class="ov-puls"></i><i class="ov-spot"></i><i class="ov-spot b"></i><i class="ov-vign"></i>${Array.from({ length: 18 }, (_, k) => `<b style="--x:${(k * 37) % 100}%;--y:${(k * 53) % 100}%;--d:${(k % 6) * 0.7}s;--s:${0.6 + (k % 4) * 0.35}"></b>`).join("")}`;
       box.prepend(lagen);
       const blitzEl = document.createElement("i"); blitzEl.className = "ov-blitz"; blitzEl.setAttribute("aria-hidden", "true"); box.appendChild(blitzEl);
       const TXT = ["★ MEGA JACKPOT ★", "FREISPIELE ×2", "HEUTE HEISS 🔥", "3× MERTZ = ×200", "💰💰💰", "LUCKY DAY", "BONUS · BONUS · BONUS", "DREH DREH DREH"];
