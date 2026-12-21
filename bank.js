@@ -100,7 +100,7 @@ window.Bank = (function () {
     root.dataset.bank = ich;
     function bild() {
       tick();
-      const e = Wallet.e(), sch = schulden(), [st, sf] = scoreText(D.score), depot = window.Boerse ? Boerse.wert() : 0, netto = e + D.spar + depot - sch;
+      const e = Wallet.e(), sch = schulden(), [st, sf] = scoreText(D.score), depot = window.Boerse ? Boerse.wert() : 0, immo = window.Immo ? Immo.wert() + Immo.kasse() : 0, krypto = window.Mining ? Mining.wert() : 0, netto = e + D.spar + depot + immo + krypto - sch;
       const umsatz = (l) => `<div class="bk-log"><span class="bk-uic ${l.n < 0 ? "minus" : "plus"}">${l.n < 0 ? "↑" : "↓"}</span><span>${String(l.g).replace(/[<>&]/g, "")}<small>${new Date(l.t).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><b class="${l.n < 0 ? "minus" : "plus"}">${l.n > 0 ? "+" : l.n < 0 ? "−" : ""}${fmt(Math.abs(l.n))} e⁻</b></div>`;
       let inhalt = "";
       if (tab === "start") {
@@ -109,7 +109,7 @@ window.Bank = (function () {
           <div class="bk-schnell vier"><button data-tab="kredit"><span>💸</span>Kredit</button><button data-tab="sparen"><span>🐷</span>Sparen</button><button data-depot><span>📈</span>Depot</button><button data-tab="verlauf"><span>🧾</span>Umsätze</button></div>
           <section class="bk-karte"><div class="bk-kopf"><b>Vermögen</b><span class="${netto < 0 ? "minus" : "plus"}">${fmt(netto)} e⁻</span></div>
             <div class="bk-vz"><span>Girokonto</span><b>${fmt(e)} e⁻</b></div><div class="bk-vz"><span>Sparbuch</span><b>${fmt(D.spar)} e⁻</b></div>
-            <div class="bk-vz"><span>Aktien-Depot</span><b>${fmt(depot)} e⁻</b></div><div class="bk-vz"><span>Kredite</span><b class="${sch ? "minus" : ""}">${sch ? "−" + fmt(sch) : 0} e⁻</b></div></section>
+            <div class="bk-vz"><span>Aktien-Depot</span><b>${fmt(depot)} e⁻</b></div>${immo ? `<div class="bk-vz"><span>Immobilien</span><b>${fmt(immo)} e⁻</b></div>` : ""}${krypto >= 1 ? `<div class="bk-vz"><span>MertzCoin</span><b>${fmt(krypto)} e⁻</b></div>` : ""}<div class="bk-vz"><span>Kredite</span><b class="${sch ? "minus" : ""}">${sch ? "−" + fmt(sch) : 0} e⁻</b></div></section>
           ${ueberfaellig() ? `<section class="bk-warn" role="alert"><b>Mahnung!</b> Ein Kredit ist überfällig. Zahl schnell zurück, sonst holt sich das Inkasso dein Geld.</section>` : ""}
           <section class="bk-karte"><div class="bk-kopf"><b>Letzte Umsätze</b><button class="bk-mehr" data-tab="verlauf">Alle ›</button></div>${Wallet.log().slice(0, 6).map(umsatz).join("")}</section>
           <section class="bk-karte"><div class="bk-kopf"><b>Kredit-Score</b><span style="color:${sf}">${st} · ${D.score}</span></div>
