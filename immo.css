@@ -92,3 +92,25 @@ body.ipad .im .im-idx-k,body.ipad .im .im-liste-k{min-width:64px;min-height:64px
 body.ipad .im-fly{font-size:34px}
 .im .im-zur{width:40px;height:40px;border:0;border-radius:12px;background:#f1f5f9;font-size:1.4em;cursor:pointer;color:#1f2937;flex:none}
 .im.ansicht .im-kopf{gap:.6em}.im.ansicht .im-kopf>b{flex:1;font-size:1.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* SimCity: bauen, von oben */
+.im-frei{fill:#ffffff38;stroke:#ffffffaa;stroke-width:1.2;stroke-dasharray:4 3}
+.im-lot.frei:hover .im-treffer{fill:#ffffff22}
+.im .im-ansicht-k{display:grid;place-items:center;line-height:1;font-size:1.25em}.im .im-ansicht-k small{font-size:.45em;font-weight:900;margin-top:1px}
+.im-map.oben{background:#3aa6f0}
+.im-o{stroke:#1f2937;stroke-width:1.5}
+.im-o.leer{fill:#ffffff30;stroke:#ffffff99;stroke-dasharray:4 3}
+.im-o-plus{font:900 20px/1 system-ui;fill:#ffffffcc}
+.im-o-zahl{font:900 10px ui-monospace,monospace;fill:#1f2937;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.im-o-stern{font:900 9px system-ui;fill:#f59e0b;paint-order:stroke;stroke:#fff;stroke-width:2.5px}
+.im-lot.sel .im-o{stroke:#ffd54a;stroke-width:3.5}
+.im-bauliste{display:grid;gap:.4em;margin-top:.8em}
+.im .im-bau{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7em;align-items:center;width:100%;border:0;border-radius:14px;padding:.55em .7em;background:#f4f1ea;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:56px}
+.im .im-bau:hover:not(:disabled){background:#ece6d8}
+.im .im-bau:disabled{opacity:.55;cursor:default}
+.im-bau b{display:block}.im-bau small{display:block;color:#6b7280;font-size:.75em}.im-bau em{display:block;font-style:normal;color:#16a34a;font-weight:800;font-size:.75em}
+.im-preis{font:900 .95em/1 ui-monospace,monospace;background:#2fbf6b;color:#fff;padding:.5em .65em;border-radius:10px;white-space:nowrap}
+.im-preis.arm{background:#d1d5db;color:#6b7280}
+.im .im-land{display:grid;justify-items:center;width:100%;border:0;border-radius:14px;padding:.6em;margin-bottom:.6em;min-height:52px;background:linear-gradient(135deg,#8b5a2b,#c2853f);color:#fff;font:inherit;cursor:pointer;box-shadow:0 4px 0 #5c3a1a}
+.im .im-land:disabled{opacity:.55;box-shadow:none}.im-land small{font-size:.75em;opacity:.9}
+.im-dk.eins{grid-template-columns:1fr}
+body.ipad .im .im-bau{min-height:72px}

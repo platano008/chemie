@@ -46,8 +46,8 @@ window.Online = (function () {
     const geld = zahl(() => Wallet.e()), depot = zahl(() => Boerse.wert()), immo = zahl(() => Immo.wert() + Immo.kasse()), coins = zahl(() => Mining.wert()), spar = zahl(() => Bank.D.spar), schulden = zahl(() => Bank.schulden());
     return {
       id: ich, n: (p && p.name) || "", r: (p && p.frame) || "schlicht", sk: window.Skins ? Skins.an() : "std",
-      v: geld + depot + immo + coins + spar - schulden, g: geld, d: depot, h: zahl(() => Object.keys(Immo._D().hab).length), m: zahl(() => Object.values(Mining._D().rigs).reduce((a, b) => a + b, 0)),
-      a: zahl(() => JSON.parse(localStorage.getItem("mertzlab-apps")).hab.length), st: (() => { try { return Object.entries(Immo._D().hab).map(([k, x]) => k + ":" + x.s).join(";"); } catch (e) { return ""; } })(), lvl: Math.round(lvl) || 1, app: wo(), seit, fv: fotoKlein ? String(fotoKlein.length) : "", solo: !!window.NUR_HANDY
+      v: geld + depot + immo + coins + spar - schulden, g: geld, d: depot, h: zahl(() => Immo.anzahl()), m: zahl(() => Object.values(Mining._D().rigs).reduce((a, b) => a + b, 0)),
+      a: zahl(() => JSON.parse(localStorage.getItem("mertzlab-apps")).hab.length), st: (() => { try { return Immo.code(); } catch (e) { return ""; } })(), lvl: Math.round(lvl) || 1, app: wo(), seit, fv: fotoKlein ? String(fotoKlein.length) : "", solo: !!window.NUR_HANDY
     };
   }
   // fremde Profile prüfen: nur bekannte Felder, Längen und Zahlen begrenzt
@@ -56,7 +56,7 @@ window.Online = (function () {
     if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^u[a-z0-9]{4,12}$/.test(p.id)) return null;
     const z = (x) => (typeof x === "number" && isFinite(x) ? Math.max(-1e13, Math.min(1e13, Math.round(x))) : 0);
     const t = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, n);
-    return { id: p.id, n: t(p.n, 20), r: t(p.r, 20), sk: SKINS().includes(p.sk) ? p.sk : "std", v: z(p.v), g: z(p.g), d: z(p.d), h: z(p.h), m: z(p.m), a: z(p.a), lvl: Math.max(1, Math.min(999, z(p.lvl))), app: t(p.app, 24), seit: Math.min(Date.now(), z(p.seit)), fv: t(p.fv, 12), solo: !!p.solo, st: typeof p.st === "string" && p.st.length < 700 && /^(\d{1,2},\d{1,2}:[1-3](;|$))*$/.test(p.st) ? p.st : "", on: true };
+    return { id: p.id, n: t(p.n, 20), r: t(p.r, 20), sk: SKINS().includes(p.sk) ? p.sk : "std", v: z(p.v), g: z(p.g), d: z(p.d), h: z(p.h), m: z(p.m), a: z(p.a), lvl: Math.max(1, Math.min(999, z(p.lvl))), app: t(p.app, 24), seit: Math.min(Date.now(), z(p.seit)), fv: t(p.fv, 12), solo: !!p.solo, st: typeof p.st === "string" && p.st.length < 1300 && /^([0-9a-z]{2}[a-j][1-3][0-9a-z][0-9])*(~[0-9a-z]{1,2})?$/.test(p.st) ? p.st : "", on: true };
   }
   const fotoOk = (s) => typeof s === "string" && s.length < 20000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 
@@ -173,7 +173,7 @@ window.Online = (function () {
   let es = null, baum = {}, versatz = 0, schreibT = null, fbFotoV = "";
   const fbUrl = (pfad) => `${DB}/online${pfad}.json`;
   function fbSchreiben(mitFoto) {
-    if (!DB || document.hidden) return;
+    if (!DB || !KANN || document.hidden) return;
     if (!E.sichtbar) { fetch(fbUrl("/" + ich), { method: "DELETE", keepalive: true }).catch(() => {}); return; }
     const pr = profil(), body = { t: { ".sv": "timestamp" }, p: JSON.stringify(pr) };
     if (fotoKlein && (mitFoto || fbFotoV !== pr.fv)) { body.f = fotoKlein; fbFotoV = pr.fv; }
@@ -223,7 +223,7 @@ window.Online = (function () {
     clearInterval(schreibT); schreibT = null;
     if (es) { try { es.close(); } catch (e) {} es = null; }
     // letzten Spielstand speichern (oder ganz löschen, wenn unsichtbar)
-    if (DB) {
+    if (DB && KANN) {
       if (E.sichtbar) fetch(fbUrl("/" + ich), { method: "PATCH", keepalive: true, body: JSON.stringify({ t: { ".sv": "timestamp" }, p: JSON.stringify(Object.assign(profil(), { app: "offline" })) }) }).catch(() => {});
       else fetch(fbUrl("/" + ich), { method: "DELETE", keepalive: true }).catch(() => {});
     }
@@ -247,24 +247,37 @@ window.Online = (function () {
   const alle = () => { const l = liste.filter((x) => x.id !== ich); if (E.sichtbar || KANN) l.push(Object.assign(profil(), { on: true })); return l.sort((a, b) => b.v - a.v); };
   function start(root) {
     const merk = String(Math.random()); root.dataset.online = merk;
-    let auf = null, stadt = null;
+    let auf = null, stadt = null, lobby = null, tab = localStorage.getItem("mertzlab-online-tab") || "welt";
+    const kopf = (andere) => `<header class="ol-kopf"><div><b>Online</b><small><i class="ol-punkt ${status === "online" ? "an" : ""}"></i>${status === "online" ? `${andere} ${andere === 1 ? "anderer" : "andere"} online` : status === "fehler" ? "keine Verbindung" : KANN ? "verbinde …" : "nur auf der Website"}</small></div>
+      <div class="ol-tabs" role="tablist"><button role="tab" data-tab="welt" class="${tab === "welt" ? "an" : ""}" aria-selected="${tab === "welt"}">🌍 Welt</button><button role="tab" data-tab="liste" class="${tab === "liste" ? "an" : ""}" aria-selected="${tab === "liste"}">📋 Liste</button></div></header>`;
+    const tabsBinden = () => root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; try { localStorage.setItem("mertzlab-online-tab", tab); } catch (x) {} if (lobby) { lobby.aus(); lobby = null; } zeichnen(); }));
+    function weltZeichnen() {
+      const l = alle(), andere = l.filter((x) => x.id !== ich && x.on !== false).length;
+      if (lobby && root.querySelector(".ol-weltbox")) { lobby.setzen(l); const k = root.querySelector(".ol-kopf"); k.querySelector("small").innerHTML = new DOMParser().parseFromString(kopf(andere), "text/html").querySelector("small").innerHTML; return; }
+      const hinweis = !KANN ? "Online-Spieler gibt es auf der Website platano008.github.io/chemie." : status === "fehler" ? "Keine Verbindung zum Online-Server – neuer Versuch läuft …" : status === "verbinde" ? "Verbinde mit den anderen …" : "";
+      root.innerHTML = `<div class="ol">${kopf(andere)}<div class="ol-weltbox"></div>${hinweis ? `<p class="ol-welt-info">${hinweis}</p>` : ""}</div>`;
+      tabsBinden();
+      lobby = Lobby.start(root.querySelector(".ol-weltbox"), { ich, waehle: (id) => { auf = id; if (lobby) { lobby.aus(); lobby = null; } zeichnen(); } });
+      lobby.setzen(l);
+    }
     function zeichnen() {
       if (root.dataset.online !== merk || stadt) return;
       const sc = root.querySelector(".ol-body") ? root.querySelector(".ol-body").scrollTop : 0;
       if (auf) return detail(auf);
+      if (tab === "welt" && window.Lobby) return weltZeichnen();
       const l = alle(), andere = l.filter((x) => x.id !== ich && x.on !== false).length, pr = typeof loadProfile === "function" ? loadProfile() : null;
       const st = !KANN ? `<p class="ol-info">Online-Spieler gibt es auf der Website: <b>platano008.github.io/chemie</b>. Hier im Vorschau-Fenster geht das leider nicht.</p>`
         : status === "verbinde" ? `<p class="ol-info"><i class="ol-lade"></i> Verbinde mit den anderen …</p>` : status === "pause" ? `<p class="ol-info">Pause – komm zurück in den Tab.</p>`
         : status === "fehler" ? `<p class="ol-info fehler"><b>Keine Verbindung zum Online-Server.</b> ${fehler === "zeit" || fehler === "zu" || fehler === "ws" ? (DB ? "Der Online-Server ist von hier aus nicht erreichbar." : "Dieses Gerät oder WLAN lässt den Server (0.peerjs.com) nicht durch – auf Schul-iPads ist er oft gesperrt.") : "Der Server hat abgelehnt. Ich versuche es gleich nochmal."} <small>Neuer Versuch läuft automatisch …</small></p>` : "";
-      root.innerHTML = `<div class="ol"><header class="ol-kopf"><div><b>Online</b><small><i class="ol-punkt ${status === "online" ? "an" : ""}"></i>${status === "online" ? `${andere} ${andere === 1 ? "anderer Spieler" : "andere Spieler"} online` : status === "fehler" ? "keine Verbindung" : KANN ? "verbinde …" : "nur auf der Website"}</small></div>
-          <label class="ol-sicht"><input type="checkbox" ${E.sichtbar ? "checked" : ""}><span>Für andere sichtbar</span></label></header>
-        <div class="ol-body">${st}
+      root.innerHTML = `<div class="ol">${kopf(andere)}
+        <div class="ol-body">${st}<label class="ol-sicht"><input type="checkbox" ${E.sichtbar ? "checked" : ""}><span>Für andere sichtbar</span></label>
           ${!pr ? `<form class="ol-name"><b>Wie heißt du?</b><small>Damit die anderen sehen, wer du bist.</small><div><input maxlength="20" placeholder="Dein Name" aria-label="Dein Name" autocomplete="nickname"><button>OK</button></div></form>` : ""}
           ${zeilen(l.filter((p) => p.on !== false), l, "Gerade online")}
           ${l.some((p) => p.on === false) ? zeilen(l.filter((p) => p.on === false).sort((a, b) => b.zuletzt - a.zuletzt), l, "Zuletzt online") : ""}
           ${KANN && status === "online" && !andere ? `<p class="ol-info">Gerade ist niemand sonst da. Schick deinen Freunden den Link!</p>` : ""}
         </div></div>`;
       root.querySelector(".ol-body").scrollTop = sc;
+      tabsBinden();
       root.querySelector(".ol-sicht input").onchange = (ev) => { E.sichtbar = ev.target.checked; eSave(); jetztMelden(); zeichnen(); };
       root.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => { auf = b.dataset.id; zeichnen(); }));
       const f = root.querySelector(".ol-name");

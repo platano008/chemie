@@ -10,7 +10,7 @@ window.AppStore = (function () {
     const j = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
     const hab = [], b = j("mertzlab-bank"), im = j("mertzlab-immo"), mn = j("mertzlab-mining"), bo = j("mertzlab-boerse"), de = j("mertzlab-deko"), sk = j("mertzlab-skins");
     if (b && (b.spar > 0 || (b.kredite && b.kredite.length))) hab.push("bank");
-    if (im && im.hab && Object.keys(im.hab).length) hab.push("immo");
+    if (im && ((im.hab && Object.keys(im.hab).length) || (im.bau && Object.keys(im.bau).length))) hab.push("immo");
     if (mn && mn.rigs && Object.keys(mn.rigs).length) hab.push("mining");
     if (bo && bo.depot && Object.keys(bo.depot).length) hab.push("cash");
     if ((de && de.hab && de.hab.length) || (sk && sk.hab && sk.hab.length > 1)) hab.push("store");
