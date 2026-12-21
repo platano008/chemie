@@ -242,7 +242,7 @@ window.AtomSlot = (function () {
     }
     // ---------- Freispiele ----------
     function fsZeigen() { const el = $(".sl-fs"); el.hidden = !fs; box.classList.toggle("freispiel", !!fs); if (fs) el.innerHTML = `⭐ FREISPIEL <b>${FREI - fs.rest + fs.extra}/${FREI + fs.extra}</b> · ×2`; }
-    function bonusStart() {
+    function bonusStart() { OV.bonus();
       if (!da()) return;
       if (fs) { fs.rest += FREI; fs.extra += FREI; banner(`+${FREI} FREISPIELE!`, "Noch mehr Bonus!", "bonus", 2000); mertz("Noch mehr Freispiele!", "jubel", 2200); fsZeigen(); setTimeout(naechste, 2100); return; }
       fs = { rest: FREI, extra: 0, gesamt: 0 }; fsZeigen(); box.classList.add("regen");
@@ -311,8 +311,90 @@ window.AtomSlot = (function () {
     }
     // kleine Effekte (alle nur, wenn keine reduzierte Bewegung gewünscht ist)
     const fx = (cls, x, y, txt) => { const d = document.createElement("i"); d.className = cls; d.style.left = x + "px"; d.style.top = y + "px"; if (txt) d.textContent = txt; box.appendChild(d); return d; };
+    // ---------- ÜBERLADEN: Effekte ohne Ende (Hintergrund, Laufschrift, Knalle, Emoji-Regen) ----------
+    // Alles läuft über eine Obergrenze an gleichzeitigen Teilchen, damit nichts abstürzt; aus bei „Bewegung reduzieren“ und im Mini-Slot.
+    const OV = (() => {
+      const lagen = document.createElement("div"); lagen.className = "sl-ov"; lagen.setAttribute("aria-hidden", "true");
+      lagen.innerHTML = `<i class="ov-strahl"></i><i class="ov-strahl b"></i><i class="ov-puls"></i>${Array.from({ length: 18 }, (_, k) => `<b style="--x:${(k * 37) % 100}%;--y:${(k * 53) % 100}%;--d:${(k % 6) * 0.7}s;--s:${0.6 + (k % 4) * 0.35}"></b>`).join("")}`;
+      box.prepend(lagen);
+      const blitzEl = document.createElement("i"); blitzEl.className = "ov-blitz"; blitzEl.setAttribute("aria-hidden", "true"); box.appendChild(blitzEl);
+      const TXT = ["★ MEGA JACKPOT ★", "FREISPIELE ×2", "HEUTE HEISS 🔥", "3× MERTZ = ×200", "💰💰💰", "LUCKY DAY", "BONUS · BONUS · BONUS", "DREH DREH DREH"];
+      const ticker = document.createElement("div"); ticker.className = "sl-ticker"; ticker.setAttribute("aria-hidden", "true");
+      const tickerText = (extra) => { ticker.innerHTML = `<span>${((extra ? [extra, extra] : []).concat(TXT).join("  ✦  ") + "  ✦  ").repeat(3)}</span>`; };
+      tickerText(); $(".sl-auto").prepend(ticker);
+      const aus = () => CALM() || !!mini || !da();
+      let n = 0; const MAX = 160;
+      const ZUF = (a) => a[Math.floor(Math.random() * a.length)];
+      const FARBEN = ["#ffd54a", "#ff4d6d", "#4fb3ff", "#2fbf6b", "#a259ff", "#ff8a1f", "#fff"];
+      function teil(cls, x, y, inhalt, frames, opt) {
+        if (n >= MAX || aus()) return null;
+        const d = document.createElement("i"); d.className = "ov-t " + cls; d.style.left = x + "px"; d.style.top = y + "px";
+        if (inhalt) d.textContent = inhalt; box.appendChild(d); n++;
+        const a = d.animate(frames, Object.assign({ duration: 900, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }, opt));
+        a.onfinish = a.oncancel = () => { d.remove(); n--; };
+        return d;
+      }
+      function knall(x, y, anzahl, groesse) {
+        const g = groesse || 1;
+        for (let k = 0; k < 3; k++) { const d = teil("ov-ring", x, y, "", [{ transform: "translate(-50%,-50%) scale(.1)", opacity: 1 }, { transform: `translate(-50%,-50%) scale(${(2 + k * 1.4) * g})`, opacity: 0 }], { duration: 600 + k * 180, delay: k * 70 }); if (d) d.style.borderColor = ZUF(FARBEN); }
+        for (let k = 0; k < anzahl; k++) {
+          const w = Math.random() * Math.PI * 2, v = (50 + Math.random() * 110) * g, d = teil("ov-funke", x, y, "", [{ transform: "translate(-50%,-50%) scale(1.3)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(w) * v}px), calc(-50% + ${Math.sin(w) * v + 30}px)) scale(0)`, opacity: 0 }], { duration: 600 + Math.random() * 500 });
+          if (d) d.style.background = ZUF(FARBEN);
+        }
+      }
+      function wort(x, y, txt, gross) {
+        const d = teil("ov-wort" + (gross ? " gross" : ""), x, y, txt, [{ transform: "translate(-50%,-50%) scale(.2) rotate(-20deg)", opacity: 0 }, { transform: "translate(-50%,-60%) scale(1.25) rotate(6deg)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%,-70%) scale(1) rotate(-3deg)", opacity: 1, offset: 0.7 }, { transform: "translate(-50%,-110%) scale(.8)", opacity: 0 }], { duration: gross ? 1600 : 900 });
+        if (d) d.style.color = ZUF(FARBEN);
+      }
+      function regen(anzahl, emojis) {
+        const W = box.clientWidth, H = box.clientHeight;
+        for (let k = 0; k < anzahl; k++) {
+          const x = Math.random() * W, dauer = 1400 + Math.random() * 1600, dreh = (Math.random() - 0.5) * 720;
+          teil("ov-emoji", x, -40, ZUF(emojis), [{ transform: "translate(-50%,0) rotate(0)", opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 120}px), ${H + 80}px) rotate(${dreh}deg)`, opacity: 1 }], { duration: dauer, delay: Math.random() * 900, easing: "cubic-bezier(.4,.1,.8,.6)" });
+        }
+      }
+      function blitz(farbe, staerke) { if (aus()) return; blitzEl.style.background = farbe; blitzEl.animate([{ opacity: staerke }, { opacity: 0 }], { duration: 420, easing: "ease-out" }); }
+      function kick(px) { if (aus()) return; box.animate([{ transform: "none" }, { transform: `translate(${(Math.random() - 0.5) * px}px, ${px * 0.7}px)` }, { transform: `translate(${(Math.random() - 0.5) * px}px, ${-px * 0.4}px)` }, { transform: "none" }], { duration: 260 }); }
+      function feuerwerk(dauer) {
+        const ende = Date.now() + dauer;
+        (function eins() { if (Date.now() > ende || aus()) return; knall(Math.random() * box.clientWidth, Math.random() * box.clientHeight * 0.6 + 20, 22, 1.2); setTimeout(eins, 220 + Math.random() * 200); })();
+      }
+      const WOERTER = ["BAM!", "ZACK!", "BOOM!", "KLONK!", "WUMMS!", "POW!"];
+      // Tippen irgendwo im Slot: Glitzer
+      box.addEventListener("pointerdown", (e) => { if (aus()) return; const b = box.getBoundingClientRect(); knall(e.clientX - b.left, e.clientY - b.top, 8, 0.45); });
+      return {
+        start() { if (aus()) return; blitz("#fff", 0.25); kick(6); tickerText(ZUF(["DREH!", "LOS GEHT'S!", "KOMM SCHON!", "JETZT!"])); },
+        stopp(i) {
+          if (aus()) return;
+          const w = s[i].parentNode, [x, y] = mitte(w);
+          knall(x, y, 16, 0.9); kick(5 + i * 3); blitz(ZUF(FARBEN), 0.12);
+          w.classList.remove("ov-stopp"); void w.offsetWidth; w.classList.add("ov-stopp");
+          if (Math.random() < 0.55) wort(x, y - 30, ZUF(WOERTER));
+        },
+        gewinn(stufe) {
+          if (aus()) return;
+          const st = Math.max(1, stufe), [x, y] = mitte($(".sl-walzen"));
+          blitz("#fff", 0.45 + st * 0.1); kick(8 + st * 4);
+          for (let k = 0; k < st + 1; k++) setTimeout(() => knall(x + (Math.random() - 0.5) * 160, y + (Math.random() - 0.5) * 100, 26, 1 + st * 0.2), k * 160);
+          regen(12 + st * 14, stufe >= 4 ? ["💎", "👑", "💰", "🔥", "⭐", "🎉"] : ["💰", "⭐", "🎉", "🔥", "🍒", "💵"]);
+          wort(x, y - 80, ZUF(stufe >= 4 ? ["MEGA!!!", "WAHNSINN!", "JACKPOT!!!"] : stufe >= 2 ? ["KRASS!", "BIG!", "OMG!"] : ["NICE!", "YES!", "WIN!", "STARK!"]), true);
+          box.classList.remove("ov-party"); void box.offsetWidth; box.classList.add("ov-party", "ov-st" + Math.min(4, st));
+          clearTimeout(box._ovT); box._ovT = setTimeout(() => box.classList.remove("ov-party", "ov-st1", "ov-st2", "ov-st3", "ov-st4"), 1800 + st * 900);
+          if (st >= 2) feuerwerk(1500 * st);
+          tickerText(st >= 4 ? "💎 JACKPOT GEKNACKT 💎" : st >= 2 ? "🔥 BIG WIN 🔥" : "✔ GEWONNEN");
+        },
+        niete() {
+          if (aus()) return;
+          const [x, y] = mitte(s[1].parentNode);
+          for (let k = 0; k < 8; k++) { const w = Math.random() * Math.PI * 2; teil("ov-staub", x, y, "", [{ transform: "translate(-50%,-50%) scale(.6)", opacity: .7 }, { transform: `translate(calc(-50% + ${Math.cos(w) * 40}px), calc(-50% + ${Math.sin(w) * 40}px)) scale(1.8)`, opacity: 0 }], { duration: 700 }); }
+          tickerText(ZUF(["NÄCHSTES MAL!", "FAST!", "WEITER!", "GLEICH KOMMT'S!"]));
+        },
+        bonus() { if (aus()) return; blitz("#a259ff", 0.5); regen(30, ["⭐", "🌟", "✨", "💜"]); feuerwerk(2500); tickerText("⭐ FREISPIELE ⭐"); }
+      };
+    })();
     const mitte = (el) => { const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2]; };
     function funken(i) { // Funken, wenn Walze i einrastet
+      OV.stopp(i);
       if (CALM()) return;
       const [x, y] = mitte(s[i].parentNode);
       for (let k = 0; k < 10; k++) { const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 45, d = fx("sl-funke", x, y); d.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * v}px), calc(-50% + ${Math.sin(a) * v}px)) scale(.2)`, opacity: 0 }], { duration: 420 + Math.random() * 200, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => d.remove(); }
@@ -348,7 +430,7 @@ window.AtomSlot = (function () {
       box.classList.remove("treffer", "verloren"); box.querySelectorAll(".sl-z.hit").forEach((z) => z.classList.remove("hit"));
       if (!CALM()) $(".sl-auto").animate([{ transform: "none" }, { transform: "translateY(6px) rotate(-1deg)" }, { transform: "translateY(-3px) rotate(.6deg)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
       const h = $(".sl-hebel"); h.classList.remove("zug"); void h.offsetWidth; h.classList.add("zug");
-      box.classList.add("dreht");
+      box.classList.add("dreht"); OV.start();
       r = Array.isArray(r) ? r : [ziehe(REST), ziehe(MITTE), ziehe(REST)];
       s.forEach((x, i) => { const L = i === 1 ? MITTE : REST; x.style.transition = "none"; x.style.transform = `translateY(${-(L.length * 2 + pos[i]) * ZH + ZH}px)`; });
       void s[0].offsetWidth;
@@ -408,6 +490,7 @@ window.AtomSlot = (function () {
       if (wurf.bonus) {} else if (nMZ === 3) { mertz("mz3", "dance", 3500); mertzFx("party", 12); mertzFx("ring"); } else if (nMZ === 2 && f > 0) mertz("mz2", "staunen"); else if (wurf.fast) mertz("fast", "shake");
       else if (nMZ === 1) { mertz("klau", "love"); mertzFx("geld", 6); mertzFx("blitz", 3); } else if (wurf.aceton) { mertz("aceton", "jubel", 3000); mertzFx("feuer", 6); mertzFx("ring"); } else if (wurf.k === "Keton") mertz("keton", Math.random() < 0.5 ? "dreh" : "nod"); else if (f > 1) mertz("klein", zufall(["nod", "jubel", "dreh"])); else if (!f) { if (Math.random() < 0.6) mertz("alkohol", zufall(["shake", "sad"])); }
       box.classList.add(f ? "treffer" : "verloren");
+      if (f > 1) OV.gewinn(wurf.mz === 3 ? 4 : wurf.aceton ? 2 : f >= 5 ? 2 : 1); else if (!f && !wurf.bonus) OV.niete();
       serie = f > 1 ? serie + 1 : 0; serieZeigen();
       zeig();
       if (wurf.bonus) { muenzenFliegen(gewinn, Wallet.e()); demoEnde(); if (mini) miniPlus(0, 3); if (!demo) setTimeout(bonusStart, 500); else { banner(`${FREI} FREISPIELE!`, "Alle Gewinne ×2", "bonus", 2400); mertz("bonus", "dance", 2800); } return; }
