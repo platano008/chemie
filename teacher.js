@@ -13,6 +13,7 @@
     { id: "kuerbis", n: "Kürbis-König", p: 60, t: "Für alle, die die Grundschule getroffen haben.", c: { PULLI: "#e8781e", PULLI_D: "#b85a10", SH: "#a14d0c", JEANS: "#2c3a28", JEANS_D: "#1f2a1c" }, x: ["kuerbis"] },
     { id: "drip", n: "Aceton-Drip", p: 120, t: "Sonnenbrille, Goldkette, lila Hoodie.", c: { PULLI: "#6b3fc4", PULLI_D: "#4e2a96", SH: "#3f2080", JEANS: "#1d2430", JEANS_D: "#11161e", SHOE: "#f4f4f4" }, x: ["sonne", "kette"], tag: "Neu" },
     { id: "zombie", n: "Zombie-Mertz", p: null, box: 1, t: "Nur aus der Mystery-Box. Riecht leicht nach Ethanal.", c: { SKIN: "#a3c784", SKIN_D: "#78a058", PULLI: "#4b4f3a", PULLI_D: "#363a29", SH: "#2a2d20", JEANS: "#5a4a3a", JEANS_D: "#3f3326", BEARD: "#5d6b3a", HAIR: "#5d6b3a" }, x: ["flicken"] },
+    { id: "bjoern", n: "Björn Hubertus", p: null, aktie: 1, t: "Nur für echte Börsen-Haie: 100.000 e⁻ im Depot. Locken, Navy-Pulli, Jeans-Shorts.", c: { SKIN: "#f3cfb6", SKIN_D: "#dba88c", PULLI: "#1d2540", PULLI_D: "#141a30", SH: "#0f1427", JEANS: "#5b7ea8", JEANS_D: "#46668e", SHOE: "#f4f4f4", HAIR: "#3a2618", BEARD: "#3a2618" }, x: ["bjoern"], tag: "Exklusiv" },
     { id: "gold", n: "Goldener Mertz", p: null, t: "Nur im Atom-Slot: 3× Herr Mertz.", c: { SKIN: "#f4cd55", SKIN_D: "#c8961f", PULLI: "#e9b52f", PULLI_D: "#b8860b", SH: "#a8740a", JEANS: "#d9a521", JEANS_D: "#a67a0c", SHOE: "#8a6206", BEARD: "#b5800f", HAIR: "#b5800f" }, x: ["krone", "kette"], gold: 1 }
   ];
   const SKEY = "mertzlab-skins";
@@ -37,7 +38,16 @@
     const { SKIN, SKIN_D, PULLI, PULLI_D, JEANS, JEANS_D, SHOE } = C, cid = "mz-head" + ++uid;
     // Süßer Stil nach Pauls Foto: sehr kurze dunkelblonde Haare mit hohen Geheimratsecken,
     // kurzer rotbrauner Vollbart, breite kräftige Statur, dunkles Oberteil, Jeans, Daumen hoch.
-    const { SH, BEARD, HAIR } = C;
+    const { SH, BEARD, HAIR } = C, BJ = X.includes("bjoern"), ARM = BJ ? PULLI : SKIN;
+    // Björn: kurze Jeans-Shorts, darunter Beine
+    const shorts = (x0) => BJ ? `<path d="M${x0 + 1.5} 166 h26 v18 h-26z" fill="${SKIN}" ${S}/><path d="M${x0} 164 h29 v4 h-29z" fill="${JEANS_D}" ${S}/><path d="M${x0 + 3} 166.5 l2 3 M${x0 + 10} 166.5 l1.5 3 M${x0 + 18} 166.5 l2 3 M${x0 + 25} 166.5 l1 3" stroke="#c7d6e8" stroke-width="1" stroke-linecap="round"/><path d="M${x0 + 8} 172 q2 4 1 9 M${x0 + 20} 173 q1 4 0 8" stroke="${SKIN_D}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/>` : "";
+    // Björn: dunkelbraune Locken, die in die Stirn fallen
+    const locken = BJ ? (() => {
+      const P = [[37, 46, 5], [103, 46, 5], [40, 36, 6.5], [100, 36, 6.5], [47, 27, 7.5], [93, 27, 7.5], [57, 21, 8], [83, 21, 8], [70, 18, 8.5],
+        [52, 36, 6.5], [64, 30, 7], [77, 30, 7], [88, 35, 6.5], [58, 41, 5], [70, 39, 5.5], [82, 41, 5], [46, 42, 4.5], [93, 43, 4.5]];
+      const kringel = P.map(([x, y, rr], i) => `<path d="M${x - rr * 0.45} ${y + rr * 0.1} q${rr * 0.2} ${-rr * 0.6} ${rr * 0.6} ${-rr * 0.35} q${rr * 0.35} ${rr * 0.3} 0 ${rr * 0.55}" stroke="#5a3d28" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="${i % 2 ? .75 : .55}"/>`).join("");
+      return `<g class="t-locken">${P.map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${HAIR}" stroke="${L}" stroke-width="1.6"/>`).join("")}${P.map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr - 1.6}" fill="${HAIR}"/>`).join("")}${kringel}</g>`;
+    })() : "";
     return `<svg viewBox="${o.kopf ? "18 -6 104 104" : "0 0 140 200"}" aria-hidden="true" class="skin-${sk.id}">
       <ellipse class="t-shadow" cx="70" cy="194" rx="40" ry="4.5" fill="#000" opacity=".1"/>
       <g class="t-all" style="transform-origin:70px 192px">
@@ -45,20 +55,22 @@
       <g class="t-legL" style="transform-origin:55px 148px">
         <path d="M40 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
         <path d="M55 152 v30 M41 178 h27" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+        ${shorts(40)}
         <path d="M37 186 q0 -4 5 -4 h24 q4 0 4 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
       </g>
       <g class="t-legR" style="transform-origin:85px 148px">
         <path d="M71 146 h29 v38 q0 4 -4 4 h-21 q-4 0 -4 -4z" fill="${JEANS}" ${S}/>
         <path d="M85 152 v30 M72 178 h27" stroke="${JEANS_D}" stroke-width="1.3" stroke-linecap="round"/>
+        ${shorts(71)}
         <path d="M70 186 q0 -4 4 -4 h24 q5 0 5 4 v3 q0 4 -4 4 h-25 q-4 0 -4 -4z" fill="${SHOE}" ${S}/>
       </g>
       <!-- Oberarme (Haut), dick und muskulös – hinter dem Körper -->
       <g class="t-armL" style="transform-origin:16px 112px">
-        <path d="M4 116 q0 -8 12 -8 q12 0 12 8 v20 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/>
+        <path d="M4 116 q0 -8 12 -8 q12 0 12 8 v20 q0 7 -12 7 q-12 0 -12 -7z" fill="${ARM}" ${S}/>
       </g>
       <g class="t-armR" style="transform-origin:124px 112px">
-        <path d="M112 116 q0 -8 12 -8 q12 0 12 8 q4 8 1 16 l-1 16 q0 7 -12 7 q-12 0 -12 -7z" fill="${SKIN}" ${S}/><path d="M122 127 q8 1 12 -2" stroke="${SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        <path d="M126 130 q4 6 0 13" stroke="${SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M112 116 q0 -8 12 -8 q12 0 12 8 q4 8 1 16 l-1 16 q0 7 -12 7 q-12 0 -12 -7z" fill="${ARM}" ${S}/><path d="M122 127 q8 1 12 -2" stroke="${BJ ? SH : SKIN_D}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M126 130 q4 6 0 13" stroke="${BJ ? SH : SKIN_D}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
         <circle cx="124" cy="160" r="9" fill="${SKIN}" ${S}/><path d="M118 158 h6 M118 162 h6" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round"/>
       </g>
       <!-- T-Shirt: massiver Oberkörper mit Nacken-/Trapezmuskeln -->
@@ -92,14 +104,15 @@
       <defs><clipPath id="${cid}"><path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z"/></clipPath></defs>
       <path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z" fill="${SKIN}"/>
       <g clip-path="url(#${cid})">
-      <!-- sehr kurze Haare mit hohen Geheimratsecken -->
+      ${BJ ? "" : `<!-- sehr kurze Haare mit hohen Geheimratsecken -->
       <path d="M34.4 47 q0 -29 35.6 -29 q35.6 0 35.6 29 q-2 -8 -6 -12 q-3 6 -10 6 q-3 -6 -8 -7 q-6 4 -11.6 4 q-5.6 0 -11.6 -4 q-5 1 -8 7 q-7 0 -10 -6 q-4 4 -6 12z" fill="${HAIR}" opacity=".6"/>
       ${Array.from({ length: 46 }, (_, i) => { const a = Math.PI * (1.1 + (i / 45) * 0.8), r = 25 + (i % 4) * 2.4; return `<circle cx="${(70 + Math.cos(a) * r * 1.2).toFixed(1)}" cy="${(48 + Math.sin(a) * r).toFixed(1)}" r=".7" fill="#6e5238" opacity=".55"/>`; }).join("")}
-      <!-- kurzer Vollbart -->
+      `}${BJ ? "" : `<!-- kurzer Vollbart -->
       <path d="M36 64 q1 16 10 22 q10 8 24 8 q14 0 24 -8 q9 -6 10 -22 q-3 9 -9 12 q-4 -6 -11 -6 q-7 -3 -14 -3 q-7 0 -14 3 q-7 0 -11 6 q-6 -3 -9 -12z" fill="${BEARD}" opacity=".55"/>
-      ${Array.from({ length: 38 }, (_, i) => { const a = Math.PI * (0.12 + (i / 37) * 0.76), r = 26 + (i % 3) * 2; return `<circle cx="${(70 + Math.cos(a) * r * 1.22).toFixed(1)}" cy="${(64 + Math.sin(a) * r * 0.95).toFixed(1)}" r=".75" fill="#7a4e33" opacity=".5"/>`; }).join("")}
+      ${Array.from({ length: 38 }, (_, i) => { const a = Math.PI * (0.12 + (i / 37) * 0.76), r = 26 + (i % 3) * 2; return `<circle cx="${(70 + Math.cos(a) * r * 1.22).toFixed(1)}" cy="${(64 + Math.sin(a) * r * 0.95).toFixed(1)}" r=".75" fill="#7a4e33" opacity=".5"/>`; }).join("")}`}
       </g>
       <path d="M33 52 q0 -35 37 -35 q37 0 37 35 v12 q0 30 -37 30 q-37 0 -37 -30z" fill="none" ${S}/>
+      ${locken}
       <!-- Gesicht -->
       <g class="t-brows"><path d="M49 56 q7 -4 13 -1.4 M78 54.6 q6 -2.6 13 1.4" stroke="${HAIR}" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
       <g class="t-eyes" style="transform-origin:70px 65px"><ellipse cx="56" cy="65" rx="3.8" ry="4.4" fill="#2c3e5c"/><circle cx="57.2" cy="63.4" r="1.3" fill="#fff"/>
@@ -108,7 +121,7 @@
       <g class="t-joy"><path d="M51.6 66.4 q4.4 -6 8.8 0 M79.6 66.4 q4.4 -6 8.8 0" stroke="#2c3e5c" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
       <g class="t-blush"><ellipse cx="45" cy="73" rx="6" ry="3.4" fill="#f08a8a"/><ellipse cx="95" cy="73" rx="6" ry="3.4" fill="#f08a8a"/></g>
       <path d="M68 68 q-1.4 5 2 6.2 q2 .2 3 -1" stroke="${SKIN_D}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M61 77.4 q9 -3 18 0" stroke="${BEARD}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>
+      ${BJ ? "" : `<path d="M61 77.4 q9 -3 18 0" stroke="${BEARD}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>`}
       <path class="t-smile" d="M61 82 q10 4.6 19 -.8" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
       <path class="t-open" d="M63 80.6 q7.4 9 15 0z" fill="#8a3434" ${S}/>
       <path class="t-wavy" d="M62 83 q3 -2.4 5.4 0 q3 2.4 5.4 0 q3 -2.4 5.4 0" stroke="${L}" stroke-width="2" fill="none" stroke-linecap="round"/>

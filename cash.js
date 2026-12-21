@@ -315,3 +315,23 @@ window.ECash = (function () {
   }
   return { start };
 })();
+// Belohnung: 100.000 e⁻ in Aktien → Skin „Björn Hubertus“ für Herr Mertz
+(function () {
+  const ZIEL = 100000;
+  function pruefen() {
+    if (!window.Skins || !window.Boerse || !window.Teacher || Skins.hat("bjoern") || Boerse.wert() < ZIEL) return;
+    if (!Skins.geben("bjoern")) return;
+    try { window.AtomSlot && AtomSlot.Ton && AtomSlot.Ton.gewinn(3); } catch (e) {}
+    const el = document.createElement("div");
+    el.className = "bj-toast"; el.setAttribute("role", "status");
+    el.innerHTML = `<div class="bj-fig teacher-fig t-nod">${Teacher.svg("bjoern")}</div><div><small>100.000 e⁻ im Depot!</small><b>Neuer Skin: Björn Hubertus</b><span>Jetzt im Mertz-Store anziehen</span></div>
+      <button class="bj-an">Anziehen</button><button class="bj-zu" aria-label="Schließen">✕</button>`;
+    document.body.appendChild(el);
+    const zu = () => { el.classList.add("weg"); setTimeout(() => el.remove(), 400); };
+    el.querySelector(".bj-an").onclick = () => { Skins.anziehen("bjoern"); zu(); };
+    el.querySelector(".bj-zu").onclick = zu;
+    setTimeout(zu, 9000);
+  }
+  addEventListener("boerse", pruefen); addEventListener("elektronen", pruefen);
+  setTimeout(pruefen, 1500);
+})();

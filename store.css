@@ -240,3 +240,4 @@
 .mb-rays{width:calc(max(100%, 100dvh) * 1.25);height:auto;aspect-ratio:1;margin:0;translate:-50% -50%;animation:none}
 .mb-show.offen .mb-rays{animation:swdreh 7s linear infinite}
 .rl-show.gewonnen .mb-rays{animation:swdreh 7s linear infinite}
+.ms-k.aktie{background:linear-gradient(135deg,#26a69a,#2962ff);color:#fff;font-size:.78em}

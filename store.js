@@ -178,17 +178,17 @@ window.MertzStore = (function () {
       else knopf = `<button class="ms-k kauf" data-kauf="${typ}:${x.id}" ${e < x.p ? "disabled" : ""} aria-label="${x.n} für ${x.p} Elektronen kaufen">${COIN}<b>${x.p}</b>${e < x.p ? `<small>fehlen ${x.p - e}</small>` : ""}</button>`;
       return `<li class="${x.gold ? "gold" : ""} ${hab ? "hat" : ""} ${an ? "aktiv" : ""} ${typ === "skin" && vor === x.id ? "vor" : ""} ${knall === typ + ":" + x.id ? "knall" : ""}" style="--rc:${r ? Deko.R[r].c : "#64748b"}">${hab ? `<i class="ms-hab" aria-label="gehört dir">✓</i>` : ""}
         <button class="ms-bild" ${typ === "skin" ? `data-vor="${x.id}" aria-label="${x.n} anprobieren"` : `tabindex="-1" aria-hidden="true"`}>${r ? rLabel(r) : x.tag ? `<em>${x.tag}</em>` : ""}${bild(typ, x.id)}</button>
-        <b>${x.n}</b><small>${r ? Deko.R[r].n : "Standard"}${x.gold ? " · Slot-Jackpot" : x.p == null ? " · nur Boxen" : ""}</small>${knopf}</li>`;
+        <b>${x.n}</b><small>${r ? Deko.R[r].n : "Standard"}${x.gold ? " · Slot-Jackpot" : x.aktie ? " · Aktien-Belohnung" : x.p == null ? " · nur Boxen" : ""}</small>${knopf}</li>`;
     }
     function zeichnen() {
       const e = Wallet.e(), sc = root.querySelector(".ms-body") ? root.querySelector(".ms-body").scrollTop : 0;
       let inhalt = "";
       if (tab === "skins") {
         const an = Skins.an(), v = Skins.SKINS.find((s) => s.id === vor) || Skins.SKINS[0], vHab = Skins.hat(v.id);
-        const vr = Deko.SKIN_R[v.id] || (v.gold ? "l" : null);
+        const vr = Deko.SKIN_R[v.id] || (v.gold || v.aktie ? "l" : null);
         inhalt = `<section class="ms-hero ${v.gold ? "gold" : ""}" style="--rc:${vr ? Deko.R[vr].c : "#ff5a1f"}"><div class="ms-buehne"><div class="teacher-fig t-${v.id === an ? "idle" : "nod"}">${Teacher.svg(v.id)}</div></div>
           <div><small>${v.id === an ? "Du trägst gerade" : vHab ? "In deinem Schrank" : "Anprobe"}</small><h2>${v.n}</h2><p>${v.t}</p></div></section>
-          <ul class="ms-grid">${Skins.SKINS.map((s) => karte("skin", s, Skins.hat(s.id), s.id === an, Deko.SKIN_R[s.id], s.gold ? `<button class="ms-k slot" data-slot>🔒 Atom-Slot</button>` : s.box ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>
+          <ul class="ms-grid">${Skins.SKINS.map((s) => karte("skin", s, Skins.hat(s.id), s.id === an, Deko.SKIN_R[s.id] || (s.aktie ? "l" : undefined), s.aktie ? `<button class="ms-k aktie" data-aktie>📈 100.000 im Depot</button>` : s.gold ? `<button class="ms-k slot" data-slot>🔒 Atom-Slot</button>` : s.box ? `<button class="ms-k box" data-tab="boxen">🎁 Boxen</button>` : "")).join("")}</ul>
           <p class="ms-fuss">Tippe auf einen Skin zum Anprobieren.</p>`;
       } else if (tab === "profil") {
         const an = Deko.an("profil"), pr = (typeof loadProfile === "function" && loadProfile()) || null, v = Deko.PROFIL().find((x) => x.id === an) || Deko.PROFIL()[Deko.PROFIL().length - 1];
@@ -226,6 +226,7 @@ window.MertzStore = (function () {
       }));
       root.querySelectorAll("[data-box]").forEach((b) => (b.onclick = () => oeffnen(b.dataset.box)));
       root.querySelectorAll("[data-los]").forEach((b) => (b.onclick = () => rubbeln(b.dataset.los)));
+      root.querySelectorAll("[data-aktie]").forEach((b) => (b.onclick = () => window.Handy && Handy.app("cash")));
       const sl = root.querySelector("[data-slot]"); if (sl) sl.onclick = () => o.zumSlot && o.zumSlot();
     }
 
