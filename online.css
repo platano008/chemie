@@ -48,3 +48,4 @@
 @media (prefers-reduced-motion:reduce){.ol-punkt.an,.ol-lade{animation:none}}
 body.ipad .ol{font-size:20px}
 body.ipad .ol-body{max-width:40em;width:100%;margin:0 auto}
+.ol-info.fehler{background:#450a0a;color:#fecaca}.ol-info.fehler small{display:block;margin-top:.3em;color:#fca5a5}

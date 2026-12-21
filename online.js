@@ -9,12 +9,11 @@
 window.Online = (function () {
   const KEY = "mertzlab-online";
   const LOBBY = (typeof PEER_PREFIX !== "undefined" ? PEER_PREFIX : "mertzlab-pw-") + "online-lobby-2";
-  const KANN = typeof ARTEFAKT !== "undefined" && !ARTEFAKT && typeof Peer !== "undefined";
-  const OPTS = { debug: 0 };
+  const KANN = typeof ARTEFAKT !== "undefined" && !ARTEFAKT && typeof WebSocket !== "undefined";
   const ich = "u" + Math.random().toString(36).slice(2, 10), seit = Date.now();
   let E; try { E = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { E = {}; } if (E.sichtbar === undefined) E.sichtbar = true;
   const eSave = () => { try { localStorage.setItem(KEY, JSON.stringify(E)); } catch (e) {} };
-  let status = KANN ? "verbinde" : "aus", rolle = null, peer = null, sock = null, liste = [], letzteListe = 0, hubVersuch = null;
+  let status = KANN ? "verbinde" : "aus", rolle = null, liste = [], letzteListe = 0;
   const clients = {}; // nur Zentrale: Peer-ID -> { p, t }
   const fotos = {}; // Spieler-ID -> { v, src }
   const melden = () => dispatchEvent(new Event("online"));
@@ -58,14 +57,32 @@ window.Online = (function () {
   const fotoOk = (s) => typeof s === "string" && s.length < 20000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 
   // ---------- Leitung ----------
-  const senden = (dst, payload) => { try { sock && sock.send({ type: "CANDIDATE", dst, payload: Object.assign({ mzo: 1 }, payload) }); } catch (e) {} };
-  function horchen(s, wer) {
-    s.on("message", (m) => {
-      const p = m && m.payload;
-      if (!p || !p.mzo || !m.src || wer !== rolle) return;
-      try { (rolle === "hub" ? alsZentrale : alsSpieler)(m.src, p); } catch (e) {}
-    });
+  // Direkt per WebSocket zum PeerJS-Vermittlungsserver (ohne PeerJS-Bibliothek, die manche Schulfilter blockieren).
+  // Der Server reicht „CANDIDATE“-Nachrichten an die Ziel-ID weiter; mehr brauchen wir nicht.
+  const SERVER = "wss://0.peerjs.com:443/peerjs?key=peerjs";
+  let fehler = "", letzterVersuch = 0;
+  function leitung(id, h) {
+    let ws, hb, offen = false, zu = false;
+    try { ws = new WebSocket(`${SERVER}&id=${encodeURIComponent(id)}&token=${Math.random().toString(36).slice(2)}&version=1.5.4`); } catch (e) { setTimeout(() => h.weg("ws"), 0); return null; }
+    const L = {
+      id, get offen() { return offen; },
+      send(dst, payload) { try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "CANDIDATE", dst, payload: Object.assign({ mzo: 1 }, payload) })); } catch (e) {} },
+      zu() { zu = true; clearInterval(hb); try { ws.close(); } catch (e) {} }
+    };
+    const warte = setTimeout(() => { if (!offen && !zu) { L.zu(); h.weg("zeit"); } }, 9000);
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === "OPEN") { offen = true; clearTimeout(warte); hb = setInterval(() => { try { ws.readyState === 1 && ws.send('{"type":"HEARTBEAT"}'); } catch (e) {} }, 5000); h.offen(L); }
+      else if (m.type === "ID-TAKEN") { clearTimeout(warte); zu = true; try { ws.close(); } catch (e) {} h.vergeben(); }
+      else if (m.type === "ERROR" || m.type === "INVALID-KEY") { clearTimeout(warte); L.zu(); h.weg("server"); }
+      else if (m.type === "CANDIDATE" && m.src && m.payload && m.payload.mzo) { try { h.nachricht(m.src, m.payload); } catch (e) {} }
+    };
+    ws.onclose = () => { clearInterval(hb); clearTimeout(warte); if (!zu) { zu = true; h.weg(offen ? "weg" : "zu"); } };
+    ws.onerror = () => {};
+    return L;
   }
+  let hub = null, cli = null; // eigene Leitungen: als Zentrale (feste ID) und als Spieler (eigene ID)
+  const senden = (dst, payload) => { const l = rolle === "hub" ? hub : cli; if (l) l.send(dst, payload); };
   function alsZentrale(src, p) {
     if (p.art === "ich") { clients[src] = Object.assign(clients[src] || {}, { p: p.p ? sauber(p.p) : null, t: Date.now() }); if (p.foto && fotoOk(p.foto) && clients[src].p) fotos[clients[src].p.id] = { v: String(p.foto.length), src: p.foto }; }
     else if (p.art === "holfoto" && typeof p.id === "string" && fotos[p.id]) senden(src, { art: "foto", id: p.id, src: fotos[p.id].src });
@@ -74,8 +91,7 @@ window.Online = (function () {
   function alsSpieler(src, p) {
     if (src !== LOBBY) return;
     if (p.art === "liste" && Array.isArray(p.l)) {
-      liste = p.l.slice(0, 200).map(sauber).filter(Boolean); letzteListe = Date.now(); status = "online"; melden();
-      // fehlende Fotos holen (höchstens 4 auf einmal)
+      liste = p.l.slice(0, 200).map(sauber).filter(Boolean); letzteListe = Date.now(); status = "online"; fehler = ""; melden();
       liste.filter((x) => x.fv && x.id !== ich && (!fotos[x.id] || fotos[x.id].v !== x.fv)).slice(0, 4).forEach((x) => senden(LOBBY, { art: "holfoto", id: x.id }));
       if (p.foto === "bitte") meldeMich(true);
     } else if (p.art === "foto" && typeof p.id === "string" && fotoOk(p.src)) { fotos[p.id] = { v: String(p.src.length), src: p.src }; melden(); }
@@ -94,66 +110,56 @@ window.Online = (function () {
     if (eigen && fotoKlein) fotos[ich] = { v: eigen.fv, src: fotoKlein };
     const l = Object.values(clients).map((c) => c.p).filter(Boolean);
     if (eigen) l.unshift(eigen);
-    liste = l; letzteListe = jetzt; status = "online"; melden();
-    Object.keys(clients).forEach((k) => senden(k, { art: "liste", l, foto: clients[k].p && clients[k].p.fv && !(fotos[clients[k].p.id]) ? "bitte" : undefined }));
+    liste = l; letzteListe = jetzt; status = "online"; fehler = ""; melden();
+    Object.keys(clients).forEach((k) => senden(k, { art: "liste", l, foto: clients[k].p && clients[k].p.fv && !fotos[clients[k].p.id] ? "bitte" : undefined }));
   }
-  function abbauen() {
-    clearTimeout(hubVersuch);
-    if (rolle === "client") senden(LOBBY, { art: "tschuess" });
-    const alt = peer; peer = null; sock = null; rolle = null;
-    setTimeout(() => { try { alt && alt.destroy(); } catch (e) {} }, 150);
-  }
-  function aufbauen() {
-    if (!KANN || peer || document.hidden) return;
-    status = "verbinde"; melden(); zentraleWerden();
-  }
-  function zentraleWerden() {
-    let hp; try { hp = new Peer(LOBBY, OPTS); } catch (e) { return spielerWerden(); }
-    let fertig = false;
-    hp.on("open", () => {
-      fertig = true;
-      if (document.hidden) { try { hp.destroy(); } catch (e) {} return; }
-      const alt = peer; peer = hp; sock = hp.socket || hp._socket; rolle = "hub"; horchen(sock, "hub");
-      try { alt && alt !== hp && alt.destroy(); } catch (e) {}
-      zentraleListe();
+  // Zentrale werden; klappt das nicht (ID vergeben), als Spieler mitmachen
+  let versuchLaeuft = false;
+  function zentraleVersuchen() {
+    if (versuchLaeuft || hub || document.hidden) return;
+    versuchLaeuft = true; letzterVersuch = Date.now();
+    leitung(LOBBY, {
+      offen(L) { versuchLaeuft = false; if (document.hidden) { L.zu(); return; } hub = L; rolle = "hub"; if (cli) { cli.zu(); cli = null; } zentraleListe(); },
+      vergeben() { versuchLaeuft = false; if (!cli) spielerWerden(); },
+      nachricht(src, p) { if (rolle === "hub") alsZentrale(src, p); },
+      weg(warum) {
+        versuchLaeuft = false;
+        if (hub) { hub = null; rolle = cli ? "client" : null; if (!document.hidden) setTimeout(aufbauen, 1000 + Math.random() * 1500); return; }
+        if (!cli) { fehler = warum; status = "fehler"; melden(); setTimeout(aufbauen, 6000); }
+      }
     });
-    hp.on("error", (e) => {
-      if (fertig) return;
-      fertig = true; try { hp.destroy(); } catch (x) {}
-      if (!peer) spielerWerden();
-    });
-    hp.on("disconnected", () => { if (peer === hp) { try { hp.reconnect(); } catch (e) {} } });
   }
   function spielerWerden() {
-    if (peer) return;
-    let cp; try { cp = new Peer(undefined, OPTS); } catch (e) { status = "aus"; melden(); return; }
-    peer = cp; rolle = "client";
-    cp.on("open", () => { if (peer !== cp) return; sock = cp.socket || cp._socket; horchen(sock, "client"); letzteListe = Date.now(); meldeMich(true); });
-    cp.on("error", () => {});
-    cp.on("disconnected", () => { if (peer === cp) { try { cp.reconnect(); } catch (e) {} } });
+    if (cli || document.hidden) return;
+    const id = "mertzlab-o-" + ich;
+    leitung(id, {
+      offen(L) { cli = L; if (rolle !== "hub") rolle = "client"; letzteListe = Date.now(); meldeMich(true); },
+      vergeben() {}, nachricht(src, p) { if (rolle === "client") alsSpieler(src, p); },
+      weg(warum) { cli = null; if (rolle === "client") rolle = null; if (!hub) { fehler = warum; status = "fehler"; melden(); if (!document.hidden) setTimeout(aufbauen, 5000); } }
+    });
   }
-  // Takt: melden, Liste schicken, Zentrale ersetzen
+  function abbauen() {
+    if (rolle === "client") senden(LOBBY, { art: "tschuess" });
+    const h = hub, c = cli; hub = null; cli = null; rolle = null;
+    setTimeout(() => { try { h && h.zu(); c && c.zu(); } catch (e) {} }, 150);
+  }
+  function aufbauen() {
+    if (!KANN || hub || cli || versuchLaeuft || document.hidden) return;
+    if (status !== "online" && status !== "fehler") { status = "verbinde"; melden(); }
+    zentraleVersuchen();
+  }
+  // Takt: melden, Liste schicken, Zentrale ersetzen, wenn sie weg ist
   setInterval(() => {
-    if (!KANN || document.hidden || !peer) return;
-    try { peer._lostMessages && peer._lostMessages.clear && peer._lostMessages.clear(); } catch (e) {}
+    if (!KANN || document.hidden) return;
     if (rolle === "hub") zentraleListe();
-    else if (rolle === "client" && sock) {
+    else if (rolle === "client") {
       meldeMich(false);
-      if (Date.now() - letzteListe > 11000 && !hubVersuch) { // keine Zentrale mehr da: selbst übernehmen
-        status = "verbinde"; melden();
-        hubVersuch = setTimeout(() => { hubVersuch = null; if (rolle !== "client") return; const alt = peer; peer = null; rolle = null; zentraleWerdenDann(alt); }, 300 + Math.random() * 2500);
-      }
+      if (Date.now() - letzteListe > 11000 && Date.now() - letzterVersuch > 8000) { status = "verbinde"; melden(); setTimeout(zentraleVersuchen, Math.random() * 2500); }
     }
   }, 3500);
-  function zentraleWerdenDann(alterClient) {
-    let hp; try { hp = new Peer(LOBBY, OPTS); } catch (e) { peer = alterClient; rolle = "client"; return; }
-    let fertig = false;
-    hp.on("open", () => { fertig = true; try { alterClient && alterClient.destroy(); } catch (e) {} peer = hp; sock = hp.socket || hp._socket; rolle = "hub"; horchen(sock, "hub"); zentraleListe(); });
-    hp.on("error", () => { if (fertig) return; fertig = true; try { hp.destroy(); } catch (e) {} peer = alterClient; rolle = "client"; sock = alterClient && (alterClient.socket || alterClient._socket); letzteListe = Date.now(); });
-  }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { abbauen(); status = "pause"; melden(); } else aufbauen(); });
   addEventListener("pagehide", abbauen);
-  if (KANN) setTimeout(aufbauen, 1200);
+  if (KANN) setTimeout(aufbauen, 800);
 
   // ---------- App ----------
   const fmt = (n) => Math.round(n).toLocaleString("de-DE");
@@ -172,8 +178,9 @@ window.Online = (function () {
       if (auf) return detail(auf);
       const l = alle(), andere = l.filter((x) => x.id !== ich).length, pr = typeof loadProfile === "function" ? loadProfile() : null;
       const st = !KANN ? `<p class="ol-info">Online-Spieler gibt es auf der Website: <b>platano008.github.io/chemie</b>. Hier im Vorschau-Fenster geht das leider nicht.</p>`
-        : status === "verbinde" ? `<p class="ol-info"><i class="ol-lade"></i> Verbinde mit den anderen …</p>` : status === "pause" ? `<p class="ol-info">Pause – komm zurück in den Tab.</p>` : "";
-      root.innerHTML = `<div class="ol"><header class="ol-kopf"><div><b>Online</b><small><i class="ol-punkt ${status === "online" ? "an" : ""}"></i>${status === "online" ? `${andere} ${andere === 1 ? "anderer Spieler" : "andere Spieler"} online` : KANN ? "verbinde …" : "nur auf der Website"}</small></div>
+        : status === "verbinde" ? `<p class="ol-info"><i class="ol-lade"></i> Verbinde mit den anderen …</p>` : status === "pause" ? `<p class="ol-info">Pause – komm zurück in den Tab.</p>`
+        : status === "fehler" ? `<p class="ol-info fehler"><b>Keine Verbindung zum Online-Server.</b> ${fehler === "zeit" || fehler === "zu" || fehler === "ws" ? "Das WLAN hier lässt den Server (0.peerjs.com) wohl nicht durch – in Schul-WLANs ist das oft gesperrt. Probier es mit mobilen Daten oder zu Hause." : "Der Server hat abgelehnt. Ich versuche es gleich nochmal."} <small>Neuer Versuch läuft automatisch …</small></p>` : "";
+      root.innerHTML = `<div class="ol"><header class="ol-kopf"><div><b>Online</b><small><i class="ol-punkt ${status === "online" ? "an" : ""}"></i>${status === "online" ? `${andere} ${andere === 1 ? "anderer Spieler" : "andere Spieler"} online` : status === "fehler" ? "keine Verbindung" : KANN ? "verbinde …" : "nur auf der Website"}</small></div>
           <label class="ol-sicht"><input type="checkbox" ${E.sichtbar ? "checked" : ""}><span>Für andere sichtbar</span></label></header>
         <div class="ol-body">${st}
           ${!pr ? `<form class="ol-name"><b>Wie heißt du?</b><small>Damit die anderen sehen, wer du bist.</small><div><input maxlength="20" placeholder="Dein Name" aria-label="Dein Name" autocomplete="nickname"><button>OK</button></div></form>` : ""}
