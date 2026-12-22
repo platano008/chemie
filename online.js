@@ -23,7 +23,7 @@ window.Online = (function () {
   const melden = () => dispatchEvent(new Event("online"));
 
   // ---------- eigenes Profil ----------
-  const APPNAME = { home: "Startbildschirm", slot: "Slot", cash: "Aktien", immo: "Mertz-Immo", mining: "Mining", bank: "Bank", roulette: "Roulette", ninja: "Ninja", cbahn: "Bahn", kat: "Katapult", store: "Mertz-Store", appstore: "App Store", online: "Online", schwarz: "Black Market", tik: "TikStoff", ox: "Oxidr", mol: "Molgramm", safe: "Tresor" };
+  const APPNAME = { home: "Startbildschirm", slot: "Slot", cash: "Aktien", immo: "Mertz-Immo", mining: "Mining", bank: "Bank", roulette: "Roulette", ninja: "Ninja", cbahn: "Bahn", kat: "Katapult", store: "Mertz-Store", appstore: "App Store", online: "Online", schwarz: "Black Market", poker: "Poker", tik: "TikStoff", ox: "Oxidr", mol: "Molgramm", safe: "Tresor" };
   function wo() {
     const h = document.querySelector(".hy");
     if (!h || h.hidden) return "Mertzlab";
