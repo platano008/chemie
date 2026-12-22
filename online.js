@@ -23,7 +23,7 @@ window.Online = (function () {
   const melden = () => dispatchEvent(new Event("online"));
 
   // ---------- eigenes Profil ----------
-  const APPNAME = { home: "Startbildschirm", slot: "Slot", cash: "Aktien", immo: "Mertz-Immo", mining: "Mining", bank: "Bank", roulette: "Roulette", ninja: "Ninja", cbahn: "Bahn", kat: "Katapult", store: "Mertz-Store", appstore: "App Store", online: "Online", tik: "TikStoff", ox: "Oxidr", mol: "Molgramm", safe: "Tresor" };
+  const APPNAME = { home: "Startbildschirm", slot: "Slot", cash: "Aktien", immo: "Mertz-Immo", mining: "Mining", bank: "Bank", roulette: "Roulette", ninja: "Ninja", cbahn: "Bahn", kat: "Katapult", store: "Mertz-Store", appstore: "App Store", online: "Online", schwarz: "Black Market", tik: "TikStoff", ox: "Oxidr", mol: "Molgramm", safe: "Tresor" };
   function wo() {
     const h = document.querySelector(".hy");
     if (!h || h.hidden) return "Mertzlab";
@@ -47,7 +47,7 @@ window.Online = (function () {
     return {
       id: ich, n: (p && p.name) || "", r: (p && p.frame) || "schlicht", sk: window.Skins ? Skins.an() : "std",
       v: geld + depot + immo + coins + spar - schulden, g: geld, d: depot, h: zahl(() => Immo.anzahl()), m: zahl(() => Object.values(Mining._D().rigs).reduce((a, b) => a + b, 0)),
-      a: zahl(() => JSON.parse(localStorage.getItem("mertzlab-apps")).hab.length), st: (() => { try { return Immo.code(); } catch (e) { return ""; } })(), lvl: Math.round(lvl) || 1, app: wo(), seit, fv: fotoKlein ? String(fotoKlein.length) : "", solo: !!window.NUR_HANDY
+      a: zahl(() => JSON.parse(localStorage.getItem("mertzlab-apps")).hab.length), st: (() => { try { return Immo.code(); } catch (e) { return ""; } })(), lvl: Math.round(lvl) || 1, app: wo(), o: E.ort || "", eg: zahl(() => Schwarz.anzahlEier()), seit, fv: fotoKlein ? String(fotoKlein.length) : "", solo: !!window.NUR_HANDY
     };
   }
   // fremde Profile prüfen: nur bekannte Felder, Längen und Zahlen begrenzt
@@ -56,7 +56,7 @@ window.Online = (function () {
     if (!p || typeof p !== "object" || typeof p.id !== "string" || !/^u[a-z0-9]{4,12}$/.test(p.id)) return null;
     const z = (x) => (typeof x === "number" && isFinite(x) ? Math.max(-1e13, Math.min(1e13, Math.round(x))) : 0);
     const t = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").slice(0, n);
-    return { id: p.id, n: t(p.n, 20), r: t(p.r, 20), sk: SKINS().includes(p.sk) ? p.sk : "std", v: z(p.v), g: z(p.g), d: z(p.d), h: z(p.h), m: z(p.m), a: z(p.a), lvl: Math.max(1, Math.min(999, z(p.lvl))), app: t(p.app, 24), seit: Math.min(Date.now(), z(p.seit)), fv: t(p.fv, 12), solo: !!p.solo, st: typeof p.st === "string" && p.st.length < 1300 && /^([0-9a-z]{2}[a-j][1-3][0-9a-z][0-9])*(~[0-9a-z]{1,2})?$/.test(p.st) ? p.st : "", on: true };
+    return { id: p.id, n: t(p.n, 20), r: t(p.r, 20), sk: SKINS().includes(p.sk) ? p.sk : "std", v: z(p.v), g: z(p.g), d: z(p.d), h: z(p.h), m: z(p.m), a: z(p.a), lvl: Math.max(1, Math.min(999, z(p.lvl))), app: t(p.app, 24), seit: Math.min(Date.now(), z(p.seit)), fv: t(p.fv, 12), solo: !!p.solo, o: typeof p.o === "string" && /^[a-z]{2,14}$/.test(p.o) ? p.o : "", eg: Math.max(0, Math.min(99, z(p.eg))), st: typeof p.st === "string" && p.st.length < 1300 && /^([0-9a-z]{2}[a-j][1-3][0-9a-z][0-9])*(~[0-9a-z]{1,2})?$/.test(p.st) ? p.st : "", on: true };
   }
   const fotoOk = (s) => typeof s === "string" && s.length < 20000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 
@@ -257,7 +257,7 @@ window.Online = (function () {
       const hinweis = !KANN ? "Online-Spieler gibt es auf der Website platano008.github.io/chemie." : status === "fehler" ? "Keine Verbindung zum Online-Server – neuer Versuch läuft …" : status === "verbinde" ? "Verbinde mit den anderen …" : "";
       root.innerHTML = `<div class="ol">${kopf(andere)}<div class="ol-weltbox"></div>${hinweis ? `<p class="ol-welt-info">${hinweis}</p>` : ""}</div>`;
       tabsBinden();
-      lobby = Lobby.start(root.querySelector(".ol-weltbox"), { ich, waehle: (id) => { auf = id; if (lobby) { lobby.aus(); lobby = null; } zeichnen(); } });
+      lobby = Lobby.start(root.querySelector(".ol-weltbox"), { ich, meinOrt: () => E.ort || "", ortSetzen: (id) => { E.ort = id; eSave(); jetztMelden(); if (lobby) lobby.setzen(alle()); }, waehle: (id) => { auf = id; if (lobby) { lobby.aus(); lobby = null; } zeichnen(); } });
       lobby.setzen(l);
     }
     function zeichnen() {
@@ -298,7 +298,7 @@ window.Online = (function () {
             <div class="gross"><small>Vermögen</small><b>${Math.abs(p.v) >= 1e9 ? kurz(p.v) : fmt(p.v)} e⁻</b>${Math.abs(p.v) >= 1e9 ? `<span>${fmt(p.v)} e⁻</span>` : ""}</div>
             <div><small>Bargeld</small><b>${kurz(p.g)}</b></div><div><small>Aktien</small><b>${kurz(p.d)}</b></div>
             <div><small>Häuser</small><b>${p.h}</b></div><div><small>Mining-Rechner</small><b>${p.m}</b></div>
-            <div><small>Slot-Level</small><b>${p.lvl}</b></div><div><small>Gekaufte Apps</small><b>${p.a}</b></div>
+            <div><small>Slot-Level</small><b>${p.lvl}</b></div><div><small>Easter Eggs</small><b>🥚 ${p.eg || 0}</b></div><div><small>Stadt in</small><b>${window.Lobby ? Lobby.ortFlagge(p.o) + " " + e(Lobby.ortName(p.o)) : "–"}</b></div><div><small>Gekaufte Apps</small><b>${p.a}</b></div>
           </section>
           ${p.st && window.Immo && Immo.ansicht ? `<button class="ol-stadt">🏙️ ${p.id === ich ? "Meine Stadt" : "Stadt von " + e(nameVon(p))} ansehen<small>${p.h} ${p.h === 1 ? "Haus" : "Häuser"}</small></button>` : p.h ? "" : `<p class="ol-info">Noch keine Häuser in Mertz-Immo.</p>`}</div></div>`;
       root.querySelector(".ol-zur").onclick = () => { auf = null; zeichnen(); };
@@ -318,5 +318,5 @@ window.Online = (function () {
     addEventListener("online", neu);
     zeichnen();
   }
-  return { start, kann: KANN, anzahl: () => (status === "online" ? liste.filter((x) => x.id !== ich && x.on !== false).length : 0), status: () => status, _liste: () => liste };
+  return { start, ort: () => E.ort || "", kann: KANN, anzahl: () => (status === "online" ? liste.filter((x) => x.id !== ich && x.on !== false).length : 0), status: () => status, _liste: () => liste };
 })();

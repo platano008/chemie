@@ -317,7 +317,7 @@ window.Immo = (function () {
   function start(root) {
     const ich = String(Math.random()); root.dataset.immo = ich;
     let sel = null, sheet = null, sicher = null, sichT = 0, oben = localStorage.getItem("mertzlab-immo-oben") === "1";
-    root.innerHTML = `<div class="im"><header class="im-kopf"><b>Mertz<span>Immo</span></b><span class="im-geld"></span></header>
+    root.innerHTML = `<div class="im"><header class="im-kopf"><b>Mertz<span>Immo</span><small class="im-ortname"></small></b><span class="im-geld"></span></header>
       <div class="im-welt"><div class="im-scroll"></div>
         <div class="im-hud"><button class="im-kasse-k"><small>Mietkasse</small><b></b><span></span></button><div class="im-hud-r"><button class="im-idx-k" aria-label="Immo-Index"></button><button class="im-liste-k" aria-label="Meine Stadt">📋</button></div></div>
         <div class="im-zoom"><button class="im-ansicht-k" aria-label="Ansicht wechseln"></button><button data-z="1.25" aria-label="Hineinzoomen">＋</button><button data-z="0.8" aria-label="Herauszoomen">－</button></div>
@@ -345,6 +345,7 @@ window.Immo = (function () {
     const knall = () => { const g = svg().querySelector(`.im-lot[data-lot="${sel}"]`); if (g) g.classList.add("neu"); };
     function hud() {
       $(".im-geld").textContent = kurz(Wallet.e()) + " e⁻";
+      const ok = $(".im-ortname"); if (ok && window.Lobby && window.Online) { const o = Online.ort(); ok.textContent = o ? Lobby.ortFlagge(o) + " " + Lobby.ortName(o) : ""; }
       const k = kasse(), ms = mieteSumme(), hat = anzahl();
       $(".im-kasse-k b").textContent = fmt(k) + " e⁻"; $(".im-kasse-k span").textContent = hat ? `+${fmt(ms)}/min · ${k >= 1 ? "Einsammeln" : "sammelt…"}` : "Tipp auf ein freies Feld zum Bauen";
       $(".im-kasse-k").classList.toggle("voll", k >= 1);

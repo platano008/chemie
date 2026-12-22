@@ -93,6 +93,7 @@
     tikApp: `<svg viewBox="0 0 60 60">${[["#25f4ee", -2.4, -2], ["#fe2c55", 2.4, 2], ["#fff", 0, 0]].map(([f, x, y]) => `<g transform="translate(${x} ${y})"><path d="M24 10 H36 M26 10 V24 L14 46 Q12 51 18 51 H42 Q48 51 46 46 L34 24 V10Z" fill="${f}"/><path d="M19 41 H41" stroke="#111827" stroke-width="3" stroke-linecap="round" opacity="${f === "#fff" ? 1 : 0}"/></g>`).join("")}</svg>`,
     slot: `<svg viewBox="0 0 60 60"><rect x="9" y="12" width="36" height="38" rx="7" fill="#ffd54a" stroke="#111827" stroke-width="3.5"/><rect x="14" y="20" width="26" height="16" rx="3" fill="#fff" stroke="#111827" stroke-width="3"/><path d="M23 20 V36 M31 20 V36" stroke="#111827" stroke-width="2.5"/><text x="18.6" y="32" font-size="9" font-family="Archivo Black,sans-serif" fill="#c0392b" text-anchor="middle">C</text><text x="27" y="32" font-size="9" font-family="Archivo Black,sans-serif" fill="#c0392b" text-anchor="middle">=</text><text x="35.4" y="32" font-size="9" font-family="Archivo Black,sans-serif" fill="#c0392b" text-anchor="middle">O</text><path d="M49 34 V18" stroke="#111827" stroke-width="3.5" stroke-linecap="round"/><circle cx="49" cy="15" r="4.5" fill="#e5383b" stroke="#111827" stroke-width="3"/></svg>`,
     ninja: `<svg viewBox="0 0 60 60"><g transform="rotate(-35 30 30)"><path d="M28 12 L14 20 L14 38 L28 46z" transform="translate(-3 0)" fill="#2fbf6b" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round"/><path d="M32 12 L46 20 L46 38 L32 46z" transform="translate(3 0)" fill="#9b6bff" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round"/><path d="M30 4 V56" stroke="#ff4d5e" stroke-width="4" stroke-linecap="round"/><path d="M30 4 V56" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g></svg>`,
+    schwarz: `<svg viewBox="0 0 60 60"><path d="M14 26 q16 -16 32 0 v14 q-16 10 -32 0z" fill="#111" stroke="#a3e635" stroke-width="2.5"/><circle cx="24" cy="30" r="3" fill="#a3e635"/><circle cx="36" cy="30" r="3" fill="#a3e635"/><path d="M18 18 q12 -10 24 0" stroke="#a3e635" stroke-width="2.5" fill="none"/></svg>`,
     online: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="17" fill="none" stroke="#fff" stroke-width="4"/><path d="M13 30 H47 M30 13 q-11 17 0 34 M30 13 q11 17 0 34" stroke="#fff" stroke-width="3" fill="none"/><circle cx="46" cy="15" r="7" fill="#22c55e" stroke="#111827" stroke-width="2.5"/></svg>`,
     appstore: `<svg viewBox="0 0 60 60"><path d="M22 44 L34 16 M38 44 L26 16 M16 36 H44" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`,
     immo: `<svg viewBox="0 0 60 60"><path d="M8 50 V30 L22 20 L36 30 V50Z" fill="#fff" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><rect x="36" y="14" width="16" height="36" fill="#ffd54a" stroke="#111827" stroke-width="3"/><rect x="18" y="38" width="8" height="12" fill="#ff5f6d" stroke="#111827" stroke-width="2.5"/><path d="M40 20 h8 M40 27 h8 M40 34 h8 M40 41 h8" stroke="#111827" stroke-width="2.5"/><path d="M4 50 H56" stroke="#111827" stroke-width="3" stroke-linecap="round"/></svg>`,
@@ -172,6 +173,7 @@
     { id: "portal", k: "app-portal", ic: "portal", n: "Mertz-Handy", chemie: 1 },
     { id: "oxidr", k: "app-ox", ic: "oxidr", n: "Oxidr", chemie: 1 }, { id: "mol", k: "app-mol", ic: "molApp", n: "Molgramm", chemie: 1 },
     { id: "tik", k: "app-tik", ic: "tikApp", n: "TikStoff", chemie: 1 }, { id: "tresor", k: "gold", ic: "tresor", n: "Tresor", chemie: 1 },
+    { id: "schwarz", k: "app-schwarz", ic: "schwarz", n: "Black Market", geheim: 1 },
     { id: "online", k: "app-online", ic: "online", n: "Online", info: "Sieh, wer gerade spielt, und schau dir ihre Profile an." },
     { id: "slot", k: "app-slot", ic: "slot", n: "Atom-Slot", solo: "Mertz-Slot", info: "Drehen, gewinnen, Jackpot knacken." },
     { id: "ninja", k: "app-ninja", ic: "ninja", n: "Ninja", info: "Alles zerschneiden, nur keine Bomben." },
@@ -185,7 +187,7 @@
     { id: "mining", k: "app-mining", ic: "mining", n: "Mining", preis: 3000, info: "Rechner kaufen und MertzCoin schürfen." }
   ];
   const sichtbar = () => APPS.filter((a) => !SOLO || !a.chemie);
-  const geladen = (a) => !window.AppStore || AppStore.hat(a);
+  const geladen = (a) => (a.geheim ? !!(window.Schwarz && Schwarz.sichtbar()) : !window.AppStore || AppStore.hat(a));
   let asFokus = null;
 
   function home() {
@@ -193,9 +195,10 @@
     view("home", `<div class="hy-clock"><b>${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</b><span>${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</span></div>
       <div class="hy-apps">${sichtbar().filter(geladen).map((a) => `<button data-app="${a.id}" class="${window.AppStore && AppStore.istNeu(a.id) ? "frisch" : ""}"><i class="${a.k}">${IC[a.ic]}</i>${window.AppStore && AppStore.istNeu(a.id) ? `<em class="neu">NEU</em>` : a.id === "portal" ? `<em class="neu">NEU</em>` : a.id === "online" && window.Online && Online.anzahl() ? `<em class="ol-zahl">${Online.anzahl()}</em>` : a.id === "mol" && u ? `<em>${u}</em>` : a.id === "bank" && window.Bank && Bank.ueberfaellig() ? "<em>!</em>" : ""}${SOLO && a.solo ? a.solo : a.n}</button>`).join("")}</div>`);
     const A = { portal: portal, oxidr: oxStart, mol: inbox, tik: () => { view("tik", ""); TikStoff.start(scr, S, save); }, tresor: () => safe(S.tresor), bahn: () => { view("cbahn", ""); CBahn.start(scr, S, save); }, kat: () => { view("kat", ""); Katapult.start(scr, S, save); }, slot: () => { view("slot", ""); AtomSlot.start(scr, S, save); }, cash: () => { view("cash", ""); ECash.start(scr); }, ninja: () => { view("ninja", ""); Ninja.start(scr, S, save); }, roulette: () => { view("roulette", ""); Roulette.start(scr, S, save); }, bank: () => { view("bank", ""); Bank.start(scr); }, immo: () => { view("immo", ""); Immo.start(scr); }, mining: () => { view("mining", ""); Mining.start(scr); }, store: () => { view("store", ""); MertzStore.start(scr, { zumSlot: () => A.slot() }); } };
+    A.schwarz = () => { view("schwarz", ""); Schwarz.start(scr); };
     A.online = () => { view("online", ""); Online.start(scr); };
     A.appstore = () => { view("appstore", ""); const f = asFokus; asFokus = null;
-      AppStore.start(scr, { apps: sichtbar().filter((a) => a.id !== "appstore" && !a.chemie).map((a) => ({ id: a.id, name: SOLO && a.solo ? a.solo : a.n, info: a.info, preis: a.preis || 0, k: a.k, icon: IC[a.ic] })), fokus: f, oeffnen: (id) => { AppStore.gesehen(id); A[id](); } }); };
+      AppStore.start(scr, { apps: sichtbar().filter((a) => a.id !== "appstore" && !a.chemie && !a.geheim).map((a) => ({ id: a.id, name: SOLO && a.solo ? a.solo : a.n, info: a.info, preis: a.preis || 0, k: a.k, icon: IC[a.ic] })), fokus: f, oeffnen: (id) => { AppStore.gesehen(id); A[id](); } }); };
     $$("[data-app]").forEach((b) => (b.onclick = () => { if (window.AppStore) AppStore.gesehen(b.dataset.app); A[b.dataset.app](); }));
   }
 

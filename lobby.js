@@ -1,109 +1,85 @@
-// Lobby-Welt für die Online-App (online.js): eine kleine, süße Welt mit einem Ort für jede App.
-// Jeder Spieler steht als Herr Mertz in seinem Skin an dem Ort der App, in der er gerade ist, und läuft hin, wenn er wechselt.
-// Wer offline ist, schläft im Hotel Zzz. Antippen einer Figur öffnet ihr Profil. Mit dem Finger verschieben, zwei Finger oder ＋/－ zum Zoomen.
-// Lobby.start(el, { ich, waehle(id) }) gibt { setzen(liste), aus() } zurück.
+// Weltkarte für die Online-App (online.js): jeder Spieler sucht sich einen Ort auf der Welt aus und baut dort seine Stadt.
+// Auf der Karte steht bei jedem Ort die Stadt jedes Spielers (größer, je mehr Häuser) und daneben seine Figur (Herr Mertz im Skin).
+// Wer offline ist, wird ausgegraut. Antippen öffnet das Profil, von dort kann man die Stadt ansehen.
+// Wer noch keinen Ort hat, steht auf der Mertz-Insel. Mit dem Finger verschieben, zwei Finger oder ＋/－ zum Zoomen.
+// Lobby.start(el, { ich, meinOrt(), ortSetzen(id), waehle(id) }) gibt { setzen(liste), aus() } zurück.
 window.Lobby = (function () {
-  const W = 1500, H = 1080;
-  // Orte: x, y = Mitte, r = Platz für Figuren, e = Emoji, n = Name
+  const W = 2000, LAT_O = 78, LAT_U = -56, H = Math.round(W * (LAT_O - LAT_U) / 360);
+  const px = (lon, lat) => [((lon + 180) / 360) * W, ((LAT_O - lat) / (LAT_O - LAT_U)) * H];
   const ORTE = {
-    platz: { x: 750, y: 540, r: 95, e: "⛲", n: "Marktplatz" },
-    labor: { x: 760, y: 165, r: 70, e: "🧪", n: "Mertzlab" },
-    slot: { x: 320, y: 250, r: 75, e: "🎰", n: "Casino" },
-    roulette: { x: 540, y: 300, r: 55, e: "🎡", n: "Roulette" },
-    cash: { x: 1000, y: 260, r: 70, e: "📈", n: "Börse" },
-    bank: { x: 1220, y: 330, r: 60, e: "🏦", n: "Bank" },
-    immo: { x: 1260, y: 600, r: 75, e: "🏗️", n: "Mertz-Immo" },
-    mining: { x: 1200, y: 900, r: 70, e: "⛏️", n: "Mine" },
-    ninja: { x: 780, y: 900, r: 70, e: "🥷", n: "Dojo" },
-    bahn: { x: 360, y: 880, r: 75, e: "🚉", n: "Bahnhof" },
-    kat: { x: 170, y: 560, r: 65, e: "🎯", n: "Katapult-Wiese" },
-    store: { x: 980, y: 700, r: 55, e: "🛍️", n: "Mertz-Store" },
-    appstore: { x: 520, y: 720, r: 50, e: "🅰️", n: "App Store" },
-    hotel: { x: 1380, y: 130, r: 60, e: "💤", n: "Hotel Zzz" }
+    berlin: { n: "Berlin", f: "🇩🇪", ll: [13.4, 52.5] }, hamburg: { n: "Hamburg", f: "🇩🇪", ll: [10, 53.6] }, muenchen: { n: "München", f: "🇩🇪", ll: [11.6, 48.1] },
+    paris: { n: "Paris", f: "🇫🇷", ll: [2.35, 48.85] }, london: { n: "London", f: "🇬🇧", ll: [-0.1, 51.5] }, rom: { n: "Rom", f: "🇮🇹", ll: [12.5, 41.9] },
+    madrid: { n: "Madrid", f: "🇪🇸", ll: [-3.7, 40.4] }, reykjavik: { n: "Reykjavík", f: "🇮🇸", ll: [-21.9, 64.1] }, moskau: { n: "Moskau", f: "🇷🇺", ll: [37.6, 55.7] },
+    istanbul: { n: "Istanbul", f: "🇹🇷", ll: [29, 41] }, kairo: { n: "Kairo", f: "🇪🇬", ll: [31.2, 30] }, nairobi: { n: "Nairobi", f: "🇰🇪", ll: [36.8, -1.3] },
+    kapstadt: { n: "Kapstadt", f: "🇿🇦", ll: [18.4, -33.9] }, dubai: { n: "Dubai", f: "🇦🇪", ll: [55.3, 25.2] }, mumbai: { n: "Mumbai", f: "🇮🇳", ll: [72.8, 19] },
+    peking: { n: "Peking", f: "🇨🇳", ll: [116.4, 39.9] }, seoul: { n: "Seoul", f: "🇰🇷", ll: [127, 37.6] }, tokio: { n: "Tokio", f: "🇯🇵", ll: [139.7, 35.7] },
+    singapur: { n: "Singapur", f: "🇸🇬", ll: [103.8, 1.35] }, bali: { n: "Bali", f: "🇮🇩", ll: [115.2, -8.6] }, sydney: { n: "Sydney", f: "🇦🇺", ll: [151.2, -33.9] },
+    wellington: { n: "Wellington", f: "🇳🇿", ll: [174.8, -41.3] }, hawaii: { n: "Hawaii", f: "🌺", ll: [-157.8, 21.3] }, alaska: { n: "Alaska", f: "🐻", ll: [-149.9, 61.2] },
+    losangeles: { n: "Los Angeles", f: "🇺🇸", ll: [-118.2, 34] }, newyork: { n: "New York", f: "🇺🇸", ll: [-74, 40.7] }, toronto: { n: "Toronto", f: "🇨🇦", ll: [-79.4, 43.7] },
+    mexiko: { n: "Mexiko-Stadt", f: "🇲🇽", ll: [-99.1, 19.4] }, rio: { n: "Rio de Janeiro", f: "🇧🇷", ll: [-43.2, -22.9] }, buenosaires: { n: "Buenos Aires", f: "🇦🇷", ll: [-58.4, -34.6] }
   };
-  const WO = { Slot: "slot", Roulette: "roulette", Aktien: "cash", Bank: "bank", "Mertz-Immo": "immo", Mining: "mining", Ninja: "ninja", Bahn: "bahn", Katapult: "kat", "Mertz-Store": "store", "App Store": "appstore", TikStoff: "labor", Oxidr: "labor", Molgramm: "labor", Tresor: "labor", Mertzlab: "labor", offline: "hotel" };
-  const ort = (p) => (p.on === false ? "hotel" : WO[p.app] || "platz");
-  const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
-  // Platz einer Figur am Ort: Kreis um die Mitte, je nach ID und Anzahl
-  function platzFuer(p, i, n) {
-    const o = ORTE[ort(p)], w = hash(p.id) * Math.PI * 2 + (i / Math.max(1, n)) * Math.PI * 2, rr = o.r * (0.55 + 0.45 * ((i * 0.618) % 1));
-    return { x: o.x + Math.cos(w) * rr, y: o.y + 40 + Math.sin(w) * rr * 0.45 };
-  }
-
-  // ---------- die Welt zeichnen (einmal) ----------
-  const L = "#1f2937", S = `stroke="${L}" stroke-width="3" stroke-linejoin="round"`;
-  const baum = (x, y, s) => { s = s || 1; return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="4" rx="16" ry="5" fill="#0002"/><rect x="-3" y="-14" width="6" height="18" rx="2" fill="#8b5a2b"/><circle cx="0" cy="-24" r="17" fill="#4caf50" ${S}/><circle cx="-6" cy="-29" r="6" fill="#81c784"/></g>`; };
-  const blume = (x, y, c) => `<g transform="translate(${x} ${y})"><circle r="3.5" cx="-4" fill="${c}"/><circle r="3.5" cx="4" fill="${c}"/><circle r="3.5" cy="-4" fill="${c}"/><circle r="3.5" cy="4" fill="${c}"/><circle r="2.6" fill="#ffd54a"/></g>`;
-  const schild = (o) => `<g class="lw-schild" transform="translate(${o.x} ${o.y + 78})"><rect x="${-(o.n.length * 4.6 + 22)}" y="-13" width="${o.n.length * 9.2 + 44}" height="26" rx="13" fill="#fff" ${S}/><text y="5.5" text-anchor="middle" font-size="15" font-weight="800" fill="${L}">${o.e} ${o.n}</text></g>`;
-  const haus = (x, y, w, h, wand, dach, extra) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="${h / 2 + 6}" rx="${w / 2 + 14}" ry="12" fill="#0002"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="8" fill="${wand}" ${S}/>${dach ? `<path d="M${-w / 2 - 12} ${-h / 2 + 4} L0 ${-h / 2 - 40} L${w / 2 + 12} ${-h / 2 + 4}z" fill="${dach}" ${S}/>` : ""}${extra || ""}</g>`;
-  const fenster = (pts) => pts.map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="16" rx="3" fill="#bfe6ff" stroke="${L}" stroke-width="2.4"/>`).join("");
-  function gebaeude() {
-    const O = ORTE;
-    return [
-      // Marktplatz mit Brunnen
-      `<g transform="translate(${O.platz.x} ${O.platz.y})"><ellipse rx="150" ry="85" fill="#e7d7b4" ${S}/><ellipse rx="120" ry="66" fill="none" stroke="#d6c193" stroke-width="3" stroke-dasharray="10 8"/><ellipse cy="-6" rx="46" ry="24" fill="#90caf9" ${S}/><rect x="-7" y="-46" width="14" height="40" rx="5" fill="#cfd8dc" ${S}/><path class="lw-wasser" d="M0 -50 q-18 -10 -26 14 M0 -50 q18 -10 26 14" stroke="#4fc3f7" stroke-width="4" fill="none" stroke-linecap="round"/></g>`,
-      // Mertzlab-Schule
-      haus(O.labor.x, O.labor.y, 170, 90, "#fff3e0", "#e76f51", fenster([[-70, -26], [-40, -26], [24, -26], [54, -26]]) + `<rect x="-16" y="0" width="32" height="45" rx="5" fill="#8d6e63" ${S}/><circle cx="0" cy="-52" r="14" fill="#fff" ${S}/><text y="-46" text-anchor="middle" font-size="16">🧪</text>`),
-      // Casino
-      haus(O.slot.x, O.slot.y, 180, 110, "#7b1fa2", null, `<rect x="-90" y="-78" width="180" height="34" rx="10" fill="#ffd54a" ${S}/><text y="-54" text-anchor="middle" font-size="20" font-weight="900" fill="#b71c1c">CASINO</text>` + `<g class="lw-blink">${[-70, -40, -10, 20, 50, 80].map((x) => `<circle cx="${x - 5}" cy="-40" r="4" fill="#fff59d"/>`).join("")}</g>` + `<rect x="-22" y="5" width="44" height="50" rx="6" fill="#ffd54a" ${S}/><text x="-58" y="12" font-size="26">🎰</text><text x="34" y="12" font-size="26">🍒</text>`),
-      // Roulette-Tisch
-      `<g transform="translate(${O.roulette.x} ${O.roulette.y})"><ellipse cy="10" rx="62" ry="20" fill="#0002"/><ellipse rx="60" ry="30" fill="#1f9a52" ${S}/><g class="lw-dreh"><circle r="22" fill="#b71c1c" ${S}/><circle r="12" fill="#111" /><circle r="5" fill="#ffd54a"/></g></g>`,
-      // Börse
-      haus(O.cash.x, O.cash.y, 170, 100, "#263238", "#455a64", `<polyline points="-60,20 -30,0 -5,10 25,-25 60,-35" fill="none" stroke="#26a69a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 -42 l14 6 l-8 12z" fill="#26a69a"/><text x="-80" y="45" font-size="28">🐂</text>`),
-      // Bank mit Säulen
-      haus(O.bank.x, O.bank.y, 150, 90, "#eceff1", "#90a4ae", [-50, -20, 10, 40].map((x) => `<rect x="${x}" y="-36" width="12" height="70" rx="3" fill="#fff" ${S}/>`).join("") + `<circle cx="0" cy="-58" r="12" fill="#ffd54a" ${S}/><text y="-52" text-anchor="middle" font-size="14" font-weight="900">€</text>`),
-      // Mertz-Immo: Kran und Hochhäuser
-      `<g transform="translate(${O.immo.x} ${O.immo.y})"><ellipse cy="52" rx="110" ry="16" fill="#0002"/><rect x="-80" y="-60" width="50" height="110" rx="6" fill="#64b5f6" ${S}/><rect x="-20" y="-100" width="56" height="150" rx="6" fill="#3a86ff" ${S}/><rect x="46" y="-30" width="40" height="80" rx="6" fill="#ffb74d" ${S}/>${[-90, -70, -50, -30, -10, 10, 30].map((y) => `<rect x="-12" y="${y}" width="12" height="10" rx="2" fill="#bfe6ff"/><rect x="12" y="${y}" width="12" height="10" rx="2" fill="#bfe6ff"/>`).join("")}<g class="lw-kran"><path d="M70 -30 V-130 M30 -125 H140" stroke="#f9a825" stroke-width="7" stroke-linecap="round"/><path d="M120 -125 v30" stroke="${L}" stroke-width="2"/><rect x="112" y="-96" width="16" height="12" fill="#e53935" ${S}/></g></g>`,
-      // Mine im Berg
-      `<g transform="translate(${O.mining.x} ${O.mining.y})"><path d="M-130 50 Q-80 -110 0 -120 Q90 -110 140 50z" fill="#8d6e63" ${S}/><path d="M-40 50 v-50 a40 40 0 0 1 80 0 v50z" fill="#3e2723" ${S}/><path d="M-60 50 H60" stroke="#5d4037" stroke-width="6"/><g class="lw-wagen"><rect x="60" y="20" width="44" height="26" rx="5" fill="#78909c" ${S}/><circle cx="72" cy="48" r="7" fill="${L}"/><circle cx="94" cy="48" r="7" fill="${L}"/><circle cx="76" cy="18" r="8" fill="#ffd54a" ${S}/><circle cx="90" cy="16" r="7" fill="#ffd54a" ${S}/></g><text x="-110" y="0" font-size="30">⛏️</text></g>`,
-      // Dojo
-      `<g transform="translate(${O.ninja.x} ${O.ninja.y})"><ellipse cy="52" rx="110" ry="14" fill="#0002"/><rect x="-80" y="-20" width="160" height="70" rx="6" fill="#ffccbc" ${S}/><path d="M-110 -16 L-80 -56 H80 L110 -16z" fill="#c62828" ${S}/><path d="M-80 -60 L-55 -95 H55 L80 -60z" fill="#c62828" ${S}/><rect x="-20" y="5" width="40" height="45" fill="#5d4037" ${S}/><text x="-110" y="50" font-size="26">🍉</text><text x="80" y="50" font-size="26">🍍</text></g>`,
-      // Bahnhof mit Gleis und Zug
-      `<g transform="translate(${O.bahn.x} ${O.bahn.y})">${haus(0, -20, 160, 80, "#ffe0b2", "#6d4c41", fenster([[-60, -40], [-20, -40], [44, -40]]) + `<circle cy="-62" r="13" fill="#fff" ${S}/><path d="M0 -70 v8 h6" stroke="${L}" stroke-width="2.4" fill="none"/>`)}<path d="M-260 70 H260" stroke="#8d6e63" stroke-width="10"/>${Array.from({ length: 18 }, (_, i) => `<rect x="${-250 + i * 29}" y="62" width="8" height="18" fill="#6d4c41"/>`).join("")}<g class="lw-zug"><rect x="-200" y="34" width="90" height="34" rx="8" fill="#e53935" ${S}/><rect x="-190" y="40" width="22" height="14" rx="3" fill="#bfe6ff"/><rect x="-160" y="40" width="22" height="14" rx="3" fill="#bfe6ff"/><circle cx="-185" cy="70" r="7" fill="${L}"/><circle cx="-125" cy="70" r="7" fill="${L}"/></g></g>`,
-      // Katapult-Wiese
-      `<g transform="translate(${O.kat.x} ${O.kat.y})"><ellipse cy="40" rx="100" ry="40" fill="#9ccc65" ${S}/><g transform="rotate(-20)"><rect x="-50" y="-6" width="100" height="12" rx="6" fill="#8d6e63" ${S}/><circle cx="-50" cy="-12" r="10" fill="#ff7043" ${S}/></g><rect x="-10" y="0" width="20" height="36" fill="#6d4c41" ${S}/><circle cx="60" cy="-30" r="16" fill="#fff" ${S}/><circle cx="60" cy="-30" r="10" fill="#e53935"/><circle cx="60" cy="-30" r="4" fill="#fff"/></g>`,
-      // Mertz-Store
-      haus(O.store.x, O.store.y, 140, 80, "#fff", null, `<path d="M-78 -46 H78 L70 -20 H-70z" fill="#ff5a1f" ${S}/>${[-60, -30, 0, 30, 60].map((x) => `<path d="M${x - 10} -20 q10 14 20 0" fill="#fff" stroke="${L}" stroke-width="2"/>`).join("")}<text y="22" text-anchor="middle" font-size="34">🛍️</text>`),
-      // App-Store-Kiosk
-      `<g transform="translate(${O.appstore.x} ${O.appstore.y})"><ellipse cy="40" rx="60" ry="12" fill="#0002"/><rect x="-46" y="-40" width="92" height="80" rx="20" fill="#1a6dff" ${S}/><path d="M-14 22 L6 -24 M14 22 L-6 -24 M-22 8 H22" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`,
-      // Hotel Zzz
-      haus(O.hotel.x, O.hotel.y, 130, 110, "#d1c4e9", "#7e57c2", fenster([[-50, -40], [-8, -40], [34, -40], [-50, -8], [34, -8]]) + `<rect x="-14" y="18" width="28" height="37" rx="4" fill="#5e35b1" ${S}/><text class="lw-zzz" x="40" y="-90" font-size="26" font-weight="900" fill="#5e35b1">Z z z</text>`)
-    ].join("") + Object.values(ORTE).map(schild).join("");
-  }
-  function welt() {
-    const p = ORTE.platz, wege = Object.entries(ORTE).filter(([k]) => k !== "platz").map(([, o]) => { const mx = (o.x + p.x) / 2 + (o.y - p.y) * 0.18, my = (o.y + p.y) / 2 - (o.x - p.x) * 0.12; return `<path d="M${p.x} ${p.y} Q${mx} ${my} ${o.x} ${o.y + 45}" />`; }).join("");
-    let deko = "";
-    for (let i = 0; i < 46; i++) { const x = (hash("b" + i) * W) | 0, y = (hash("y" + i) * H) | 0; if (Object.values(ORTE).some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 90)) continue; deko += baum(x, y, 0.7 + hash("s" + i) * 0.6); }
-    for (let i = 0; i < 70; i++) { const x = (hash("f" + i) * W) | 0, y = (hash("g" + i) * H) | 0; if (Object.values(ORTE).some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 50)) continue; deko += blume(x, y, ["#ff8a80", "#ea80fc", "#80d8ff", "#fff"][i % 4]); }
-    return `<svg class="lw-welt" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
-      <defs><pattern id="lw-gras" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#a5d66f"/><path d="M10 20 l3 -6 l3 6 M40 46 l3 -6 l3 6" stroke="#8bc34a" stroke-width="2" fill="none"/></pattern></defs>
-      <rect width="${W}" height="${H}" fill="url(#lw-gras)"/>
-      <path d="M0 ${H - 40} Q ${W / 2} ${H - 90} ${W} ${H - 30} V${H} H0z" fill="#64b5f6" opacity=".85"/>
-      <ellipse cx="560" cy="500" rx="70" ry="34" fill="#81d4fa" ${S}/><text x="545" y="508" font-size="20">🦆</text>
-      <g class="lw-wege" fill="none" stroke="#f3e5c3" stroke-width="30" stroke-linecap="round">${wege}</g>
-      <g fill="none" stroke="#e8d5a6" stroke-width="2" stroke-dasharray="2 14">${wege}</g>
-      ${deko}${gebaeude()}</svg>`;
-  }
-
-  // ---------- Figuren ----------
+  const INSEL = { n: "Mertz-Insel", f: "🏝️", ll: [-140, -18] }; // für alle ohne Ort
+  const ortVon = (id) => ORTE[id] || INSEL;
+  // grobe Umrisse der Kontinente (Länge, Breite)
+  const LAND = [
+    [[-168, 66], [-162, 70], [-140, 70], [-125, 72], [-95, 72], [-80, 73], [-62, 66], [-55, 52], [-66, 45], [-70, 41], [-76, 35], [-81, 31], [-80, 25], [-84, 30], [-90, 29], [-97, 26], [-97, 21], [-90, 21], [-87, 15], [-83, 9], [-78, 8], [-86, 13], [-92, 15], [-105, 20], [-110, 24], [-115, 30], [-118, 34], [-124, 40], [-124, 48], [-133, 56], [-146, 60], [-158, 57], [-165, 61]],
+    [[-55, 60], [-44, 60], [-20, 70], [-18, 77], [-40, 78], [-65, 77], [-70, 77], [-55, 70]],
+    [[-80, 9], [-72, 12], [-60, 10], [-50, 0], [-35, -6], [-39, -15], [-41, -22], [-48, -28], [-58, -38], [-65, -42], [-68, -52], [-72, -50], [-74, -40], [-71, -30], [-70, -18], [-76, -14], [-81, -5], [-80, 1]],
+    [[-10, 36], [-9, 43], [-2, 44], [-5, 48], [2, 51], [8, 54], [8, 57], [5, 62], [14, 68], [25, 71], [45, 68], [60, 70], [80, 73], [100, 77], [130, 72], [160, 70], [180, 68], [180, 65], [165, 60], [156, 52], [140, 52], [135, 43], [129, 35], [122, 31], [120, 23], [110, 20], [108, 12], [105, 9], [100, 13], [100, 3], [104, 1], [98, 8], [92, 22], [88, 22], [80, 15], [78, 8], [73, 17], [67, 25], [57, 25], [56, 27], [52, 25], [48, 30], [44, 15], [43, 12], [38, 22], [34, 28], [35, 36], [29, 36], [26, 40], [23, 37], [20, 40], [16, 38], [12, 44], [8, 44], [3, 43], [-1, 37]],
+    [[-17, 21], [-16, 12], [-8, 4], [5, 5], [9, 4], [10, -2], [13, -12], [12, -18], [18, -33], [25, -34], [33, -26], [40, -15], [40, -5], [51, 11], [43, 12], [33, 28], [32, 31], [20, 32], [10, 37], [-6, 36], [-10, 30]],
+    [[114, -22], [122, -18], [130, -12], [137, -12], [142, -11], [146, -19], [153, -27], [150, -37], [141, -39], [135, -35], [129, -32], [115, -34]],
+    [[-5, 50], [1, 51], [2, 53], [-3, 58], [-6, 57], [-3, 54], [-5, 52]], [[-10, 52], [-6, 54], [-6, 52]],
+    [[130, 31], [135, 34], [140, 35], [142, 40], [141, 45], [140, 42], [136, 36], [131, 34]],
+    [[44, -25], [47, -25], [50, -15], [49, -12], [44, -17]], [[172, -34], [178, -38], [174, -41], [167, -46], [172, -41]],
+    [[95, 5], [106, -6], [100, -1]], [[109, 1], [117, 7], [119, 1], [115, -4], [110, -3]], [[131, -1], [141, -3], [150, -10], [141, -9]],
+    [[-24, 64], [-14, 64], [-14, 66], [-22, 66]], [[80, 9], [82, 7], [80, 6]], [[120, 22], [122, 25], [121, 22]], [[124, 10], [126, 7], [122, 13]]
+  ];
+  const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
   const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function karte() {
+    const land = LAND.map((pts) => `<path d="M${pts.map((p) => px(p[0], p[1]).map((v) => v.toFixed(1)).join(" ")).join(" L")}Z"/>`).join("");
+    const gitter = []; for (let lon = -150; lon <= 180; lon += 30) { const [x] = px(lon, 0); gitter.push(`<path d="M${x} 0 V${H}"/>`); } for (let lat = -40; lat <= 70; lat += 20) { const [, y] = px(0, lat); gitter.push(`<path d="M0 ${y} H${W}"/>`); }
+    const wellen = Array.from({ length: 60 }, (_, i) => { const x = hash("wx" + i) * W, y = hash("wy" + i) * H; return `<path d="M${x.toFixed(0)} ${y.toFixed(0)} q8 -5 16 0 q8 5 16 0"/>`; }).join("");
+    const [ix, iy] = px(...INSEL.ll);
+    return `<svg class="wk-karte" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><radialGradient id="wk-meer" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#5ec8f6"/><stop offset="1" stop-color="#2b86cf"/></radialGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#wk-meer)"/>
+      <g fill="none" stroke="#ffffff22" stroke-width="1.5">${gitter.join("")}</g>
+      <g fill="none" stroke="#ffffff55" stroke-width="2" stroke-linecap="round" class="wk-wellen">${wellen}</g>
+      <g fill="#e9d8a6" stroke="#e9d8a6" stroke-width="16" stroke-linejoin="round">${land}</g>
+      <g fill="#8fd16a" stroke="#5d9c3c" stroke-width="3" stroke-linejoin="round">${land}</g>
+      <g data-ei="insel" class="wk-insel"><ellipse cx="${ix}" cy="${iy}" rx="46" ry="26" fill="#e9d8a6" stroke="#c9b27a" stroke-width="3"/><ellipse cx="${ix}" cy="${iy - 2}" rx="30" ry="16" fill="#8fd16a"/><text x="${ix + 6}" y="${iy + 4}" font-size="28" text-anchor="middle">🌴</text></g>
+    </svg>`;
+  }
+  function stadtSymbol(h) { const n = h || 0; return n === 0 ? "⛺" : n < 3 ? "🏠" : n < 9 ? "🏘️" : n < 21 ? "🏙️" : "🌆"; }
+
   function start(el, o) {
-    el.innerHTML = `<div class="lw"><div class="lw-scroll"><div class="lw-flaeche">${welt()}<div class="lw-figuren"></div></div></div>
-      <div class="lw-zoom"><button data-z="1.25" aria-label="Hineinzoomen">＋</button><button data-z="0.8" aria-label="Herauszoomen">－</button><button data-ich aria-label="Zu mir">📍</button></div>
-      <div class="lw-leiste" aria-label="Spieler"></div></div>`;
-    const sc = el.querySelector(".lw-scroll"), fl = el.querySelector(".lw-flaeche"), figs = el.querySelector(".lw-figuren"), leiste = el.querySelector(".lw-leiste");
-    const F = {}; // id -> { el, x, y, sk }
-    let zoom = 1, liste = [];
-    const setZoom = (z, mx, my) => {
-      const alt = zoom, nz = Math.max(Math.max(0.3, sc.clientWidth / W, sc.clientHeight / H), Math.min(2, z));
+    el.innerHTML = `<div class="wk"><div class="wk-scroll"><div class="wk-flaeche">${karte()}<div class="wk-orte"></div><div class="wk-leute"></div></div></div>
+      <div class="wk-zoom"><button data-z="1.3" aria-label="Hineinzoomen">＋</button><button data-z="0.77" aria-label="Herauszoomen">－</button><button data-ich aria-label="Zu mir">🎯</button></div>
+      <button class="wk-ortk"></button>
+      <div class="wk-wahl" hidden><b>Wo soll deine Stadt stehen?</b><small>Tipp auf einen Ort auf der Karte.</small><button class="wk-wahl-x">Abbrechen</button></div>
+      <div class="wk-leiste" aria-label="Spieler"></div></div>`;
+    const sc = el.querySelector(".wk-scroll"), fl = el.querySelector(".wk-flaeche"), orteEl = el.querySelector(".wk-orte"), leute = el.querySelector(".wk-leute"), leiste = el.querySelector(".wk-leiste"), wahlEl = el.querySelector(".wk-wahl"), ortK = el.querySelector(".wk-ortk");
+    let zoom = 1, liste = [], waehlt = false;
+    const M = {}; // id -> Element
+    // Orte (Punkte mit Namen)
+    orteEl.innerHTML = Object.entries(ORTE).map(([id, d]) => `<button class="wk-ort" data-ort="${id}"><i></i><span>${d.f} ${e(d.n)}</span></button>`).join("");
+    function lage() {
+      orteEl.querySelectorAll("[data-ort]").forEach((b) => { const [x, y] = px(...ORTE[b.dataset.ort].ll); b.style.left = x * zoom + "px"; b.style.top = y * zoom + "px"; });
+      Object.values(M).forEach((m) => { m.el.style.left = m.x * zoom + "px"; m.el.style.top = m.y * zoom + "px"; });
+      el.querySelector(".wk").classList.toggle("fern", zoom < 0.55);
+    }
+    function setZoom(z, mx, my) {
+      const alt = zoom, nz = Math.max(Math.max(sc.clientWidth / W, 0.25), Math.min(3, z));
       const ax = mx ?? sc.clientWidth / 2, ay = my ?? sc.clientHeight / 2, wx = (sc.scrollLeft + ax) / alt, wy = (sc.scrollTop + ay) / alt;
-      zoom = nz; fl.style.width = W * nz + "px"; fl.style.height = H * nz + "px"; fl.style.setProperty("--z", nz);
+      zoom = nz; fl.style.width = W * nz + "px"; fl.style.height = H * nz + "px"; lage();
       sc.scrollLeft = wx * nz - ax; sc.scrollTop = wy * nz - ay;
-    };
+    }
     const hin = (x, y, glatt) => sc.scrollTo({ left: x * zoom - sc.clientWidth / 2, top: y * zoom - sc.clientHeight / 2, behavior: glatt ? "smooth" : "auto" });
-    requestAnimationFrame(() => { setZoom(Math.max(sc.clientWidth / W, Math.min(0.85, sc.clientWidth / 700))); const ichP = F[o.ich]; hin(ichP ? ichP.x : ORTE.platz.x, ichP ? ichP.y : ORTE.platz.y); });
+    const zuMir = (glatt) => { const [x, y] = px(...ortVon(o.meinOrt()).ll); hin(x, y, glatt); };
+    requestAnimationFrame(() => { setZoom(Math.max(sc.clientWidth / W, Math.min(1.2, sc.clientWidth / 700))); zuMir(); });
     el.querySelectorAll("[data-z]").forEach((b) => (b.onclick = () => setZoom(zoom * +b.dataset.z)));
-    el.querySelector("[data-ich]").onclick = () => { const f = F[o.ich]; if (f) hin(f.x, f.y - 30, true); };
+    el.querySelector("[data-ich]").onclick = () => zuMir(true);
     let pinch = null;
     sc.addEventListener("touchstart", (ev) => { if (ev.touches.length === 2) { const [a, b] = ev.touches, r = sc.getBoundingClientRect(); pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: zoom, mx: (a.clientX + b.clientX) / 2 - r.left, my: (a.clientY + b.clientY) / 2 - r.top }; } }, { passive: true });
     sc.addEventListener("touchmove", (ev) => { if (pinch && ev.touches.length === 2) { ev.preventDefault(); const [a, b] = ev.touches; setZoom(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, pinch.mx, pinch.my); } }, { passive: false });
@@ -114,45 +90,49 @@ window.Lobby = (function () {
     const mv = (ev) => { if (!zieh) return; const dx = ev.clientX - zieh.x, dy = ev.clientY - zieh.y; if (Math.abs(dx) + Math.abs(dy) > 6) gezogen = true; if (gezogen) { sc.scrollLeft = zieh.l - dx; sc.scrollTop = zieh.t - dy; } };
     const up = () => { zieh = null; };
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
-    figs.addEventListener("click", (ev) => { if (gezogen) { gezogen = false; return; } const f = ev.target.closest("[data-id]"); if (f) o.waehle(f.dataset.id); });
-    leiste.addEventListener("click", (ev) => { const b = ev.target.closest("[data-id]"); if (!b) return; const f = F[b.dataset.id]; if (f) { hin(f.x, f.y - 30, true); f.el.classList.remove("blitz"); void f.el.offsetWidth; f.el.classList.add("blitz"); } });
+    // Ort wählen
+    const ortText = () => { const m = ORTE[o.meinOrt()]; ortK.innerHTML = m ? `📍 Meine Stadt: <b>${m.f} ${e(m.n)}</b> <small>ändern</small>` : `📍 <b>Wähle deinen Ort!</b> <small>Wo steht deine Stadt?</small>`; ortK.classList.toggle("blink", !m); };
+    ortText();
+    const wahl = (an) => { waehlt = an; wahlEl.hidden = !an; ortK.hidden = an; el.querySelector(".wk").classList.toggle("waehlt", an); if (an && zoom > 0.9) setZoom(0.8); };
+    ortK.onclick = () => wahl(true);
+    el.querySelector(".wk-wahl-x").onclick = () => wahl(false);
+    fl.addEventListener("click", (ev) => {
+      if (gezogen) { gezogen = false; return; }
+      const b = ev.target.closest("[data-ort]"), p = ev.target.closest("[data-id]");
+      if (waehlt && b) { o.ortSetzen(b.dataset.ort); wahl(false); ortText(); setzen(liste); const [x, y] = px(...ORTE[b.dataset.ort].ll); hin(x, y, true); return; }
+      if (!waehlt && p) o.waehle(p.dataset.id);
+      else if (!waehlt && b) { const [x, y] = px(...ORTE[b.dataset.ort].ll); setZoom(Math.max(zoom, 1.4)); hin(x, y, true); }
+    });
+    leiste.addEventListener("click", (ev) => { const b = ev.target.closest("[data-id]"); if (!b) return; const m = M[b.dataset.id]; if (m) { if (zoom < 1) setZoom(1.2); hin(m.x, m.y, true); m.el.classList.remove("blitz"); void m.el.offsetWidth; m.el.classList.add("blitz"); } });
 
-    function figur(p) {
-      const d = document.createElement("button");
-      d.className = "lw-fig"; d.dataset.id = p.id; d.type = "button";
-      d.innerHTML = `<span class="lw-koerper teacher-fig t-idle"></span><span class="lw-name"></span>`;
-      figs.appendChild(d); return d;
-    }
     function setzen(neu) {
       liste = neu;
-      const proOrt = {};
-      neu.forEach((p) => (proOrt[ort(p)] = (proOrt[ort(p)] || []).concat(p)));
-      const da = new Set();
-      neu.forEach((p) => {
-        da.add(p.id);
-        const gruppe = proOrt[ort(p)], i = gruppe.indexOf(p), z = platzFuer(p, i, gruppe.length);
-        let f = F[p.id];
-        if (!f) { f = F[p.id] = { el: figur(p), x: z.x, y: z.y, sk: null }; f.el.style.left = z.x + "px"; f.el.style.top = z.y + "px"; }
-        if (f.sk !== p.sk) { f.sk = p.sk; f.el.querySelector(".lw-koerper").innerHTML = window.Teacher ? Teacher.svg(p.sk) : "🙂"; }
-        f.el.querySelector(".lw-name").textContent = (p.id === o.ich ? "⭐ " : "") + (p.n || "Spieler");
-        f.el.classList.toggle("du", p.id === o.ich); f.el.classList.toggle("schlaeft", p.on === false);
-        f.el.setAttribute("aria-label", `${p.n || "Spieler"}${p.on === false ? ", offline" : ", " + (p.app || "")}`);
-        const weit = Math.hypot(z.x - f.x, z.y - f.y);
-        if (weit > 4) {
-          const dauer = Math.min(9, Math.max(0.6, weit / 90));
-          f.el.style.transitionDuration = dauer + "s";
-          f.el.classList.add("laeuft"); f.el.classList.toggle("links", z.x < f.x);
-          f.el.style.left = z.x + "px"; f.el.style.top = z.y + "px";
-          clearTimeout(f.t); f.t = setTimeout(() => f.el.classList.remove("laeuft"), dauer * 1000);
-          f.x = z.x; f.y = z.y;
-        }
-        f.el.style.zIndex = Math.round(f.y);
+      const proOrt = {}, da = new Set();
+      neu.forEach((p) => { const k = ORTE[p.o] ? p.o : "_insel"; (proOrt[k] = proOrt[k] || []).push(p); });
+      Object.entries(proOrt).forEach(([k, gruppe]) => {
+        gruppe.sort((a, b) => b.v - a.v);
+        const [bx, by] = px(...(k === "_insel" ? INSEL.ll : ORTE[k].ll));
+        gruppe.forEach((p, i) => {
+          da.add(p.id);
+          const w = i * 2.4 + 0.6, r = i ? 30 + 16 * Math.sqrt(i) : 0, x = bx + Math.cos(w) * r * 1.2, y = by + Math.sin(w) * r * 0.75;
+          let m = M[p.id];
+          if (!m) { const d = document.createElement("button"); d.type = "button"; d.className = "wk-fig"; d.dataset.id = p.id; d.innerHTML = `<span class="wk-stadt"></span><span class="wk-koerper"></span><span class="wk-name"></span>`; leute.appendChild(d); m = M[p.id] = { el: d, sk: null }; }
+          m.x = x; m.y = y;
+          if (m.sk !== p.sk) { m.sk = p.sk; m.el.querySelector(".wk-koerper").innerHTML = window.Teacher ? Teacher.svg(p.sk, { kopf: 1 }) : "🙂"; }
+          m.el.querySelector(".wk-stadt").textContent = stadtSymbol(p.h);
+          m.el.querySelector(".wk-stadt").style.fontSize = (1.4 + Math.min(1.2, (p.h || 0) / 25)) + "em";
+          m.el.querySelector(".wk-name").textContent = (p.id === o.ich ? "⭐ " : "") + (p.n || "Spieler");
+          m.el.classList.toggle("du", p.id === o.ich); m.el.classList.toggle("weg", p.on === false);
+          m.el.style.zIndex = Math.round(y) + (p.on === false ? 0 : 5000);
+          m.el.setAttribute("aria-label", `${p.n || "Spieler"}: Stadt in ${ortVon(p.o).n}, ${p.h || 0} Häuser${p.on === false ? ", offline" : ""}`);
+        });
       });
-      Object.keys(F).forEach((id) => { if (!da.has(id)) { F[id].el.remove(); delete F[id]; } });
+      Object.keys(M).forEach((id) => { if (!da.has(id)) { M[id].el.remove(); delete M[id]; } });
+      lage();
       const on = neu.filter((p) => p.on !== false);
-      leiste.innerHTML = on.slice(0, 40).map((p) => `<button data-id="${e(p.id)}" class="${p.id === o.ich ? "du" : ""}"><b>${e(p.n || "Spieler")}</b><small>${e(ORTE[ort(p)].e)}</small></button>`).join("") + (neu.length > on.length ? `<span class="lw-weg">💤 ${neu.length - on.length}</span>` : "");
+      leiste.innerHTML = on.slice(0, 40).map((p) => `<button data-id="${e(p.id)}" class="${p.id === o.ich ? "du" : ""}"><b>${e(p.n || "Spieler")}</b><small>${ortVon(p.o).f}</small></button>`).join("") + (neu.length > on.length ? `<span class="wk-weg">💤 ${neu.length - on.length} offline</span>` : "");
     }
     return { setzen, aus() { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); } };
   }
-  return { start, ORTE };
+  return { start, ORTE, ortName: (id) => ortVon(id).n, ortFlagge: (id) => ortVon(id).f };
 })();
