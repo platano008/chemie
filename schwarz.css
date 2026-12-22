@@ -57,3 +57,16 @@
 .sw-toast button{border:0;background:none;color:#fff;opacity:.7;min-width:32px;min-height:32px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.sw-neon,.sw-typ i,.sw-item.glanz,.sw-toast,.sw-ei{animation:none}}
 body.ipad .sw{font-size:19px}body.ipad .sw-body{max-width:42em;width:100%;margin:0 auto}
+/* Developer-Menü (devgeld.js) */
+.dv{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#000a;padding:1em}
+.dv-box{display:grid;gap:.5em;width:min(92vw,360px);padding:1.1em;border-radius:18px;background:#0b0b10;color:#e5e7eb;box-shadow:0 0 0 2px #a3e635,0 20px 50px #000;font:500 15px/1.3 system-ui}
+.dv-box>b{font:900 1.2em ui-monospace,monospace;color:#a3e635}.dv-box>small{color:#9ca3af}
+.dv-box input{min-height:46px;border:0;border-radius:12px;padding:0 .9em;background:#1f2937;color:#fff;font:700 1em ui-monospace,monospace}
+.dv-fehler{margin:0;min-height:1.2em;color:#f87171;font-size:.85em}
+.dv-kn{display:flex;gap:.5em;justify-content:flex-end}
+.dv-box button{border:0;border-radius:12px;min-height:44px;padding:0 1em;font:800 .9em system-ui;cursor:pointer;background:#a3e635;color:#1a2e05}
+.dv-box .dv-ab{background:#374151;color:#fff}
+.dv-geld{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}
+.dv-geld button{background:#1a2e05;color:#d9f99d;box-shadow:inset 0 0 0 1px #a3e63566}
+.dv-eigen{display:flex;gap:.4em}.dv-eigen input{flex:1;min-width:0}
+.wackel{animation:dvwackel .35s}@keyframes dvwackel{25%{translate:-8px 0}75%{translate:8px 0}}

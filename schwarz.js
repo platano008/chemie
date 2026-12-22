@@ -25,7 +25,7 @@ window.Schwarz = (function () {
   ];
   // Die Easter Eggs mit Rätsel-Hinweis
   const EIER = [
-    { id: "uhr", n: "Zeitreisender", h: "Wer siebenmal schnell auf die Uhr des Handys tippt, dreht an der Zeit." },
+    { id: "uhr", n: "Geldzähler", h: "Wer siebenmal schnell auf den Kontostand oben im Handy tippt, zählt nach." },
     { id: "mertz", n: "Kitzel-Mertz", h: "Herr Mertz ist kitzelig. Zehnmal schnell antippen!" },
     { id: "schnaps", n: "Schnapszahl", h: "Ein Kontostand aus lauter gleichen Ziffern (mindestens drei) bringt Glück." },
     { id: "leet", n: "1337", h: "Echte Hacker haben genau 1337 auf dem Konto." },
@@ -95,7 +95,7 @@ window.Schwarz = (function () {
   }
   // Viele schnelle Tipps auf ein Ziel
   const TIPPS = [
-    { id: "uhr", sel: ".hy-status span", n: 7, ms: 3000 },
+    { id: "uhr", sel: ".hy-geld", n: 7, ms: 3000 },
     { id: "mertz", sel: ".teacher-fig, .lw-koerper", n: 10, ms: 5000 },
     { id: "logo", sel: ".im-kopf > b", n: 5, ms: 3000 },
     { id: "chart", sel: ".cs-kopf b", n: 5, ms: 3000 },
